@@ -46,7 +46,10 @@ function ymShort(ym){return MES3[+ym.slice(5,7)-1]+'/'+ym.slice(2,4)}
 function daysIn(ym){return new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate()}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function parseNum(v){var s=String(v==null?'':v).trim().replace(/[^\d.,-]/g,'');if(!s)return NaN;if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');return Number(s)}
-function showNum(n){return(n==null||isNaN(n))?'':String(Math.round(n*100)/100).replace('.',',')}
+/* valores em dinheiro sempre com duas casas depois da vírgula (12,50 e não 12,5) */
+function showNum(n){return(n==null||isNaN(n))?'':(Math.round(n*100)/100).toFixed(2).replace('.',',')}
+/* ao sair de um campo de valor, completa as duas casas ("12,5" vira "12,50"); contas da calculadora ficam como estão */
+document.addEventListener('focusout',function(e){var t=e.target;if(!t||t.tagName!=='INPUT'||t.inputMode!=='decimal'||!/^\s*-?[\d.,]+\s*$/.test(t.value))return;var v=parseNum(t.value);if(!isNaN(v))t.value=showNum(v)});
 function isISO(s){return typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)}
 function isYM(s){return typeof s==='string'&&/^\d{4}-\d\d$/.test(s)}
 
@@ -230,6 +233,7 @@ function spentScope(sc,ym,maxDay){
   return S.lanc.reduce(function(t,l){
     if(l.tipo!=='d'||mesOrc(l)!==ym||(maxDay&&(l.data.slice(0,7)===ym?+l.data.slice(8):1)>maxDay)||!isReal(l))return t;
     if(sc==='total')return t+l.valor;
+    if(sc.charAt(0)==='k'){var ck=contaById(l.conta);return ck&&ck.tipo==='cartao'&&(sc==='k:all'||l.conta===sc.slice(2))?t+l.valor:t}
     var x=subIdx[l.sub];if(!x)return t;
     if(sc.charAt(0)==='c'&&x.c.id===sc.slice(2))return t+l.valor;
     if(sc.charAt(0)==='s'&&l.sub===sc.slice(2))return t+l.valor;
@@ -237,6 +241,7 @@ function spentScope(sc,ym,maxDay){
   },0);
 }
 function capScope(sc,ym){
+  if(sc.charAt(0)==='k')return 0;
   if(sc==='total')return S.cats.reduce(function(t,c){return c.tipo==='d'?t+catCap(c,ym):t},0);
   if(sc.charAt(0)==='c'){var c=catById(sc.slice(2));return c?catCap(c,ym):0}
   var x=subIdx[sc.slice(2)];return x?capFor(x.s,ym):0;
@@ -868,6 +873,8 @@ vk.addEventListener('input',contaInput);
 /* ---------- Orçamento: tetos, análise e edição de categorias ---------- */
 function shortMoney(n){var a=Math.abs(n),s=a>=1e6?(a/1e6).toFixed(1).replace('.',',')+' mi':a>=1000?(a/1000).toFixed(a>=1e4?0:1).replace('.',',')+' mil':String(Math.round(a));return(n<0?'-':'')+s}
 function scName(sc){
+  if(sc==='k:all')return'cartões';
+  if(sc.charAt(0)==='k'){var ck=contaById(sc.slice(2));return ck?(/cart/i.test(ck.nome)?ck.nome:'cartão '+ck.nome):'cartões'}
   if(sc==='total')return'despesas';
   if(sc.charAt(0)==='c'){var c=catById(sc.slice(2));return c?c.nome:'despesas'}
   var x=subIdx[sc.slice(2)];return x?x.c.nome+' › '+x.s.nome:'despesas';
@@ -901,10 +908,14 @@ function trendMsg(name,a,b,prevYM,isCur,day){
 }
 function dashHTML(){
   var isCur=cur===ymNow(),day=isCur?+todayISO().slice(8):null,prev=ymAdd(cur,-1),pday=day?Math.min(day,daysIn(prev)):null,h='';
-  if(dSc!=='total'&&(dSc.charAt(0)!=='c'||!catById(dSc.slice(2))))dSc='total';
-  var opts='<option value="total">Total de despesas</option>';
+  var cartoes=S.contas.filter(function(c){return c.tipo==='cartao'}),isK=dSc.charAt(0)==='k';
+  if(dSc!=='total'&&!(dSc.charAt(0)==='c'&&catById(dSc.slice(2)))&&!(dSc==='k:all'&&cartoes.length)&&!(isK&&cartoes.some(function(c){return'k:'+c.id===dSc})))dSc='total';
+  isK=dSc.charAt(0)==='k';
+  var opts='<option value="total">Total de despesas</option><optgroup label="Categorias">';
   S.cats.forEach(function(c){if(c.tipo!=='d')return;
     opts+='<option value="c:'+c.id+'">'+esc(c.icon+' '+c.nome)+'</option>'});
+  opts+='</optgroup>';
+  if(cartoes.length)opts+='<optgroup label="Cartões de crédito">'+(cartoes.length>1?'<option value="k:all">💳 Todos os cartões</option>':'')+cartoes.map(function(c){return'<option value="k:'+c.id+'">'+esc(contaIcon(c)+' '+c.nome)+'</option>'}).join('')+'</optgroup>';
   h+='<label style="margin-top:8px">Ver gastos de<select id="dScope">'+opts.replace('value="'+dSc+'"','value="'+dSc+'" selected')+'</select></label>';
   h+='<div class="chips" style="margin-top:10px"><button class="chip'+(dN===6?' on':'')+'" data-dn="6">6 meses</button><button class="chip'+(dN===12?' on':'')+'" data-dn="12">12 meses</button></div>';
   var name=scName(dSc),a=spentScope(dSc,cur,day),b=spentScope(dSc,prev,pday),m=trendMsg(name,a,b,prev,isCur,day);
@@ -915,8 +926,13 @@ function dashHTML(){
   for(var i=dN-1;i>=0;i--){var ym=ymAdd(cur,-i),v=spentScope(dSc,ym),cp=ym<first?0:capScope(dSc,ym);items.push({ym:ym,lab:MES3[+ym.slice(5,7)-1],cap:cp,hi:i===0,vals:[{v:v,col:cp>0&&v>cp?'var(--bad)':'var(--accent)'}]})}
   var sel=(dSel!=null&&items[dSel])?items[dSel]:items[items.length-1];
   h+='<div class="card"><div class="ttl">Gastos por mês · '+esc(name)+'</div>'+barChart(items,'dbar')+
-    '<div class="row sp s"><span>- - - teto do mês</span><span>toque numa barra</span></div>'+
-    '<div class="hl"><b>'+esc(ymLabel(sel.ym))+'</b>: '+money(sel.vals[0].v)+(sel.cap>0?' de '+money(sel.cap)+' ('+pctTxt(pct(sel.vals[0].v,sel.cap))+' do teto)':' · sem teto definido')+'</div></div>';
+    '<div class="row sp s"><span>'+(isK?'compras no mês em que entram no orçamento':'- - - teto do mês')+'</span><span>toque numa barra</span></div>'+
+    '<div class="hl"><b>'+esc(ymLabel(sel.ym))+'</b>: '+money(sel.vals[0].v)+(sel.cap>0?' de '+money(sel.cap)+' ('+pctTxt(pct(sel.vals[0].v,sel.cap))+' do teto)':isK?'':' · sem teto definido')+'</div></div>';
+  /* todos os cartões: quanto cada um mudou em relação ao mês anterior */
+  if(dSc==='k:all'){
+    h+='<div class="card"><div class="ttl">Cada cartão'+(isCur?' · mesmo período':'')+'</div>'+cartoes.map(function(c){var sc='k:'+c.id,x=spentScope(sc,cur,day),y=spentScope(sc,prev,pday),d=x-y;
+      return simpleRow(contaIcon(c),'var(--accent)',c.nome,money(y)+' → '+money(x),Math.abs(d)<0.005?'=':(d>0?'▲ ':'▼ ')+(y>0?Math.round(Math.abs(d)/y*100)+'%':money(Math.abs(d))),d>0.005?'bad':d<-0.005?'ok':'')}).join('')+'</div>';
+  }
   if(dSc==='total'){
     var vs=[];
     S.cats.forEach(function(c){if(c.tipo!=='d')return;var sc='c:'+c.id,x=spentScope(sc,cur,day),y=spentScope(sc,prev,pday);if(x||y)vs.push({c:c,a:x,b:y,d:x-y})});

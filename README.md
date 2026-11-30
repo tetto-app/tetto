@@ -13,7 +13,7 @@ Feito para uso no celular, em tema escuro e **sem internet** depois de instalado
 | **Início** | Saldo em contas (acumulado dos meses anteriores), receitas e despesas e balanço do mês, saldo de cada conta e investimentos, fatura de cada cartão, resumo da regra 50/30/20 em três linhas e gastos por categoria (todas as categorias de despesa com gasto, teto e %, da que mais gasta para a que menos gasta; as barras ficam no Orçamento) |
 | **Lançamentos** | Extrato do mês agrupado por dia, com filtros por tipo, por conta ou cartão e por categoria |
 | **Cartões** | Cada cartão com a fatura do mês (já gasto e programado), limite e as compras da fatura já abertas, próximas faturas com parcelas e faturas anteriores. Um botão por cartão: **Pagar fatura** (ou **Reabrir fatura** depois de paga). Tocar no nome do cartão abre a edição dele; **+ Novo cartão** fica no fim da aba. Com mais de um cartão, os chips no topo (Todos ou um cartão) filtram a aba; tocar num cartão no Início abre a aba só com ele |
-| **Orçamento** | **Tetos e regra:** cada parte da regra 50/30/20 (limite, planejado e gasto) com as suas categorias, quanto resta em cada uma. Tocar numa categoria abre a edição dela (nome, teto e parte da regra), e **+ Nova categoria** fica no fim de cada parte. Também mostra as **categorias de receita**, com o botão **+ Nova categoria de receita**. **Análise:** gráficos e tendências. |
+| **Orçamento** | **Tetos e regra:** cada parte da regra 50/30/20 (limite, planejado e gasto) com as suas categorias, quanto resta em cada uma. Tocar numa categoria abre a edição dela (nome, teto e parte da regra), e **+ Nova categoria** fica no fim de cada parte. Também mostra as **categorias de receita**, com o botão **+ Nova categoria de receita**. **Análise:** gráficos e tendências mês a mês do total, de cada categoria e dos cartões de crédito (todos juntos ou um cartão), para ver se está gastando mais ou menos. |
 | **Mais** | Ajustes gerais: porcentagens da regra 50/30/20, moeda, backup e exportação |
 
 Cada coisa é gerenciada onde aparece: contas e investimentos no **Início** (com aplicar, resgatar e atualizar valor), cartões em **Cartões** e categorias e tetos no **Orçamento**. Não há botões de "editar" ou "gerenciar": tocar numa conta, cartão ou categoria abre a edição só dela, e os botões **+ Conta**, **+ Investimento**, **+ Novo cartão** e **+ Nova categoria** ficam no fim de cada lista. Contas e investimentos abrem numa janela; a do investimento também tem Aplicar, Resgatar, Atualizar valor e Aporte mensal.
@@ -71,7 +71,7 @@ Dica: faça um backup de vez em quando em **Mais → Exportar backup**.
 
 Por segurança, a página só executa o código do arquivo `app.js`: script embutido no HTML é bloqueado pelo navegador, e o app não pode se conectar a nenhum servidor.
 
-Para publicar uma versão nova, altere os arquivos e troque o nome do cache em `sw.js` (por exemplo, de `tetto-v20` para `tetto-v21`). O app se atualiza sozinho na próxima vez que for aberto com internet, sem perder os dados.
+Para publicar uma versão nova, altere os arquivos e troque o nome do cache em `sw.js` (por exemplo, de `tetto-v21` para `tetto-v22`). O app se atualiza sozinho na próxima vez que for aberto com internet, sem perder os dados.
 
 ## Licença
 
