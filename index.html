@@ -72,7 +72,8 @@
   <label id="fParaL"><span id="fParaLbl">Para</span><select id="fPara"></select></label>
   <label id="fFatL" hidden>Qual fatura<select id="fFat"></select><span class="s" id="fFatHint" style="display:block;margin-top:6px"></span></label>
   <label id="fParcL">Parcelas<select id="fParc"></select><span class="s" id="fParcHint" style="display:block;margin-top:6px"></span></label>
-  <label id="fRepL">Repetir<select id="fRep"><option value="0">Não repetir</option><option value="1">Todo mês</option></select><span class="s" id="fRepHint" style="display:block;margin-top:6px"></span></label>
+  <label id="fRepL">Repetir<select id="fRep"><option value="0">Não repetir</option><option value="n">Todo mês</option></select></label>
+  <label id="fRepNL" hidden>Por quantos meses (contando este)<input id="fRepN" type="number" inputmode="numeric" min="2" max="120" step="1" value="12"><span class="s" id="fRepHint" style="display:block;margin-top:6px"></span></label>
   <div id="fPagoBox"><div class="lbl">Situação</div><div class="mini" id="fPago"><button type="button" data-pg="1">Pago</button><button type="button" data-pg="0">Pendente</button></div></div>
   <div class="hl" id="fParcInfo" hidden></div>
   <label>Data<input type="date" id="fData"></label>

@@ -137,6 +137,8 @@ function clean(d){
     if(rc.tipo==='t'){if(!okId(rc.para))return null;ro.para=rc.para}else{if(!okId(rc.cat)||!okId(rc.sub))return null;ro.cat=rc.cat;ro.sub=rc.sub}
     if(rc.skip&&typeof rc.skip==='object')Object.keys(rc.skip).forEach(function(m){if(isYM(m))ro.skip[m]=true});
     if(rc.pend===true)ro.pend=true;
+    /* "por alguns meses": quantas vezes foi programada (para mostrar 3/10) */
+    if(Number.isInteger(rc.qtd)&&rc.qtd>=2&&rc.qtd<=120)ro.qtd=rc.qtd;
     /* recorrência criada por uma subcategoria Fixa (valor = valor da subcategoria em cada mês) */
     if(rc.auto===true)ro.auto=true;
     recs.push(ro);}
@@ -150,6 +152,9 @@ var S=load();
 (function(){var mud=false;S.contas.forEach(function(c){if(c.tipo==='cartao'&&c.saldoIni<0&&!c.devFat){c.devFat=cicloDe(c,todayISO());mud=true}});if(mud)save()})();
 /* gera os lançamentos das recorrências até 12 meses à frente (sem recriar meses excluídos) */
 var REC_AHEAD=12;
+function ymDiff(a,b){return(+b.slice(0,4)-+a.slice(0,4))*12+(+b.slice(5,7)-+a.slice(5,7))}
+function recPos(l){if(!l.rec)return null;var r=S.recs.filter(function(x){return x.id===l.rec})[0];if(!r||!r.fim||!r.qtd)return null;
+  return{k:ymDiff(r.inicio,l.data.slice(0,7))+1,n:r.qtd}}
 function ensureRecs(){
   var lim=ymAdd(ymNow(),REC_AHEAD),add=0;
   S.recs.forEach(function(r){
@@ -420,7 +425,7 @@ function lItem(l){
     var rot=xs?xs.c.nome:'';if(rot&&rot.toLowerCase()===t1.replace(/ \(\d+\/\d+\)$/,'').toLowerCase())rot='';
     sub2=(rot?esc(rot)+' · ':'')+(naCartao?'<b class="vcard">'+esc(co.nome)+'</b>':esc(co?co.nome:'?'))+
       (mo2!==l.data.slice(0,7)?' · conta em '+MESES[+mo2.slice(5,7)-1].slice(0,3).toLowerCase():'');}
-  return'<button class="ex'+(isReal(l)?'':' pnd')+(naCartao?' excard':'')+'" data-id="'+l.id+'"><span class="ico" style="--cc:'+col+'">'+esc(ico)+(naCartao?'<span class="icard" aria-hidden="true">💳</span>':'')+'</span><span class="t"><div class="n nf"><span class="nt">'+esc(t1)+(l.rec?' <span class="s" title="Recorrente">↻</span>':'')+'</span></div><div class="s">'+sub2+'</div></span>'+(pill?'<span class="aw">'+amt+pill+'</span>':amt)+'</button>';
+  return'<button class="ex'+(isReal(l)?'':' pnd')+(naCartao?' excard':'')+'" data-id="'+l.id+'"><span class="ico" style="--cc:'+col+'">'+esc(ico)+(naCartao?'<span class="icard" aria-hidden="true">💳</span>':'')+'</span><span class="t"><div class="n nf"><span class="nt">'+esc(t1)+(l.rec?' <span class="s" title="Recorrente">↻'+(function(p){return p?' '+p.k+'/'+p.n:''})(recPos(l))+'</span>':'')+'</span></div><div class="s">'+sub2+'</div></span>'+(pill?'<span class="aw">'+amt+pill+'</span>':amt)+'</button>';
 }
 function sortL(a,b){return a.data<b.data?1:a.data>b.data?-1:(b.ts||0)-(a.ts||0)}
 /* attr (opcional): a linha vira um botão tocável, com seta */
@@ -524,7 +529,7 @@ $('#view-home').addEventListener('click',function(e){
   /* atalhos: alerta abre a categoria, conta abre a edição dela, cartão abre a fatura */
   else if(a==='ecat'){bView='tetos';bOne=b.dataset.id;bEdit=true;setTab('budget')}
   else if(a==='vcard'){kSel=b.dataset.id;setTab('cards')}
-  else if(a==='addconta'||a==='addinv'){var nc0={id:uid(),nome:a==='addinv'?'Novo investimento':'Nova conta',tipo:a==='addinv'?'invest':'conta',saldoIni:0};S.contas.push(nc0);save();renderHome();abrirGerir({id:nc0.id,foco:true})}
+  else if(a==='addconta'||a==='addinv'){var nc0={id:uid(),nome:a==='addinv'?'Novo investimento':'Nova conta',tipo:a==='addinv'?'invest':'conta',saldoIni:0};S.contas.push(nc0);save();rascunho=nc0.id;renderHome();abrirGerir({id:nc0.id,foco:true})}
   else if(a==='ver-regra'){bView='tetos';setTab('budget')}
   else if(a==='vgrp'){bView='tetos';bGrp=b.dataset.g;bEdit=false;bOne=null;setTab('budget')}
   else if(a==='apnew'){apmOpen[b.dataset.id]=true;renderHome()}
@@ -540,33 +545,55 @@ $('#view-home').addEventListener('click',function(e){
 });
 /* gerenciar contas e investimentos numa janela por cima do Início (opts.novoInv: já cria um investimento para nomear) */
 /* edição de uma conta ou investimento numa janela por cima do Início (gerId = qual) */
-var gerId=null;
+var gerId=null,gerNovo=false,gerIni=false;
+/* conta, investimento ou cartão recém-criado: só fica salvo ao tocar em Concluir; fechar de outro jeito descarta */
+var rascunho=null;
+function descartarRascunho(){if(!rascunho)return;var id=rascunho;rascunho=null;var i=S.contas.findIndex(function(c){return c.id===id});if(i>=0){S.contas.splice(i,1);save();reindex()}}
+function novoCartao(){var nk={id:uid(),nome:'Novo cartão',tipo:'cartao',saldoIni:0};S.contas.push(nk);save();rascunho=nk.id;kEdit=nk.id;kSel=null;$('#fab').hidden=true;
+  if(tab!=='cards')setTab('cards');else render();window.scrollTo(0,0);focusLast($('#view-cards'),'[data-f=knome]')}
+/* conta ou investimento sem nenhum lançamento: o valor de hoje é o próprio valor inicial */
+function semLanc(c){return!S.lanc.some(function(l){return l.conta===c.id||l.para===c.id})}
 function renderGerir(){
   var c=contaById(gerId);if(!c){closeSheet();return}
-  $('#mTitle').textContent=c.tipo==='invest'?'Editar investimento':'Editar conta';
-  $('#mBody').innerHTML=moreEditRow(c,S.contas.indexOf(c))+
-    '<div class="note">'+(c.tipo==='invest'?'"Valor ao começar"':'"Saldo ao começar"')+' é quanto havia no dia em que você começou a usar o Tetto. Toque no ícone para trocá-lo.</div>'+
-    (c.tipo==='invest'?'<div class="lbl">Saldo hoje: '+money(saldoConta(c.id))+'</div>'+invDetail(c):'')+
-    '<button type="button" class="btn primary" data-act="hdone" style="margin-top:14px">Concluir</button>';
+  var inv=c.tipo==='invest',k=S.contas.indexOf(c),novo=gerNovo;
+  $('#mTitle').textContent=gerNovo?(inv?'Novo investimento':'Nova conta'):(inv?'Editar investimento':'Editar conta');
+  var h='<div class="ssub" data-k="'+k+'"><div class="row">'+iconBtn(c)+'<input data-f="knome" value="'+esc(c.nome)+'" maxlength="30" aria-label="Nome"><button type="button" class="x" data-act="rmconta" aria-label="Excluir">✕</button></div>';
+  if(novo){
+    /* criando (ou ainda sem lançamentos): um campo só, quanto tem hoje */
+    h+='<label>'+(inv?'Quanto tem nele hoje':'Saldo hoje')+'<input data-f="kini" inputmode="decimal" value="'+showNum(c.saldoIni)+'" placeholder="0,00"></label></div>'+
+      '<div class="note">'+(inv?'Para aplicar mais (ou programar um aporte todo mês), use + → Investir. Para resgatar ou registrar rendimento, toque no investimento no Início.':'Depois, os lançamentos desta conta mudam o saldo sozinhos.')+'</div>';
+  }else{
+    /* editando: o valor de hoje vem dos lançamentos; o valor inicial fica escondido em "Corrigir" */
+    h+='</div><div class="row sp" style="margin-top:12px"><span class="s">'+(inv?'Valor hoje no Tetto':'Saldo hoje no Tetto')+'</span><b class="v sm'+(saldoConta(c.id)<0?' neg':'')+'">'+money(saldoConta(c.id))+'</b></div>';
+    if(inv)h+=invDetail(c);
+    else h+='<form class="upd" data-id="'+c.id+'" data-kind="ajuste" style="margin-top:14px" autocomplete="off"><label style="margin:0">Saldo no banco hoje<input inputmode="decimal" placeholder="Veja no app do banco" style="margin-top:6px"><span class="s updprev" style="display:block;margin-top:6px">'+AJ_DICA+'</span></label></form>';
+    if(gerIni)h+='<div class="ssub" data-k="'+k+'" style="margin-top:14px"><label>'+(inv?'Valor ao começar':'Saldo ao começar')+'<input data-f="kini" inputmode="decimal" value="'+showNum(c.saldoIni)+'" placeholder="0,00"></label><div class="note">É quanto havia no dia em que você começou a usar o Tetto. Mudar aqui muda o '+(inv?'valor':'saldo')+' de hoje na mesma diferença.</div></div>';
+    else h+='<button type="button" class="btn ghost sm" data-act="gini" style="margin-top:14px">Corrigir '+(inv?'valor':'saldo')+' ao começar</button>';
+  }
+  $('#mBody').innerHTML=h+'<button type="button" class="btn primary" data-act="hdone" style="margin-top:14px">Concluir</button>';
 }
 function abrirGerir(opts){
   opts=opts||{};
-  if(opts.novoInv){var ni={id:uid(),nome:'Novo investimento',tipo:'invest',saldoIni:0};S.contas.push(ni);save();opts.id=ni.id;opts.foco=true}
-  gerId=opts.id;
+  if(opts.novoInv){var ni={id:uid(),nome:'Novo investimento',tipo:'invest',saldoIni:0};S.contas.push(ni);save();rascunho=ni.id;opts.id=ni.id;opts.foco=true}
+  gerId=opts.id;gerNovo=!!opts.foco;gerIni=false;
   renderGerir();$('#msheet').scrollTop=0;$('#msheet').classList.add('on');$('#backdrop').classList.add('on');
   if(opts.replace)history.replaceState({sheet:1},'');else history.pushState({sheet:1},'');
   if(opts.foco)focusLast($('#mBody'),'[data-f=knome]');
 }
 var mb=$('#mBody');
 mb.addEventListener('input',contaInput);
+mb.addEventListener('input',function(e){var f=e.target.closest('form.upd');if(f)updPrev(f)});
 mb.addEventListener('change',function(e){if(e.target.dataset.f==='ktipo')mudarTipo(e.target,renderGerir)});
-mb.addEventListener('submit',function(e){e.preventDefault();var f=e.target.closest('form.upd');if(f)updSubmit(f)});
+mb.addEventListener('submit',function(e){e.preventDefault();var f=e.target.closest('form.upd');if(f){updPrev(f);if(document.activeElement)document.activeElement.blur()}});
 mb.addEventListener('click',function(e){
   var b=e.target.closest('[data-act]');if(!b)return;var a=b.dataset.act;
-  if(a==='hdone'){closeSheet();renderHome();return}
+  if(a==='hdone'){var uf=mb.querySelector('form.upd');if(uf&&uf.querySelector('input').value.trim()&&updSubmit(uf)===false)return;
+    rascunho=null;closeSheet();renderHome();return}
+  if(a==='gini'){gerIni=true;renderGerir();focusLast(mb,'[data-f=kini]');return}
   if(a==='iapl'||a==='ires'){$('#msheet').classList.remove('on');$('#acts').classList.add('on');
     if(a==='iapl')openSheet(null,'i',{para:b.dataset.id});else openSheet(null,'res',{conta:b.dataset.id});return}
-  if(a==='apnew'){apmOpen[b.dataset.id]=true;renderGerir();return}
+  if(a==='apnew'){$('#msheet').classList.remove('on');$('#acts').classList.add('on');preRep=true;openSheet(null,'i',{para:b.dataset.id});return}
+  if(a==='apver'){var al=S.lanc.filter(function(x){return x.id===b.dataset.id})[0];if(!al)return;$('#msheet').classList.remove('on');$('#acts').classList.add('on');openSheet(al);return}
   if(a==='apcancel'){apmOpen[b.dataset.id]=false;renderGerir();return}
   if(a==='apsave'){var ic=contaById(b.dataset.id);if(ic&&salvarAporte(ic,b.closest('[data-apm]'))){renderGerir();renderHome()}return}
   if(a==='apstop'){var ic2=contaById(b.dataset.id);dialog('Parar o aporte mensal?','Os meses pendentes ou futuros serão excluídos. Os que já foram feitos continuam.',[{t:'Parar',cls:'danger',v:true},{t:'Cancelar',cls:'ghost',v:false}],function(ok){if(ok){pararAporte(ic2);save();toast('Aporte mensal encerrado')}renderGerir();renderHome()});return}
@@ -589,11 +616,11 @@ $('#view-home').addEventListener('submit',function(e){
 function updSubmit(f){
   var id=f.dataset.id,v=parseNum(f.querySelector('input').value),aj=f.dataset.kind==='ajuste';
   /* reajuste de saldo: a diferença vira um lançamento "Ajuste de saldo" hoje (não conta como receita nem despesa) */
-  if(isNaN(v)||(!aj&&v<0)){toast(aj?'Informe o saldo real da conta hoje':'Informe quanto o investimento vale hoje');return}
+  if(isNaN(v)||(!aj&&v<0)){toast(aj?'Informe o saldo real da conta hoje':'Informe quanto o investimento vale hoje');return false}
   var d=Math.round((v-saldoConta(id))*100)/100;
-  if(Math.abs(d)<0.005){toast(aj?'O saldo já está certo':'O valor já está atualizado');return}
+  if(Math.abs(d)<0.005)return true;
   S.lanc.push({id:uid(),ts:Date.now(),tipo:'a',valor:d,data:todayISO(),conta:id,desc:aj?'Ajuste de saldo':d>=0?'Rendimento':'Desvalorização'});
-  save();renderHome();if($('#msheet').classList.contains('on'))renderGerir();toast(aj?'Saldo ajustado em '+(d>0?'+ ':'− ')+money(Math.abs(d)):(d>=0?'Rendimento de ':'Variação de ')+money(d)+' registrado');
+  save();renderHome();if($('#msheet').classList.contains('on'))renderGerir();toast(aj?'Saldo ajustado em '+(d>0?'+ ':'− ')+money(Math.abs(d)):(d>=0?'Rendimento de ':'Variação de ')+money(d)+' registrado');return true;
 }
 
 /* ---------- Lançamentos (extrato) ---------- */
@@ -877,8 +904,8 @@ vk.addEventListener('click',function(e){
   if(a==='kpay'){var c=contaById(b.dataset.id);openSheet(null,'t',{para:c.id,desc:'Pagamento da fatura',fat:fechaDoVenc(c,cur)});return}
   if(a==='tgk')openK[b.dataset.id]=!openK[b.dataset.id];
   else if(a==='kone'){kEdit=b.dataset.id;$('#fab').hidden=true;render();window.scrollTo(0,0);return}
-  else if(a==='kdone'){kEdit=false;$('#fab').hidden=false;render();window.scrollTo(0,0);return}
-  else if(a==='kadd'){var nk={id:uid(),nome:'Novo cartão',tipo:'cartao',saldoIni:0};S.contas.push(nk);save();kEdit=nk.id;$('#fab').hidden=true;render();window.scrollTo(0,0);focusLast(vk,'[data-f=knome]');return}
+  else if(a==='kdone'){rascunho=null;kEdit=false;$('#fab').hidden=false;render();window.scrollTo(0,0);return}
+  else if(a==='kadd'){novoCartao();return}
   else if(a==='rmconta'){rmConta(Number(b.closest('[data-k]').dataset.k),function(){kEdit=false;$('#fab').hidden=false;render()});return}
   else return;
   renderCards();
@@ -1243,13 +1270,19 @@ function unirSubs(){
 /* aporte mensal: transferência que se repete, cadastrada no próprio investimento */
 function aporteRec(c){return S.recs.filter(function(r){return r.tipo==='t'&&r.para===c.id&&!r.fim})[0]}
 var apmOpen={};
+/* aportes programados para este investimento: recorrências de "Investir" ainda ativas.
+   Criar e mudar é pelo + → Investir → Repetir (o mesmo caminho de qualquer recorrência) */
+function aportesAtivos(c){var hj=ymNow();return S.recs.filter(function(r){return r.tipo==='t'&&r.para===c.id&&(!r.fim||r.fim>=hj)})}
+function aporteLanc(r){var hj=todayISO(),ls=S.lanc.filter(function(l){return l.rec===r.id}).sort(function(a,b){return a.data<b.data?-1:1});
+  return ls.filter(function(l){return l.pend||l.data>=hj})[0]||ls[ls.length-1]||null}
 function aporteHTML(c){
-  var ar=aporteRec(c),h='<div class="lbl">Aporte mensal</div>';
-  if(!ar&&!apmOpen[c.id])return h+'<button type="button" class="btn newg sm" data-act="apnew" data-id="'+c.id+'">+ Aporte mensal</button>';
-  return h+'<div data-apm="'+c.id+'"><div class="grid2"><label>Valor<input data-f="apv" inputmode="decimal" value="'+(ar?showNum(ar.valor):'')+'" placeholder="0"></label><label>Todo dia<input data-f="apd" inputmode="numeric" value="'+(ar?ar.dia:10)+'"></label></div>'+
-    '<label>Sai da conta<select data-f="apc">'+contaOptsT(['conta','carteira'],ar?ar.conta:null)+'</select></label>'+
-    '<div class="grid2" style="margin-top:8px"><button type="button" class="btn primary sm" data-act="apsave" data-id="'+c.id+'">Salvar</button>'+(ar?'<button type="button" class="btn danger sm" data-act="apstop" data-id="'+c.id+'">Parar</button>':'<button type="button" class="btn ghost sm" data-act="apcancel" data-id="'+c.id+'">Cancelar</button>')+'</div>'+
-    '<div class="note">Cada mês aparece como pendente em Lançamentos até você marcar como feito.</div></div>';
+  var rs=aportesAtivos(c),h='<div class="lbl">Aporte mensal</div>';
+  rs.forEach(function(r){var co=contaById(r.conta),l=aporteLanc(r),p=l?recPos(l):null;
+    h+='<button type="button" class="vrow" data-act="apver" data-id="'+(l?l.id:'')+'" style="width:100%;background:none;border:0;color:inherit;text-align:left;padding:6px 0"><span class="t"><div class="n">'+money(r.valor)+' todo dia '+r.dia+'</div><div class="s">de '+esc(co?co.nome:'?')+' · '+(r.fim?'até '+ymShort(r.fim)+(p?' · ↻ '+p.k+'/'+p.n:''):'sem data para acabar')+'</div></span></button>'});
+  if(!rs.length)h+='<div class="s" style="margin:2px 0 8px">Nenhum aporte programado.</div>';
+  h+='<button type="button" class="btn newg sm" data-act="apnew" data-id="'+c.id+'">+ Programar aporte mensal</button>';
+  if(rs.length)h+='<div class="note">Para mudar ou parar, toque no aporte: ele abre o lançamento do mês, e ao salvar ou excluir o app pergunta se vale também para os próximos.</div>';
+  return h;
 }
 function salvarAporte(c,box){
   var v=parseNum(box.querySelector('[data-f=apv]').value),d=parseInt(box.querySelector('[data-f=apd]').value,10),co=box.querySelector('[data-f=apc]').value;
@@ -1268,14 +1301,26 @@ function pararAporte(c){
 }
 
 /* ---------- Mais: contas, investimentos, recorrentes e ajustes ---------- */
+var REND_DICA='Se o valor no app do banco for diferente, digite aqui: ao tocar em Concluir, a diferença entra como rendimento.';
+var AJ_DICA='Se o saldo no app do banco for diferente, digite aqui: ao tocar em Concluir, a diferença entra como "Ajuste de saldo" (não conta como receita nem despesa).';
+/* prévia do rendimento enquanto digita */
+function updPrev(f){
+  var p=f.querySelector('.updprev');if(!p)return;var raw=f.querySelector('input').value.trim(),v=parseNum(raw);
+  var aj=f.dataset.kind==='ajuste';
+  if(!raw||isNaN(v)){p.textContent=aj?AJ_DICA:REND_DICA;p.className='s updprev';return}
+  var d=Math.round((v-saldoConta(f.dataset.id))*100)/100;
+  if(Math.abs(d)<0.005){p.textContent='Igual ao valor no Tetto: nada a registrar.';p.className='s updprev';return}
+  p.textContent='Ao tocar em Concluir, '+(d>0?'+ ':'− ')+money(Math.abs(d))+' entra como '+(aj?'ajuste de saldo':d>0?'rendimento':'desvalorização')+'.';p.className='s updprev '+(d>0?'pos':'neg');
+}
 function invDetail(c){
   var apl=c.saldoIni,rend=0;
   S.lanc.forEach(function(l){if(l.tipo==='t'){if(l.para===c.id)apl+=l.valor;if(l.conta===c.id)apl-=l.valor}else if(l.tipo==='a'&&l.conta===c.id)rend+=l.valor});
   var pr=apl>0?rend/apl*100:null;
-  return'<div class="grid2" style="margin-top:10px"><div><div class="l">Aplicado</div><div class="v sm">'+money(apl)+'</div></div><div><div class="l">Rendimento</div><div class="v sm '+(rend<0?'neg':'pos')+'">'+(rend>0?'+ ':'')+money(rend)+'</div>'+(pr!=null?'<div class="s">'+(pr>0?'+':'')+pr.toFixed(1).replace('.',',')+'% sobre o aplicado</div>':'')+'</div></div>'+
-    '<div class="grid2" style="margin-top:12px"><button type="button" class="btn primary sm" data-act="iapl" data-id="'+c.id+'">Aplicar</button><button type="button" class="btn ghost sm" data-act="ires" data-id="'+c.id+'">Resgatar</button></div>'+
-    '<form class="upd row" data-id="'+c.id+'" style="margin-top:12px" autocomplete="off"><input inputmode="decimal" placeholder="Quanto vale hoje?" aria-label="Valor atual do investimento" style="margin:0"><button type="submit" class="chip" style="flex:0 0 auto">Atualizar valor</button></form>'+
-    '<div class="note">Atualizar valor: informe quanto o investimento vale hoje; a diferença vira rendimento.</div>'+aporteHTML(c);
+  /* igual à conta: a janela só cuida do próprio investimento. Aplicar (e aporte mensal) é pelo + → Investir */
+  return'<div class="s" style="margin-top:4px">Aplicado '+money(apl)+' · rendimento <span class="'+(rend<0?'neg':'pos')+'">'+(rend>0?'+ ':'')+money(rend)+'</span>'+(pr!=null?' ('+(pr>0?'+':'')+pr.toFixed(1).replace('.',',')+'%)':'')+'</div>'+
+    '<form class="upd" data-id="'+c.id+'" style="margin-top:14px" autocomplete="off"><label style="margin:0">Valor no banco hoje<input inputmode="decimal" placeholder="Veja no app do banco" style="margin-top:6px"><span class="s updprev" style="display:block;margin-top:6px">'+REND_DICA+'</span></label>'+
+    '</form>'+
+    '<button type="button" class="btn ghost sm" data-act="ires" data-id="'+c.id+'" style="margin-top:14px">Resgatar</button>';
 }
 function moreEditRow(c,i){
   return'<div class="ssub" data-k="'+i+'"><div class="row">'+iconBtn(c)+'<input data-f="knome" value="'+esc(c.nome)+'" maxlength="30" aria-label="Nome"><button type="button" class="x" data-act="rmconta" aria-label="Excluir">✕</button></div>'+
@@ -1431,10 +1476,11 @@ function renderSheet(){
   $('#fParcL').hidden=!(M.parc&&!editId);
   $('#fParcInfo').hidden=!(ed&&(ed.pt>1||ed.rec));
   if(ed&&ed.pt>1)$('#fParcInfo').textContent='Parcela '+ed.pn+' de '+ed.pt+'. A alteração vale só para esta parcela. Para mudar o parcelamento, exclua a compra e lance de novo.';
-  else if(ed&&ed.rec)$('#fParcInfo').textContent='Este lançamento se repete todo mês. Mudar o valor aqui vale só para este mês. Para mudar todos os meses, use Orçamento → Recorrentes.';
+  else if(ed&&ed.rec){var rp=recPos(ed);$('#fParcInfo').textContent=(rp?'Este lançamento se repete por '+rp.n+' meses; este é o '+rp.k+'º.':'Este lançamento se repete todo mês.')+' Ao salvar uma mudança, o app pergunta se ela vale só para este mês ou também para os próximos.'}
   /* Repetir todo mês: cria um recorrente (aluguel, salário...), que depois se edita em Orçamento → Recorrentes */
   $('#fRepL').hidden=!(M.rep&&!editId);if(fRec)$('#sheetTitle').textContent='Nova recorrência · '+M.title.replace(/^Nova |^Novo /,'').toLowerCase();
-  if(!$('#fRepL').hidden&&$('#fRep').value==='1')$('#fParcL').hidden=true;
+  if(!$('#fRepL').hidden&&$('#fRep').value!=='0')$('#fParcL').hidden=true;
+  $('#fRepNL').hidden=$('#fRepL').hidden||$('#fRep').value!=='n';
   $('#fPagoBox').hidden=!M.pg;
   $('#fPago').querySelectorAll('button').forEach(function(b){b.classList.toggle('on',(b.dataset.pg==='1')===fPago)});
   $('#fPagar').hidden=!(ed&&ed.pend);
@@ -1474,11 +1520,17 @@ function updParcHint(){
   el.textContent=(n>1&&v>0)?n+'x de '+money(v/n)+' · uma parcela em cada fatura, a partir desta':'';
 }
 $('#fParc').addEventListener('change',function(){if(Number($('#fParc').value)>1)$('#fRep').value='0';renderSheet()});
+/* "Por alguns meses": quantas vezes repetir (2 a 120) */
+function repQtd(){var n=Math.round(Number($('#fRepN').value)||0);return Math.max(2,Math.min(120,n||2))}
 function updRepHint(){
   var d=$('#fData').value,el=$('#fRepHint');
-  el.textContent=($('#fRep').value==='1'&&isISO(d))?'Lançado todo dia '+(+d.slice(8))+' (ou no último dia do mês), já lançado nos próximos 12 meses'+(MODES[fM].pg?', pendente até você marcar como pago':'')+'. Para mudar, toque no lançamento de qualquer mês; para parar, exclua "este e os meses seguintes".':'';
+  var rv=$('#fRep').value,pend=MODES[fM].pg?', pendente até você marcar como pago':'';
+  if(rv==='n'&&isISO(d)){var nq=repQtd(),ini=d.slice(0,7);el.textContent='Lançado todo dia '+(+d.slice(8))+', '+nq+' vezes: de '+ymShort(ini)+' a '+ymShort(ymAdd(ini,nq-1))+pend+'. Depois disso para sozinho. Para mudar, toque no lançamento de qualquer mês.'}
+  else el.textContent='';
 }
-$('#fRep').addEventListener('change',function(){if($('#fRep').value==='1')$('#fParc').value='1';renderSheet()});
+$('#fRep').addEventListener('change',function(){if($('#fRep').value!=='0')$('#fParc').value='1';renderSheet()});
+$('#fRepN').addEventListener('input',updRepHint);
+$('#fRepN').addEventListener('change',function(){$('#fRepN').value=repQtd();updRepHint()});
 $('#fData').addEventListener('change',function(){if(!fPagoMan&&!editId){fPago=$('#fData').value<=todayISO();renderSheet()}else updRepHint()});
 $('#fPago').addEventListener('click',function(e){var b=e.target.closest('[data-pg]');if(!b)return;fPago=b.dataset.pg==='1';fPagoMan=true;renderSheet()});
 /* marcar como pago: se a data ainda não chegou, o pagamento fica com a data de hoje */
@@ -1556,9 +1608,9 @@ function openSheet(l,m,pre){
   fCat=l?(l.cat||null):(L.cat||null);fSub=l?(l.sub||null):(L.sub||null);
   $('#fConta').innerHTML=contaOptsT(M.from,l?l.conta:(pre.conta||L.conta));
   $('#fPara').innerHTML=M.to?contaOptsT(M.to,l?l.para:(pre.para||L.para)):'';
-  $('#fParc').value='1';$('#fRep').value='0';
+  $('#fParc').value='1';$('#fRep').value='0';$('#fRepN').value='12';
   fPago=l?!l.pend:($('#fData').value<=todayISO());fPagoMan=false;
-  fRec=!!(preRep&&M.rep&&!l);$('#fRep').value=fRec?'1':'0';preRep=false;
+  fRec=!!(preRep&&M.rep&&!l);$('#fRep').value=fRec?'n':'0';preRep=false;
   fFat=l?(l.fat||null):(pre.fat||null);fRef=null;
   renderSheet();
   if(!l&&!(pre.valor>0))sugerirFat();
@@ -1570,7 +1622,7 @@ function openSheet(l,m,pre){
 }
 function hideSheet(){
   if($('#picker').classList.contains('on')&&$('#msheet').classList.contains('on')){$('#picker').classList.remove('on');pk=null;renderGerir();return}
-  var eraM=$('#msheet').classList.contains('on');
+  var eraM=$('#msheet').classList.contains('on');if(eraM)descartarRascunho();
   ['#sheet','#picker','#acts','#msheet','#backdrop'].forEach(function(s){$(s).classList.remove('on')});pk=null;if(document.activeElement)document.activeElement.blur();
   if(eraM)render();
 }
@@ -1588,7 +1640,7 @@ document.addEventListener('click',function(){setTimeout(syncVoltar,0)});
 window.addEventListener('popstate',function(){
   if($('#dlg').classList.contains('on')){if(dlgCb)dlgCb(-1);else $('#dlg').classList.remove('on');if(sheetAberta())history.pushState({sheet:1},'');else syncVoltar();return}
   if(sheetAberta()){hideSheet();return}
-  if(emEdicao()){bEdit=false;bOne=null;hEdit=false;kEdit=false;mEdit=false;$('#fab').hidden=false;render();window.scrollTo(0,0);return}
+  if(emEdicao()){descartarRascunho();bEdit=false;bOne=null;hEdit=false;kEdit=false;mEdit=false;$('#fab').hidden=false;render();window.scrollTo(0,0);return}
   if(tab!=='home'){setTab('home');window.scrollTo(0,0);return}
 });
 $('#fab').addEventListener('click',function(){preRep=false;$('#actsTitle').textContent='O que você quer lançar?';$('#acts').classList.add('on');$('#backdrop').classList.add('on');history.pushState({sheet:1},'')});
@@ -1616,7 +1668,7 @@ $('#sheet').addEventListener('submit',function(e){
   if(M.pg&&!fPago)o.pend=true;else if(M.pg&&data>todayISO())o.pg=true;
   if(fM==='d'&&(o.pend||o.pg))o.vc=true;
   var was0=editId,np=(!editId&&!$('#fParcL').hidden)?(Number($('#fParc').value)||1):1;
-  var rep=!editId&&!$('#fRepL').hidden&&$('#fRep').value==='1';
+  var rep=!editId&&!$('#fRepL').hidden&&$('#fRep').value!=='0',repN=rep&&$('#fRep').value==='n'?repQtd():0;
   /* recorrente: como no Mobills, ao mudar valor, conta, categoria, descrição ou dia, pergunta se vale só para este mês ou também para os próximos */
   if(editId&&!fRecMode){var oR=S.lanc.filter(function(x){return x.id===editId})[0];
     if(oR&&oR.rec&&(Math.abs(oR.valor-o.valor)>0.005||oR.conta!==o.conta||(oR.desc||'')!==o.desc||oR.cat!==o.cat||oR.para!==o.para||oR.data.slice(8)!==o.data.slice(8))){
@@ -1645,7 +1697,8 @@ $('#sheet').addEventListener('submit',function(e){
         var msgR='Atualizado este mês e '+nF+(nF===1?' seguinte':' seguintes')}}}S.lanc[i]=o}}
   else if(rep){
     /* recorrência: guarda o modelo e gera os meses (o primeiro é a data escolhida) */
-    var r={id:uid(),tipo:fT,valor:o.valor,dia:+data.slice(8),conta:o.conta,desc:o.desc,inicio:data.slice(0,7),fim:null,skip:{}};
+    var r={id:uid(),tipo:fT,valor:o.valor,dia:+data.slice(8),conta:o.conta,desc:o.desc,inicio:data.slice(0,7),fim:repN?ymAdd(data.slice(0,7),repN-1):null,skip:{}};
+    if(repN)r.qtd=repN;
     if(fT==='t')r.para=o.para;else{r.cat=o.cat;r.sub=o.sub}
     if(M.pg)r.pend=true;
     S.recs.push(r);ensureRecs();
@@ -1699,7 +1752,7 @@ document.addEventListener('click',function(e){
 /* ---------- abas ---------- */
 var TABS=['home','list','cards','budget','more'];
 function setTab(t){
-  if(t!=='cards')kEdit=false;if(t!=='home')hEdit=false;if(t!=='budget'){bEdit=false;bOne=null}
+  if(t!=='cards'){if(kEdit)descartarRascunho();kEdit=false}if(t!=='home')hEdit=false;if(t!=='budget'){bEdit=false;bOne=null}
   tab=t;
   document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});
   TABS.forEach(function(x){$('#view-'+x).hidden=x!==t});
