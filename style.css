@@ -353,3 +353,7 @@ textarea[data-f]:focus{outline:2px solid var(--accent);outline-offset:0}
 .rlin .s{font-size:12.5px;white-space:nowrap}
 .rlin b{min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
 .rlin .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.rlin .t .n{flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rlin .t .s{color:var(--muted)}
+/* botões na mesma escala dos campos (2026-11-30): antes 52px e letra 17, maiores que os campos de 42px */
+.btn{min-height:44px;font-size:15px;border-radius:10px;margin-top:12px}
+.btn.sm{min-height:40px;font-size:14px}
+#dlgB .btn{min-height:44px;font-size:15px}
