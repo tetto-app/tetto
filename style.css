@@ -305,3 +305,50 @@ textarea[data-f]:focus{outline:2px solid var(--accent);outline-offset:0}
 .calc button.op{color:var(--accent)}
 .calc button.eq{grid-column:span 3;background:var(--accent);color:#0f1115}
 .calc button:active{opacity:.7}
+
+/* etapa 2: categoria aberta no Orçamento lista os lançamentos dela no mês */
+.catrow .clist{margin-top:6px}
+.catrow .clist .ex:first-child{border-top:0}
+#recsCard .krow:first-of-type{border-top:0}
+
+/* editor enxuto (etapa 2): cada categoria numa linha só, como uma lista: ícone, nome, teto e ✕ */
+.scat.crow{display:flex;align-items:center;gap:8px;margin:0;padding:8px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+.gcard>.scat.crow:first-of-type,.card>.scat.crow:first-child{border-top:0}
+.scat.crow .ico{flex:0 0 34px;width:34px;height:34px;font-size:17px}
+.scat.crow textarea[data-f=cnome]{flex:1 1 auto;min-width:0;font-size:15px;font-weight:600;min-height:38px;padding:8px 10px}
+.scat.crow .capw{flex:0 0 96px}
+.scat.crow .capin{min-height:38px;padding:8px 8px 8px 28px;font-size:14px}
+.scat.crow .capw .cur{left:8px;font-size:12px}
+.scat.crow .x{flex:0 0 30px;width:30px;height:30px;font-size:14px;color:var(--muted)}
+.gcard .newg.sm{margin-top:8px}
+.scat.crow textarea[data-f=cnome]{background:transparent;padding:8px 6px}
+.scat.crow textarea[data-f=cnome]:focus{background:var(--card2);outline:0}
+.scat.crow .capw{flex-basis:86px}
+
+/* Lançamentos: filtros de conta e de categoria lado a lado */
+.xfil{margin-top:8px;gap:8px}
+.xfil label{margin-top:0}
+.xfil select{font-size:14px;padding:8px 8px}
+
+/* Orçamento: cada categoria numa linha (como no editor): ícone · nome · valor e "de teto", barra fina embaixo */
+.crowv{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:6px;width:100%;padding:10px 0;background:none;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;text-align:left}
+.crowv .ico{width:34px;height:34px;font-size:17px;grid-row:1/span 2;align-self:start}
+.crowv .cn{font-size:15px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.crowv .cv{text-align:right;line-height:1.2;white-space:nowrap}
+.crowv .cv b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.crowv .cv b.bad{color:var(--bad)}
+.crowv .cv .s{font-size:12px}
+.crowv .cbar{grid-column:2/4;display:block;height:4px;border-radius:2px;background:var(--card2);overflow:hidden}
+.crowv .cbar i{display:block;height:100%;border-radius:2px;background:var(--accent)}
+.crowv .cbar i.bad{background:var(--bad)}
+
+/* calendário de contas: botões Pagar e Mudar dia; ao mudar, os dias ficam marcados como tocáveis */
+.vrow .chip{flex:0 0 auto}
+.calg.mov .cd{box-shadow:inset 0 0 0 1px var(--line)}
+
+/* Início: linhas de resumo sem barra (regra e alertas de teto) */
+.rlin{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:8px 0;background:none;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;text-align:left}
+.ttl+.rlin{border-top:0}
+.rlin .n{flex:1;min-width:0;font-size:15px;font-weight:600}
+.rlin .s{font-size:12.5px;white-space:nowrap}
+.rlin b{min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
