@@ -357,3 +357,6 @@ textarea[data-f]:focus{outline:2px solid var(--accent);outline-offset:0}
 .btn{min-height:44px;font-size:15px;border-radius:10px;margin-top:12px}
 .btn.sm{min-height:40px;font-size:14px}
 #dlgB .btn{min-height:44px;font-size:15px}
+/* Início, bloco "Orçamento do mês": regra e gastos por categoria, cada um num fundo próprio dentro do mesmo cartão */
+.subbox{background:var(--card2);border-radius:12px;padding:10px 12px 4px;margin-top:10px}
+.subbox .rlin:first-of-type{border-top:0}
