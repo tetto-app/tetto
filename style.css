@@ -352,3 +352,4 @@ textarea[data-f]:focus{outline:2px solid var(--accent);outline-offset:0}
 .rlin .n{flex:1;min-width:0;font-size:15px;font-weight:600}
 .rlin .s{font-size:12.5px;white-space:nowrap}
 .rlin b{min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
+.rlin .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.rlin .t .n{flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rlin .t .s{color:var(--muted)}

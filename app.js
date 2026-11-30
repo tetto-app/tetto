@@ -454,14 +454,15 @@ function toCSV(){
 /* Início: só as categorias que passaram do teto ou estão perto (90% ou mais); o detalhe fica no Orçamento */
 /* barra com a porcentagem gasta, discreta, ao lado */
 function barP(barHtml,p){return'<div class="barp">'+barHtml+'<span class="bp">'+(p==null?'':p===Infinity?'—':Math.round(p)+'%')+'</span></div>'}
+/* Início: panorama de todas as categorias de despesa do mês (gasto, teto e %), do que mais gasta para o que menos gasta */
 function alertsCard(a){
   var L=[];
-  S.cats.forEach(function(c){if(c.tipo!=='d')return;var t=catCap(c,cur),g=(a.cat[c.id]||0)+(a.catP[c.id]||0);if(t>0&&g>=t*0.9)L.push({c:c,t:t,g:g})});
-  if(!L.length)return'';
-  L.sort(function(x,y){return y.g/y.t-x.g/x.t});
-  var h='<div class="card"><div class="ttl">Atenção aos tetos</div>';
-  L.forEach(function(x){var over=x.g>x.t+0.005;
-    h+='<button type="button" class="rlin" data-act="ecat" data-id="'+x.c.id+'" aria-label="Abrir '+esc(x.c.nome)+'"><span class="n">'+esc(x.c.icon)+' '+esc(x.c.nome)+'</span><span class="s">'+(over?'passou '+money(x.g-x.t):'restam '+money(x.t-x.g))+'</span><b class="'+(over?'bad':'warn')+'">'+Math.round(x.g/x.t*100)+'%</b>'+CHEV+'</button>'});
+  S.cats.forEach(function(c){if(c.tipo!=='d'||c.grupo==='p')return;var t=catCap(c,cur),g=(a.cat[c.id]||0)+(a.catP[c.id]||0);if(t>0||g>0)L.push({c:c,t:t,g:g})});
+  var h='<div class="card"><div class="ttl">Gastos por categoria</div>';
+  if(!L.length)return h+'<div class="empty">Nenhum gasto nem teto em '+esc(ymLabel(cur).toLowerCase())+'.</div></div>';
+  L.sort(function(x,y){return y.g-x.g||y.t-x.t});
+  L.forEach(function(x){var p=x.t>0?x.g/x.t*100:null,cls=p==null?'':p>100.5?'bad':p>=90?'warn':'ok';
+    h+='<button type="button" class="rlin" data-act="ecat" data-id="'+x.c.id+'" aria-label="Abrir '+esc(x.c.nome)+'"><span class="t"><span class="n">'+esc(x.c.icon)+' '+esc(x.c.nome)+'</span><span class="s">'+money(x.g)+(x.t>0?' de '+money(x.t):' · sem teto')+'</span></span><b class="'+cls+'">'+(p==null?'—':Math.round(p)+'%')+'</b>'+CHEV+'</button>'});
   return h+'</div>';
 }
 function renderHome(){
@@ -608,35 +609,39 @@ function ehConta(l){
 function nomeL(l){var sb=subIdx[l.sub];return l.desc||(sb?sb.c.nome:'?')}
 function vencDoMes(){
   var it={},add=function(d,o){(it[d]=it[d]||[]).push(o)};
-  S.lanc.forEach(function(l){if(l.data.slice(0,7)!==cur||!ehConta(l))return;add(l.data,{l:l,d:l.data,pago:isReal(l)})});
-  S.contas.forEach(function(c){if(c.tipo!=='cartao')return;var fy=fechaDoVenc(c,cur),tt=faturaTotal(c,fy);if(!(tt>0))return;
+  var vD=xf!=='r',vR=xf!=='d';
+  S.lanc.forEach(function(l){if(l.data.slice(0,7)!==cur)return;
+    if(vD&&ehConta(l))add(l.data,{l:l,d:l.data,pago:isReal(l)});
+    else if(vR&&l.tipo==='r'&&!l.est)add(l.data,{l:l,d:l.data,pago:isReal(l),rc:true})});
+  if(vD)S.contas.forEach(function(c){if(c.tipo!=='cartao')return;var fy=fechaDoVenc(c,cur),tt=faturaTotal(c,fy);if(!(tt>0))return;
     var d=datasFatura(c,fy),falta=tt-pagoDe(c,fy);add(d.ve,{c:c,fy:fy,d:d.ve,v:tt,pago:falta<=0.005,falta:falta})});
   return it;
 }
 function calHTML(){
   var y=+cur.slice(0,4),m=+cur.slice(5,7),n=daysIn(cur),first=new Date(y,m-1,1).getDay(),hj=todayISO(),it=vencDoMes();
   var mv=xMove?S.lanc.filter(function(l){return l.id===xMove})[0]:null;if(xMove&&!mv)xMove=null;
-  var h='<div class="card cal" id="calCard"><div class="ttl">Contas de '+esc(ymLabel(cur).toLowerCase())+'</div>';
+  var h='<div class="card cal" id="calCard"><div class="ttl">'+(xf==='d'?'Contas':xf==='r'?'Receitas':'Contas e receitas')+' de '+esc(ymLabel(cur).toLowerCase())+'</div>';
   if(mv)h+='<div class="hl row sp" style="margin:0 0 10px"><span>Toque no novo dia de <b>'+esc(nomeL(mv))+'</b>. Para outro mês, use as setas lá em cima.</span><button type="button" class="chip" data-act="xmvcancel" style="flex:0 0 auto">Cancelar</button></div>';
   h+='<div class="calh">'+['D','S','T','Q','Q','S','S'].map(function(x){return'<span>'+x+'</span>'}).join('')+'</div><div class="calg'+(mv?' mov':'')+'">';
   for(var i=0;i<first;i++)h+='<span></span>';
   for(var d=1;d<=n;d++){var k=cur+'-'+pad(d),L=it[k]||[];
-    var atr=L.some(function(x){return!x.pago&&x.d<hj}),pag=L.some(function(x){return!x.pago&&x.d>=hj}),ok=L.some(function(x){return x.pago});
-    var dots=(atr?'<b class="dd"></b>':'')+(pag?'<b class="dp"></b>':'')+(ok?'<b class="dr"></b>':'');
+    var D0=L.filter(function(x){return!x.rc}),rc=L.some(function(x){return x.rc});
+    var atr=D0.some(function(x){return!x.pago&&x.d<hj}),pag=D0.some(function(x){return!x.pago&&x.d>=hj}),ok=D0.some(function(x){return x.pago});
+    var dots=(atr?'<b class="dd"></b>':'')+(pag?'<b class="dp"></b>':'')+(ok?'<b class="dr"></b>':'')+(rc?'<b class="dc"></b>':'');
     h+='<button type="button" class="cd'+(k===hj?' hoje':'')+((mv?k===mv.data:k===xDia)?' sel':'')+'" data-dia="'+k+'" aria-label="Dia '+d+'"><span>'+d+'</span><i>'+dots+'</i></button>';
   }
-  h+='</div><div class="calleg"><span><b class="dp"></b>a pagar</span><span><b class="dd"></b>atrasado</span><span><b class="dr"></b>pago</span></div>';
+  h+='</div><div class="calleg">'+(xf!=='r'?'<span><b class="dp"></b>a pagar</span><span><b class="dd"></b>atrasado</span><span><b class="dr"></b>pago</span>':'')+(xf!=='d'?'<span><b class="dc"></b>receita</span>':'')+'</div>';
   /* o que vence no dia escolhido: pagar ou mudar de dia */
   if(xDia&&!mv){var D=it[xDia]||[];
-    h+='<div class="lbl">Vence em '+dShort(xDia)+'</div>';
-    if(!D.length)h+='<div class="empty">Nenhuma conta vence neste dia.</div>';
+    h+='<div class="lbl">'+dShort(xDia)+'</div>';
+    if(!D.length)h+='<div class="empty">Nada neste dia.</div>';
     D.forEach(function(x){
-      var stt=x.pago?'<span class="ok">pago</span>':x.d<hj?'<span class="bad">atrasado</span>':'a pagar';
+      var stt=x.rc?(x.pago?'<span class="ok">recebido</span>':'a receber'):x.pago?'<span class="ok">pago</span>':x.d<hj?'<span class="bad">atrasado</span>':'a pagar';
       if(x.c)h+='<div class="vrow"><button type="button" class="t vt" data-act="vverfat" data-id="'+x.c.id+'" data-ym="'+vencYM(x.c,x.fy)+'"><div class="n">💳 '+esc(x.c.nome)+' · '+faturaNome(x.c,x.fy)+'</div><div class="s">'+money(x.v)+' · '+(x.pago?stt:stt+' · falta '+money(x.falta))+'</div></button>'+
         (x.pago?'':'<button type="button" class="chip" data-act="vfat" data-id="'+x.c.id+'" data-fat="'+x.fy+'">Pagar</button>')+'</div>';
       else{var l=x.l;
-        h+='<div class="vrow"><button type="button" class="t vt" data-act="vedit" data-id="'+l.id+'"><div class="n">'+esc(nomeL(l))+'</div><div class="s"><span class="neg">'+money(l.valor)+'</span> · '+stt+'</div></button>'+
-          (x.pago?'':'<button type="button" class="chip" data-act="xpagar" data-id="'+l.id+'">Pagar</button>')+
+        h+='<div class="vrow"><button type="button" class="t vt" data-act="vedit" data-id="'+l.id+'"><div class="n">'+esc(nomeL(l))+'</div><div class="s"><span class="'+(x.rc?'pos':'neg')+'">'+money(l.valor)+'</span> · '+stt+'</div></button>'+
+          (x.pago?'':'<button type="button" class="chip" data-act="xpagar" data-id="'+l.id+'">'+(x.rc?'Receber':'Pagar')+'</button>')+
           '<button type="button" class="chip" data-act="xmove" data-id="'+l.id+'">Mudar dia</button></div>'}
     });
   }
@@ -651,7 +656,7 @@ function moverDia(nd){
     if(S.lanc.some(function(x){return x!==l&&x.rec===l.rec&&x.data.slice(0,7)===nm})){info('Não dá para mudar','"'+nomeL(l)+'" já tem um lançamento em '+ymLabel(nm).toLowerCase()+'. Escolha um dia em '+ymLabel(om).toLowerCase()+'.');renderList();return}
     var r=S.recs.filter(function(x){return x.id===l.rec})[0];if(r)r.skip[om]=true;
   }
-  l.data=nd;l.vc=true;if(!l.pend&&nd>todayISO())l.pg=true;
+  l.data=nd;if(l.tipo==='d')l.vc=true;if(!l.pend&&nd>todayISO())l.pg=true;
   save();xDia=nd;renderList();toast(nomeL(l)+' agora vence em '+dShort(nd));
 }
 function renderList(){$('#hTitle').textContent=tituloAba();
@@ -698,7 +703,7 @@ $('#view-list').addEventListener('click',function(e){
     if(A==='xmove'){xMove=ca.dataset.id;renderList();var cc=$('#calCard');if(cc)cc.scrollIntoView({block:'start'})}
     else if(A==='xmvcancel'){xMove=null;renderList()}
     else if(A==='vfat')openSheet(null,'t',{para:ca.dataset.id,desc:'Pagamento da fatura',fat:ca.dataset.fat});
-    else{var pl=S.lanc.filter(function(x){return x.id===ca.dataset.id})[0];if(pl){delete pl.pend;if(pl.data>todayISO())pl.pg=true;pl.vc=true;save();renderList();toast('Marcado como pago')}}
+    else{var pl=S.lanc.filter(function(x){return x.id===ca.dataset.id})[0];if(pl){delete pl.pend;if(pl.data>todayISO())pl.pg=true;if(pl.tipo==='d')pl.vc=true;save();renderList();toast(pl.tipo==='r'?'Marcado como recebido':'Marcado como pago')}}
     return}
   var dd=e.target.closest('[data-dia]');if(dd){if(xMove){moverDia(dd.dataset.dia);return}xDia=xDia===dd.dataset.dia?null:dd.dataset.dia;renderList();return}
   if(e.target.closest('[data-act=xclear]')){xf='all';xConta='all';xCat='all';xDia=null;renderList()}
