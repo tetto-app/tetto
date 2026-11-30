@@ -116,6 +116,7 @@ function clean(d){
     else{if(!okId(l.cat)||!okId(l.sub))return null;o.cat=l.cat;o.sub=l.sub;
       /* parcela de compra parcelada: grupo, número e total */
       if(l.tipo==='d'&&okId(l.grp)&&Number.isInteger(l.pn)&&Number.isInteger(l.pt)&&l.pt>=2&&l.pt<=60&&l.pn>=1&&l.pn<=l.pt){o.grp=l.grp;o.pn=l.pn;o.pt=l.pt}}
+    if(l.tipo==='d'&&typeof l.fat==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(l.fat))o.fat=l.fat;
     if(l.tipo!=='a'&&okId(l.rec))o.rec=l.rec;
     if(l.man===true)o.man=true;
     if(l.pg===true&&!l.pend)o.pg=true;
@@ -191,7 +192,7 @@ function isReal(l){return!l.pend&&(l.data<=todayISO()||l.pg===true)}
    compra no cartão entra no mês de vencimento da fatura, como o dinheiro sai de fato; o resto, na própria data */
 function mesOrc(l){
   if(l.est&&l.ref){var o=S.lanc.filter(function(x){return x.id===l.ref&&!x.est})[0];if(o)return mesOrc(o)}
-  if(l.tipo==='d'){var c=contaById(l.conta);if(c&&c.tipo==='cartao')return vencYM(c,cicloDe(c,l.data))}
+  if(l.tipo==='d'){var c=contaById(l.conta);if(c&&c.tipo==='cartao')return vencYM(c,cicloL(c,l))}
   return l.data.slice(0,7);
 }
 /* previstos recorrentes ainda pendentes de uma subcategoria no mês do orçamento */
@@ -250,13 +251,15 @@ function capScope(sc,ym){
 /* cartão de crédito: em qual fatura (mês de fechamento) cai uma compra */
 /* sem dia de fechamento configurado, a fatura segue o mês do calendário */
 function fechaDia(c,ym){return Math.min(c.fecha,daysIn(ym))}
+/* fatura de uma compra no cartão: a escolhida no lançamento (l.fat) ou, se não houver, a que a data indica */
+function cicloL(c,l){return l.fat||cicloDe(c,l.data)}
 function cicloDe(c,date){var ym=date.slice(0,7);if(!c.fecha)return ym;return +date.slice(8)<=fechaDia(c,ym)?ym:ymAdd(ym,1)}
 function vencYM(c,closeYM){return(c.fecha&&c.vence&&c.vence<=c.fecha)?ymAdd(closeYM,1):closeYM}
 /* "Já devia ao começar": entra como saldo anterior na fatura que estava aberta quando foi informado */
 function devFatura(c,closeYM){var d=Math.max(0,-(c.saldoIni||0));return d>0&&closeYM===(c.devFat||cicloDe(c,todayISO()))?d:0}
-function faturaTotal(c,closeYM){return devFatura(c,closeYM)+S.lanc.reduce(function(t,l){return l.tipo==='d'&&l.conta===c.id&&cicloDe(c,l.data)===closeYM?t+l.valor:t},0)}
+function faturaTotal(c,closeYM){return devFatura(c,closeYM)+S.lanc.reduce(function(t,l){return l.tipo==='d'&&l.conta===c.id&&cicloL(c,l)===closeYM?t+l.valor:t},0)}
 /* fatura separada em já gasto (até hoje) e programado (parcelas com data futura) */
-function faturaPartes(c,closeYM){var h=todayISO(),g=devFatura(c,closeYM),p=0;S.lanc.forEach(function(l){if(l.tipo==='d'&&l.conta===c.id&&cicloDe(c,l.data)===closeYM){if(l.data<=h)g+=l.valor;else p+=l.valor}});return{g:g,p:p,t:g+p}}
+function faturaPartes(c,closeYM){var h=todayISO(),g=devFatura(c,closeYM),p=0;S.lanc.forEach(function(l){if(l.tipo==='d'&&l.conta===c.id&&cicloL(c,l)===closeYM){if(l.data<=h)g+=l.valor;else p+=l.valor}});return{g:g,p:p,t:g+p}}
 function parcelasFuturas(c){var h=todayISO();return S.lanc.reduce(function(t,l){return l.tipo==='d'&&l.conta===c.id&&l.pt>1&&l.data>h?t+l.valor:t},0)}
 /* mês de fechamento da fatura que vence no mês informado */
 function fechaDoVenc(c,ym){return(c.fecha&&c.vence&&c.vence<=c.fecha)?ymAdd(ym,-1):ym}
@@ -265,7 +268,7 @@ function fechaDoVenc(c,ym){return(c.fecha&&c.vence&&c.vence<=c.fecha)?ymAdd(ym,-
    (primeiro a dívida de quando começou a usar o app). Devolve {ym:valor pago} e a sobra (crédito) */
 function pagosFatura(c,semId){
   var pago=0,hj=todayISO(),tot={},res={},esc0=[];
-  S.lanc.forEach(function(l){if(l.tipo==='d'&&l.conta===c.id){var y=cicloDe(c,l.data);tot[y]=(tot[y]||0)+l.valor}});
+  S.lanc.forEach(function(l){if(l.tipo==='d'&&l.conta===c.id){var y=cicloL(c,l);tot[y]=(tot[y]||0)+l.valor}});
   var dv=Math.max(0,-(c.saldoIni||0));if(dv>0){var yd=c.devFat||cicloDe(c,hj);tot[yd]=(tot[yd]||0)+dv}
   S.lanc.forEach(function(l){if(l.tipo!=='t'||l.para!==c.id||!isReal(l)||l.id===semId)return;
     if(l.fat)esc0.push(l);else pago+=l.valor});
@@ -776,7 +779,7 @@ function cardTop(c){
 /* lançamentos da fatura do mês: compras e pagamentos */
 function cardMore(c){
   var fy=fechaDoVenc(c,cur),vm=vencYM(c,fy);
-  var compras=S.lanc.filter(function(l){return l.tipo==='d'&&l.conta===c.id&&cicloDe(c,l.data)===fy}).sort(sortL);
+  var compras=S.lanc.filter(function(l){return l.tipo==='d'&&l.conta===c.id&&cicloL(c,l)===fy}).sort(sortL);
   var pags=S.lanc.filter(function(l){return l.tipo==='t'&&l.para===c.id&&(l.fat?l.fat===fy:l.data.slice(0,7)===vm)}).sort(sortL);
   return(compras.length?compras.map(lItem).join(''):'<div class="empty">Nenhuma compra nesta fatura.</div>')+
     (pags.length?'<div class="lbl">Pagamentos</div>'+pags.map(lItem).join(''):'');
@@ -792,7 +795,7 @@ function pagsDaFatura(c,fy){
   for(var i=0;i<L.length&&falta>0.005;i++){r.push(L[i]);falta-=L[i].valor}
   return r;
 }
-function nLancFat(c){var fy=fechaDoVenc(c,cur);return S.lanc.filter(function(l){return l.tipo==='d'&&l.conta===c.id&&cicloDe(c,l.data)===fy}).length}
+function nLancFat(c){var fy=fechaDoVenc(c,cur);return S.lanc.filter(function(l){return l.tipo==='d'&&l.conta===c.id&&cicloL(c,l)===fy}).length}
 function cardsSummary(cards){
   var T=0;cards.forEach(function(c){T+=faturaPartes(c,fechaDoVenc(c,cur)).t});
   return'<div class="card"><div class="row sp"><span class="l">Total das faturas de '+esc(ymLabel(cur).toLowerCase())+'</span><b class="v sm">'+money(T)+'</b></div></div>';
@@ -1536,8 +1539,10 @@ function renderSheet(){
   $('#fEstornar').hidden=!(ed&&fM==='c');
   /* pagamento de cartão: escolher qual fatura está sendo paga */
   var pc=fT==='t'&&M.to?contaById($('#fPara').value):null,isFat=!!(pc&&pc.tipo==='cartao');
-  $('#fFatL').hidden=!isFat;
+  var cc=(fM==='c'||fM==='est')?contaById($('#fConta').value):null,isCompra=!!(cc&&cc.tipo==='cartao');
+  $('#fFatL').hidden=!(isFat||isCompra);$('#fFatL').firstChild.textContent=isCompra?'Entra na fatura':'Qual fatura';
   if(isFat){if(!fFat)fFat=fatPadrao(pc,editId);$('#fFat').innerHTML=fatOpts(pc,fFat,editId);updFatHint(pc)}
+  if(isCompra)fatCompra(cc);
   updParcHint();updRepHint();updTeto();
   if(!M.cat)return;
   var cats=S.cats.filter(function(c){return c.tipo===fT&&!(fT==='d'&&c.grupo==='p')}),c=catById(fCat);
@@ -1552,7 +1557,7 @@ $('#fParc').innerHTML='<option value="1">À vista (1x)</option>'+Array.from({len
 function updTeto(){
   var el=$('#fTeto'),x=fSub&&subIdx[fSub],d=$('#fData').value;
   if(fT!=='d'||fM==='est'||!x||!isISO(d)){el.hidden=true;return}
-  var ym=mesOrc({tipo:'d',conta:$('#fConta').value,data:d}),cap=capFor(x.s,ym),a=agg(ym),ja=(a.sub[x.s.id]||0)+(a.subP[x.s.id]||0),v=parseNum($('#fAmount').value),n=(!$('#fParcL').hidden?Number($('#fParc').value)||1:1);
+  var ym=mesOrc({tipo:'d',conta:$('#fConta').value,data:d,fat:(fM==='c'||fM==='est')&&fFat||undefined}),cap=capFor(x.s,ym),a=agg(ym),ja=(a.sub[x.s.id]||0)+(a.subP[x.s.id]||0),v=valorCampo(),n=(!$('#fParcL').hidden?Number($('#fParc').value)||1:1);
   if(editId){var o=S.lanc.filter(function(l){return l.id===editId})[0];if(o&&o.sub===x.s.id&&mesOrc(o)===ym)ja-=o.valor}
   v=v>0?v/n:0;
   var pvS=editId?0:prevRec(x.s.id,ym).reduce(function(t,l){return t+l.valor},0),abs=Math.min(v,pvS),com=ja+v-abs,rest=cap-com;el.hidden=false;
@@ -1564,7 +1569,7 @@ function updTeto(){
     (abs>0?'<div class="s" style="margin-top:4px">'+money(abs)+' sai do previsto recorrente de '+esc(x.s.nome)+', sem somar de novo.</div>':'');
 }
 function updParcHint(){
-  var n=Number($('#fParc').value)||1,v=parseNum($('#fAmount').value),el=$('#fParcHint');
+  var n=Number($('#fParc').value)||1,v=valorCampo(),el=$('#fParcHint');
   el.textContent=(n>1&&v>0)?n+'x de '+money(v/n)+' · uma parcela em cada fatura, a partir desta':'';
 }
 $('#fParc').addEventListener('change',function(){if(Number($('#fParc').value)>1)$('#fRep').value='0';renderSheet()});
@@ -1588,22 +1593,64 @@ $('#fEstornar').addEventListener('click',function(){
 });
 $('#fPagar').addEventListener('click',function(){var l=S.lanc.filter(function(x){return x.id===editId})[0];if(!l)return;delete l.pend;if(l.data>todayISO())l.pg=true;save();closeSheet();render();toast('Marcado como pago')});
 $('#fAmount').addEventListener('input',function(){if(!$('#fParcL').hidden)updParcHint();updTeto()});
-$('#fConta').addEventListener('change',function(){renderSheet()});
+$('#fConta').addEventListener('change',function(){if(fM==='c'||fM==='est')fFat=null;renderSheet()});
+/* compra no cartão: a fatura vem sugerida pela data, mas pode ser trocada (como no Mobills) */
+function fatCompra(c){
+  var d=$('#fData').value,base=isISO(d)?cicloDe(c,d):cicloDe(c,todayISO()),sel=fFat||base,L=[];
+  for(var k=-2;k<=3;k++)L.push(ymAdd(base,k));if(L.indexOf(sel)<0)L.push(sel);L.sort();
+  $('#fFat').innerHTML=L.map(function(y){var dt=datasFatura(c,y);return'<option value="'+y+'"'+(y===sel?' selected':'')+'>'+cap1(faturaNome(c,y))+' · vence '+dShort(dt.ve)+(y===base?' (pela data)':'')+'</option>'}).join('');
+  var dt=datasFatura(c,sel),n=Number($('#fParc').value)||1;
+  $('#fFatHint').textContent=(dt.ok?'Fecha '+dShort(dt.fe)+' · vence '+dShort(dt.ve)+'.':'Datas aproximadas: informe em Cartões o dia de fechamento e de vencimento deste cartão.')+(n>1&&!$('#fParcL').hidden?' Primeira parcela nesta fatura, as outras nas seguintes.':'');
+}
 function updFatHint(c){var t=faturaTotal(c,fFat),f=faltaFat(c,fFat,editId);
   $('#fFatHint').textContent=t<=0?'Esta fatura não tem compras.':f<=0?'Esta fatura já está paga. O valor fica como crédito no cartão.':'Total '+money(t)+' · falta pagar '+money(f)}
 /* ao trocar de fatura ou de cartão, sugere o valor que falta pagar */
 function sugerirFat(){var c=contaById($('#fPara').value);if(!c||c.tipo!=='cartao'||editId)return;var f=faltaFat(c,fFat);$('#fAmount').value=f>0?showNum(f):''}
 $('#fFat').addEventListener('change',function(){fFat=$('#fFat').value;renderSheet();sugerirFat()});
+$('#fData').addEventListener('change',function(){if(fM==='c'||fM==='est'){fFat=null;renderSheet()}});
 $('#fPara').addEventListener('change',function(){fFat=null;renderSheet();sugerirFat()});
 /* mesma data N meses depois (dia 31 vira o último dia do mês, quando preciso) */
 function addMonthsKeep(date,k){var ym=ymAdd(date.slice(0,7),k);return ym+'-'+pad(Math.min(+date.slice(8),daysIn(ym)))}
 $('#fCats').addEventListener('click',function(e){var b=e.target.closest('[data-c]');if(b){fCat=b.dataset.c;fSub=null;renderSheet()}});
 $('#fSubs').addEventListener('click',function(e){var b=e.target.closest('[data-s]');if(b){fSub=b.dataset.s;renderSheet()}});
+/* ---------- calculadora no campo do valor (ex.: 1.200/10 ou 350+89,90) ---------- */
+/* conta feita sem eval: números no formato brasileiro e + − × ÷, com × e ÷ antes de + e − */
+function calcExpr(str){
+  var t=String(str||'').replace(/\s/g,'').replace(/[xX*]/g,'×').replace(/\//g,'÷').replace(/-/g,'−');
+  if(!/[+−×÷]/.test(t.replace(/^−/,'')))return parseNum(t.replace(/^−/,'-'));
+  var toks=t.match(/[+−×÷]|[^+−×÷]+/g);if(!toks)return NaN;
+  if(toks[0]==='−'){toks.shift();if(!toks.length)return NaN;toks[0]='-'+toks[0]}
+  var nums=[],ops=[];
+  for(var i=0;i<toks.length;i++){if(i%2===0){var n=parseNum(toks[i]);if(isNaN(n))return NaN;nums.push(n)}else ops.push(toks[i])}
+  if(nums.length!==ops.length+1)return NaN;
+  var a=[nums[0]],o2=[];
+  for(var j=0;j<ops.length;j++){var op=ops[j],b=nums[j+1];if(op==='×')a[a.length-1]*=b;else if(op==='÷'){if(b===0)return NaN;a[a.length-1]/=b}else{o2.push(op);a.push(b)}}
+  var r=a[0];for(var k=0;k<o2.length;k++)r=o2[k]==='+'?r+a[k+1]:r-a[k+1];
+  return Math.round(r*100)/100;
+}
+function valorCampo(){return calcExpr($('#fAmount').value)}
+/* resolve a conta digitada e mostra o resultado no campo */
+function calcIgual(){var v=$('#fAmount').value;if(/[+−×÷*\/xX]|.-/.test(v)){var r=calcExpr(v);if(!isNaN(r)&&r>0)$('#fAmount').value=showNum(r)}$('#fCalcRes').textContent=''}
+(function(){
+  var K=['7','8','9','÷','4','5','6','×','1','2','3','−',',','0','⌫','+','C','='];
+  $('#fCalc').innerHTML=K.map(function(k){return'<button type="button" data-k="'+k+'" class="'+(/[÷×−+=]/.test(k)?'op':'')+(k==='='?' eq':'')+'">'+k+'</button>'}).join('');
+  var abrir=function(on){$('#fCalc').hidden=!on;$('#fCalcBtn').classList.toggle('on',on);$('#fAmount').inputMode=on?'none':'decimal';if(on)$('#fAmount').blur()};
+  $('#fCalcBtn').addEventListener('click',function(){abrir($('#fCalc').hidden)});
+  $('#fCalc').addEventListener('click',function(e){var b=e.target.closest('[data-k]');if(!b)return;var k=b.dataset.k,el=$('#fAmount'),v=el.value;
+    if(k==='='){calcIgual();abrir(false);el.dispatchEvent(new Event('input',{bubbles:true}));return}
+    if(k==='C')v='';else if(k==='⌫')v=v.slice(0,-1);
+    else if(/[÷×−+]/.test(k)){if(!v)return;v=/[÷×−+]$/.test(v)?v.slice(0,-1)+k:v+k}
+    else v+=k;
+    el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));
+    var r=calcExpr(v);$('#fCalcRes').textContent=/[÷×−+]/.test(v)&&!isNaN(r)?'= '+money(r):''});
+  $('#fAmount').addEventListener('blur',function(){if($('#fCalc').hidden)calcIgual()});
+})();
 function openSheet(l,m,pre){
   pre=pre||{};editId=l?l.id:null;fM=l?modeOf(l):m;
   var M=MODES[fM],L=l?{}:(S.last[fM]||{});
   $('#curSym').textContent=curSym();
   $('#fAmount').value=l?showNum(Math.abs(l.valor)):(pre.valor>0?showNum(pre.valor):'');
+  $('#fCalc').hidden=true;$('#fCalcBtn').classList.remove('on');$('#fAmount').inputMode='decimal';$('#fCalcRes').textContent='';
   $('#fDesc').value=l?(l.desc||''):(pre.desc||'');
   $('#fData').value=l?l.data:todayISO();
   fCat=l?(l.cat||null):(L.cat||null);fSub=l?(l.sub||null):(L.sub||null);
@@ -1655,7 +1702,7 @@ $('#acts').addEventListener('click',function(e){
 $('#backdrop').addEventListener('click',closeSheet);
 $('#sheet').addEventListener('submit',function(e){
   e.preventDefault();
-  var M=MODES[fM],amt=parseNum($('#fAmount').value);
+  var M=MODES[fM];calcIgual();var amt=parseNum($('#fAmount').value);
   if(!(amt>0)){var a=$('.amt');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake');$('#fAmount').focus();toast('Informe o valor');return}
   var data=$('#fData').value;if(!isISO(data)){toast('Informe a data');return}
   if(!$('#fConta').value||(M.to&&!$('#fPara').value)){toast('Cadastre a conta antes');return}
@@ -1664,7 +1711,8 @@ $('#sheet').addEventListener('submit',function(e){
     var oldE=editId?S.lanc.filter(function(x){return x.id===editId})[0]:null,refE=fRef||(oldE&&oldE.ref);if(refE)o.ref=refE}
   if(fT==='t'){o.para=$('#fPara').value;if(o.para===o.conta){toast('Escolha contas diferentes');return}
     if(!$('#fFatL').hidden&&/^\d{4}-\d{2}$/.test($('#fFat').value))o.fat=$('#fFat').value}
-  else{o.cat=fCat;o.sub=fSub}
+  else{o.cat=fCat;o.sub=fSub;
+    var cco=contaById(o.conta);if((fM==='c'||fM==='est')&&cco&&cco.tipo==='cartao'&&fFat&&fFat!==cicloDe(cco,data))o.fat=fFat}
   if(M.pg&&!fPago)o.pend=true;else if(M.pg&&data>todayISO())o.pg=true;
   var was0=editId,np=(!editId&&!$('#fParcL').hidden)?(Number($('#fParc').value)||1):1;
   var rep=!editId&&fRec;
@@ -1692,10 +1740,10 @@ $('#sheet').addEventListener('submit',function(e){
   else if(np>1){
     /* compra parcelada: uma parcela por mês, a partir da data da compra; a última ajusta os centavos */
     var tot=Math.round(amt*100),base=Math.floor(tot/np),g=uid(),t0=Date.now();
-    var abT=0;for(var k=0;k<np;k++){var pk={id:uid()+k,ts:t0+k,tipo:'d',valor:(k===np-1?tot-base*(np-1):base)/100,data:addMonthsKeep(data,k),conta:o.conta,desc:o.desc,cat:o.cat,sub:o.sub,grp:g,pn:k+1,pt:np};S.lanc.push(pk);abT+=absorver(pk)}
+    var abT=0;for(var k=0;k<np;k++){var pk={id:uid()+k,ts:t0+k,tipo:'d',valor:(k===np-1?tot-base*(np-1):base)/100,data:addMonthsKeep(data,k),conta:o.conta,desc:o.desc,cat:o.cat,sub:o.sub,grp:g,pn:k+1,pt:np};if(o.fat)pk.fat=ymAdd(o.fat,k);S.lanc.push(pk);abT+=absorver(pk)}
   }
   else{o.id=uid();o.ts=Date.now();S.lanc.push(o);var abT=absorver(o)}
-  if(o.est&&!was0){var cE=contaById(o.conta),fyE=cicloDe(cE,o.data),xE=subIdx[o.sub];
+  if(o.est&&!was0){var cE=contaById(o.conta),fyE=cicloL(cE,o),xE=subIdx[o.sub];
     var msgE='Estorno: crédito na '+faturaNome(cE,fyE)+(xE?' · volta ao teto de '+xE.s.nome+' em '+ymShort(mesOrc(o)):'');}
   S.last[fM]={cat:o.cat,sub:o.sub,conta:o.conta,para:o.para};
   save();var was=editId;closeSheet();render();

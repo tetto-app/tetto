@@ -61,7 +61,9 @@
 <form class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" autocomplete="off">
   <div class="grab"></div>
   <h2 id="sheetTitle">Novo lançamento</h2>
-  <div class="amt"><span id="curSym">R$</span><input id="fAmount" inputmode="decimal" enterkeyhint="done" placeholder="0,00" aria-label="Valor"></div>
+  <div class="amt"><span id="curSym">R$</span><input id="fAmount" inputmode="decimal" enterkeyhint="done" placeholder="0,00" aria-label="Valor"><button type="button" id="fCalcBtn" class="calcbtn" aria-label="Abrir calculadora">🧮</button></div>
+  <div class="s calcres" id="fCalcRes"></div>
+  <div class="calc" id="fCalc" hidden></div>
   <div id="fCatBox">
     <div class="lbl">Categoria</div><div class="chips" id="fCats"></div>
     <div class="lbl">Subcategoria</div><div class="chips" id="fSubs"></div>

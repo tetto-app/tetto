@@ -295,3 +295,13 @@ textarea[data-f]:focus{outline:2px solid var(--accent);outline-offset:0}
 .ex .ico{width:30px;height:30px;font-size:15px}
 .ex .a{font-size:14px}
 .ex .n{font-size:14.5px}
+/* calculadora do campo de valor */
+.calcbtn{flex:0 0 auto;width:42px;height:42px;border:0;border-radius:10px;background:none;font-size:22px;opacity:.75}
+.calcbtn.on{background:color-mix(in srgb,var(--accent) 22%,transparent);opacity:1}
+.calcres{text-align:right;min-height:16px;margin:2px 6px 0}
+.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 8px}
+.calc[hidden]{display:none}
+.calc button{min-height:46px;border:0;border-radius:10px;background:var(--card2);color:var(--text);font:inherit;font-size:19px;font-weight:600}
+.calc button.op{color:var(--accent)}
+.calc button.eq{grid-column:span 3;background:var(--accent);color:#0f1115}
+.calc button:active{opacity:.7}
