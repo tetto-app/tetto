@@ -186,12 +186,9 @@ button.ico::after{content:'✎';position:absolute;right:-4px;bottom:-4px;width:1
 .bal-l{color:var(--muted);font-size:14px}
 .bal-v{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15;margin:4px 0 16px}
 .bal-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}
-.bal-it{display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:14px;padding:10px 12px;min-width:0;border:1px solid transparent;color:inherit;font:inherit;text-align:left;width:100%;position:relative}
+.bal-it{display:flex;align-items:flex-start;gap:10px;background:var(--card2);border-radius:14px;padding:10px 12px;min-width:0;border:1px solid transparent;color:inherit;font:inherit;text-align:left;width:100%;position:relative}
 .bal-it:active{border-color:var(--line)}
 .bal-it::after{content:'›';position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:18px}
-.bal-ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;font-weight:700;flex:0 0 auto}
-.bal-ic.up{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok)}
-.bal-ic.dn{background:color-mix(in srgb,var(--bad) 22%,transparent);color:var(--bad)}
 .bal-n{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bal .bar,.bal .row,.bal .s{text-align:left}
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:24px;z-index:50;opacity:0;pointer-events:none;transition:opacity .15s}
@@ -234,12 +231,6 @@ button.ico::after{content:'✎';position:absolute;right:-4px;bottom:-4px;width:1
 .bal-it{padding-right:24px}
 .bal-it>div{min-width:0;flex:1}
 .bal-p{white-space:normal;line-height:1.3}.bal-p span{white-space:nowrap}
-/* celular: ícone acima do texto, para o valor ter a largura toda da caixa */
-@media (max-width:440px){
-  .bal-it{flex-direction:column;align-items:flex-start;gap:6px;padding:10px 24px 10px 12px}
-  .bal-ic{width:28px;height:28px;font-size:15px}
-  .bal-it>div{width:100%}
-}
 /* nome comprido é cortado com "…", mas a etiqueta (pendente, atrasado, data) fica sempre visível */
 .n.nf{display:flex;align-items:center;gap:6px}
 .n.nf .nt{min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -360,3 +351,244 @@ textarea[data-f]:focus{outline:2px solid var(--accent);outline-offset:0}
 /* Início, bloco "Orçamento do mês": regra e gastos por categoria, cada um num fundo próprio dentro do mesmo cartão */
 .subbox{background:var(--card2);border-radius:12px;padding:10px 12px 4px;margin-top:10px}
 .subbox .rlin:first-of-type{border-top:0}
+
+/* Início, Orçamento do mês: linhas simples (nome à esquerda, valor à direita), sem caixa dentro da caixa */
+.olin{display:flex;align-items:baseline;justify-content:space-between;gap:10px;width:100%;background:none;border:0;border-top:1px solid var(--line,rgba(255,255,255,.06));color:inherit;font:inherit;text-align:left;padding:10px 0;cursor:pointer}
+.lbl+.olin,.s+.olin{border-top:0}
+.olin .n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.olin .v{flex:0 0 auto;white-space:nowrap}
+.olin .v b{font-weight:600}
+.olin .n{font-size:15px}
+.olin .v b{font-size:14px}
+.olin .v .s{font-size:12px}
+
+.olin .n .pr{font-size:12px;color:var(--muted,#9aa3b2);font-weight:400}
+.olin .n{display:flex;align-items:baseline;gap:5px}
+.olin .n .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.olin .n .pr{flex:0 0 auto}
+/* categoria em duas colunas: nome e teto à esquerda; gasto e % da receita à direita */
+.olin .c2{display:flex;flex-direction:column;min-width:0;gap:2px}
+.olin .c2.r{align-items:flex-end;flex:0 0 auto;text-align:right}
+.olin .c2 .nm{font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.olin .c2 b{font-size:14px;font-weight:600}
+.olin .c2 .s{font-size:12px}
+.olin:has(.c2){align-items:center}
+
+/* Cartões no estilo minimalista do resto do app: fatura em linhas simples, sem painel interno */
+.frow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:12px}
+.frow .c2{display:flex;flex-direction:column;gap:3px;min-width:0}
+.frow .c2.r{align-items:flex-end;flex:0 0 auto}
+.frow .fn{font-size:15px}
+.frow .fv{font-size:18px;font-weight:700}
+.frow .chip{margin-top:4px}
+.linkb{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;padding:4px 0;cursor:pointer}
+#view-cards .excard{box-shadow:none;padding-left:0}
+#view-cards .vcard{background:none;color:inherit;padding:0;font-weight:400}
+#view-cards .linkish{color:var(--muted);font-size:12px;font-weight:400;font-family:inherit}
+
+/* Pagar/Receber: o valor fica sempre alinhado à direita e o botão vem embaixo */
+.vrow{align-items:flex-start}
+.vr{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 0 auto;text-align:right}
+.vr b{font-size:15px;font-weight:600}
+.paylink{display:inline-flex;align-items:center;justify-content:center;min-height:34px;margin-top:4px;padding:6px 22px;border:1px solid var(--accent);border-radius:99px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.paylink:active{background:color-mix(in srgb,var(--accent) 28%,transparent)}
+.paystat{display:inline-flex;align-items:center;min-height:30px;margin-top:4px;color:var(--ok);font-size:13px;font-weight:600}
+.paidrow{display:flex;align-items:center;gap:10px}
+.paidrow .paystat,.paidrow .paylink{margin-top:4px}
+/* fatura paga: "Paga em" fica na mesma linha do Reabrir e do ✓ Paga */
+.frow.quit{align-items:stretch}
+.frow.quit .c2:first-child{justify-content:space-between}
+.frow.quit .c2 .linkish{display:flex!important;align-items:center;min-height:30px;margin-top:4px;padding:0!important;color:var(--muted)!important;font-size:12px;line-height:1.3}
+/* status da fatura (Aberta, Fechada, Vencida) ao lado do Pagar, como o ✓ Paga */
+.sittag{display:inline-flex;align-items:center;min-height:30px;margin-top:4px;font-size:13px;font-weight:600;color:var(--muted)}
+.sittag.fechada{color:var(--warn)}
+.sittag.vencida{color:var(--bad)}
+/* detalhe do cartão em grade (aba Cartões): nome do campo em cima, valor embaixo */
+.kc{display:flex;flex-direction:column;gap:2px;min-width:0}
+.kc .k{font-size:12px;color:var(--muted)}
+.kc .v{font-size:15px;font-weight:600;color:var(--text);overflow-wrap:anywhere}
+.kc .v.bad{color:var(--bad)}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;margin-top:14px;padding-top:0}
+.kbtn{background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.kbtn .v{color:var(--accent)}
+/* aba Cartões: Pagar/Reabrir na altura do nome; situação na grade ao lado do valor */
+.khd{display:flex;align-items:center;gap:10px}
+.khd .khead{flex:1;min-width:0}
+.khd .paylink{margin-top:0}
+.kgrid .fv{font-size:26px;font-weight:700;line-height:1.15;letter-spacing:-0.3px}
+.kc .v.big{font-size:17px;line-height:1.45}
+.kc .v.ok{color:var(--ok)}
+.kc .v.warn{color:var(--warn)}
+.sittag.atrasada{color:var(--bad)}
+.kchev{background:none;border:0;padding:4px 0 4px 2px;color:var(--muted);display:flex;align-items:center;cursor:pointer}
+.kgrid .kc:first-child .k{color:var(--text);font-weight:600}
+/* Reabrir é ação secundária: contorno neutro, sem a cor do Pagar */
+.paylink.pl2{border-color:var(--line);background:none;color:var(--muted)}
+.paylink.pl2:active{background:var(--card2)}
+/* botão Pagar/Reabrir dentro da célula Situação, alinhado à direita da grade */
+.ksit{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ksit .paylink{margin-top:0}
+/* Início, Cartões: nome|valor e datas|situação alinhados em duas linhas; o Pagar vem numa linha própria, à direita */
+.vfrow{flex-wrap:nowrap}
+.vfrow .vt .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vfrow .vr{gap:0}
+.vfrow .vr b{line-height:20px}
+.vst{font-size:13px;color:var(--muted);font-weight:600}
+.vst.fechada{color:var(--warn)}
+.vst.atrasada{color:var(--bad)}
+.vst.paga{color:var(--ok)}
+.vfrow .vt .s,.vfrow .vst{margin-top:7px}
+/* Receitas e Despesas no Início: sem ícone, nome maior */
+.bal-it .l{font-size:15px;font-weight:600;color:var(--text);margin-bottom:2px}
+.bal-it .bal-n{font-size:18px}
+/* A pagar: botão um pouco mais afastado do valor */
+.vr .paylink{margin-top:12px}
+.ksit .v{white-space:nowrap}
+.ksit .paylink{padding:6px 16px}
+/* A pagar no Início: Pagar/Receber no mesmo formato dos botões de Lançamentos */
+.vr .apchip{margin-top:10px;min-height:38px;padding:6px 18px}
+/* aba Cartões: mesmo formato; Reabrir sem fundo e com texto cinza, por ser secundário */
+.ksit .apchip{margin-top:0;min-height:36px;padding:6px 16px;font-size:14px}
+.apchip.apsec{background:none;color:var(--muted)}
+/* Pagar na aba Cartões: azul quando a fatura fecha, vermelho quando atrasa */
+.apchip.urgf{background:var(--accent);border-color:var(--accent);color:#0b0d12;font-weight:600}
+.apchip.urga{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:600}
+/* Orçamento: cada categoria em duas colunas (nome e teto | valor e quanto resta), sem ícone, barra fina e cinza */
+.crowv{grid-template-columns:minmax(0,1fr) auto;align-items:start;row-gap:8px;padding:12px 0}
+.crowv .cl{display:flex;flex-direction:column;gap:3px;min-width:0}
+.crowv .cl .s{font-size:12px}
+.crowv .cv{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.crowv .cv .s.bad{color:var(--bad)}
+.crowv .cbar{grid-column:1/3;height:3px;background:var(--line)}
+.crowv .cbar i{background:var(--muted);opacity:.7}
+.crowv .cbar i.warn{background:var(--warn);opacity:1}
+.crowv .cbar i.bad{background:var(--bad);opacity:1}
+/* editar categoria: parte da regra como controle segmentado, igual a "Tetos e regra | Análise" */
+.seg.segg{background:var(--card2);margin-top:6px}
+.seg.segg button{min-height:38px;font-size:14px}
+.seg.segg button.on{background:var(--line);color:var(--text)}
+/* Orçamento: barras do topo de cada parte da regra mais finas */
+#view-budget .barp .bar{height:8px;border-radius:4px;background:var(--line)}
+/* ícones minimalistas, como no Início: só o emoji, sem o quadrado colorido atrás.
+   Os ícones que são botões (trocar ícone nos editores) continuam com o quadrado, para parecerem tocáveis */
+span.ico{background:none!important;width:26px!important;height:auto!important;min-height:22px;border-radius:0!important;font-size:19px!important;place-items:center start}
+.ex span.ico{width:24px!important;font-size:18px!important}
+/* compra no cartão: já marcada pela linha azul e pelo nome do cartão em azul; sem o mini cartão sobre o emoji */
+.icard{display:none}
+/* editores: o ícone também só como emoji; o lápis pequeno e cinza mostra que dá para tocar e trocar */
+button.ico{background:none!important;border-radius:0;width:34px;height:34px;font-size:24px}
+button.ico::after{background:var(--card2);color:var(--muted);border:1px solid var(--line);width:16px;height:16px;font-size:10px;right:-6px;bottom:-4px}
+/* velocímetro do resumo do Orçamento */
+.gwrap{display:flex;align-items:center;gap:16px;margin:6px 0 10px}
+.gauge{flex:0 0 auto}
+.gauge path{fill:none;stroke-width:10;stroke-linecap:round}
+.gauge .gt{stroke:var(--line)}
+.gauge.ok .gf{stroke:var(--accent)}.gauge.warn .gf{stroke:var(--warn)}.gauge.bad .gf{stroke:var(--bad)}
+.gauge text{fill:var(--text);font-size:18px;font-weight:700}
+.gauge.bad text{fill:var(--bad)}
+.gtx{display:flex;flex-direction:column;gap:2px}
+.gtx .l{font-size:13px;color:var(--muted)}.gtx b{font-size:20px}.gtx .s{font-size:13px;color:var(--muted)}
+.gcard .gwrap{gap:14px;margin:8px 0 4px}
+.gcard .gtx b{font-size:18px}.gcard .gtx .s{font-size:12px}
+.gauge text{font-size:19px}
+.gcard .gtx .s{line-height:1.45}
+/* resumo de cada parte: velocímetro + grade (valor principal em cima, dois valores lado a lado embaixo) */
+.ggrid{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.ggrid .gm1{grid-column:1/3}
+.ggrid div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ggrid .l{font-size:12px;color:var(--muted)}
+.ggrid b{font-size:18px}
+.ggrid .v{font-size:14px;font-weight:600;white-space:nowrap}
+.ggrid.g3{grid-template-columns:repeat(3,auto);justify-content:space-between;gap:6px}
+.ggrid.g3 .v{font-size:13px}
+.ggrid.g3 div:last-child .v{font-size:14px}
+/* cabeçalho de cada parte: título e etiqueta à esquerda, velocímetro à direita; os três valores lado a lado embaixo */
+.ghd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ghl{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+.ghl .pill{margin:0}
+.ghd .gauge{margin-bottom:-6px}
+/* Início: a regra em três velocímetros lado a lado */
+.rgau{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 0 2px}
+.rgau button{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:inherit;padding:4px 0;font:inherit;cursor:pointer;min-width:0}
+.rgau .gauge{width:88px;height:53px}
+.rgau .gauge text{font-size:22px}
+.rgau .n{font-size:13px;font-weight:600;margin-top:4px}
+.rgau .s{font-size:12px;color:var(--muted)}
+.rgau .n{font-size:15px}.rgau .s{font-size:13px}
+/* Orçamento: mais respiro entre o resumo da parte e a primeira categoria */
+.gcard .gm{margin-bottom:18px}
+.gcard > .s{margin-bottom:18px}
+/* cada parte: título e etiqueta numa linha, velocímetro centralizado embaixo, depois os três valores centralizados */
+.ghd{display:flex;flex-direction:column;gap:6px}
+.ghd .ghl{flex-direction:row;justify-content:space-between;align-items:center;width:100%}
+.ghd .gauge{align-self:center;width:120px;height:72px;margin:4px 0 -2px}
+.gcard .grid3.gm{text-align:center;margin-top:8px}
+/* resumo do topo do Orçamento: velocímetro centralizado, três valores centralizados embaixo */
+.gcen{display:flex;justify-content:center;margin:6px 0 -2px}
+.grid3.gc3{text-align:center;margin-top:8px}
+/* o resumo do mês com o arco um pouco maior que o das partes da regra */
+.gcen .gauge{width:150px;height:90px}
+/* formulário do botão + no modelo da edição de categoria: seletores cinza discretos, sem contorno azul */
+.sheet .mini{display:flex;width:100%;background:var(--card2);margin-top:6px}
+.sheet .mini button{flex:1;min-height:38px;font-size:14px}
+.sheet .mini button.on,.sheet .seg button.on{background:var(--line);color:var(--text);font-weight:600}
+.sheet .seg{margin:6px 0 4px}
+.sheet .amt{margin-top:8px}
+.sheet .amt:focus-within{outline:1px solid var(--line)}
+.sheet .amt input{font-size:34px}
+.sheet .lbl{font-size:12.5px;margin:12px 0 4px}
+.sheet h2{margin-bottom:6px}
+/* Orçamento, filtro Tudo: botão para abrir ou recolher as categorias de cada parte */
+.ctog{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:14px;padding:12px 8px 2px;border:0;border-top:1px solid var(--line);background:none;color:var(--muted);font:inherit;font-size:14px;cursor:pointer}
+.ctog b{font-weight:600}
+.ctog .cchev{display:inline-flex;transform:rotate(90deg);opacity:.7}
+.ctog .cchev svg{width:14px;height:14px}
+.ctog.on .cchev{transform:rotate(-90deg)}
+/* formulário do +: campos agrupados em blocos, cada campo uma linha (nome à esquerda, valor à direita) */
+.fbox{background:var(--card2);border-radius:14px;padding:0 14px;margin-top:12px}
+.fbox [hidden]{display:none!important}
+.fbox label,#fPagoBox{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:12px;margin:0;padding:4px 0;min-height:52px;font-size:14px;color:var(--muted)}
+.fbox > * + *,.fbox #fCatBox + label{border-top:1px solid var(--line)}
+.fbox label>select,.fbox label>input{flex:1;min-width:0;width:auto;margin:0;min-height:44px;padding:0 2px;background:none;border:0;border-radius:0;color:var(--text);font-size:15px;text-align:right;text-align-last:right}
+.fbox label>select{padding-right:4px}
+.fbox label>input[type=date]{flex:0 0 auto}
+.fbox label>input:focus,.fbox label>select:focus{outline:none}
+.fbox label>input::placeholder{color:var(--muted);opacity:.7}
+.fbox label .s{flex-basis:100%;margin:0 0 8px!important;text-align:right;font-size:12px}
+.fbox .tetoln{margin:0;padding:0 0 10px;text-align:right;font-size:12px}
+#fPagoBox .lbl{margin:0;font-size:14px}
+.sheet #fPagoBox .mini{display:inline-flex;width:auto;margin:0}
+.sheet #fPagoBox .mini button{flex:0 0 auto;min-height:34px;padding:0 14px}
+.sheet .fbox + .btn,.sheet .fbox ~ .btn.primary{margin-top:16px}
+/* listas dos campos do +: o campo usa o mesmo cinza do bloco, assim a lista nativa abre escura e moderna como nos outros campos do app */
+.fbox select,.fbox input{color-scheme:dark}
+.fbox label>select{background-color:var(--card2)}
+/* lista de opções do app (campos do +) */
+.fbox label>select{pointer-events:none}
+.fbox label:has(>select){cursor:pointer}
+.selov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);opacity:0;transition:opacity .18s;display:flex;align-items:flex-end;justify-content:center}
+.selov.on{opacity:1}
+.selbox{width:100%;max-width:560px;max-height:72%;display:flex;flex-direction:column;background:var(--card);border-radius:22px 22px 0 0;padding:8px 16px calc(14px + env(safe-area-inset-bottom));transform:translateY(30px);transition:transform .2s ease}
+.selov.on .selbox{transform:none}
+.selbox h3{font-size:16px;margin:4px 2px 8px}
+.sellist{overflow:auto;background:var(--card2);border-radius:14px;padding:0 14px}
+.selg{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;padding:14px 0 6px}
+.seli{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:50px;padding:6px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--text);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.sellist>.seli:first-child,.selg+.seli{border-top:0}
+.seli.on{font-weight:600}
+.seli b{color:var(--accent);font-size:16px}
+.seli:disabled{opacity:.4}
+/* formulário do +: sem a linha de teto embaixo da categoria (o detalhe fica no Orçamento) */
+#fTeto{display:none!important}
+/* edição do cartão no padrão do formulário do +: nome no topo e campos em linhas (nome à esquerda, valor à direita) */
+.kedit .fbox{background:var(--card2)}
+.kedit .fbox label>input{font-weight:600}
+.kedit .kdevn{margin:6px 4px 0;font-size:12px}
+/* edição de conta e investimento no padrão do formulário do +: linhas em blocos cinza */
+#mBody .fbox{background:var(--card2)}
+#mBody .fbox label>input{font-weight:600}
+.fbox .frow{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;font-size:14px;color:var(--muted)}
+.fbox .frow b{color:var(--text);font-size:16px}.fbox .frow b.neg{color:var(--bad)}
+.fbox > .updprev{border-top:0!important;padding:0 0 12px;font-size:12px;line-height:1.45}
+.fdica{margin:8px 4px 0;font-size:12px;line-height:1.45}
+#mBody .ssub + .note{margin-top:10px}

@@ -64,20 +64,26 @@
   <div class="amt"><span id="curSym">R$</span><input id="fAmount" inputmode="decimal" enterkeyhint="done" placeholder="0,00" aria-label="Valor"><button type="button" id="fCalcBtn" class="calcbtn" aria-label="Abrir calculadora">🧮</button></div>
   <div class="s calcres" id="fCalcRes"></div>
   <div class="calc" id="fCalc" hidden></div>
-  <div id="fCatBox">
-    <label>Categoria<select id="fCats"></select></label>
-    <div class="tetoln" id="fTeto" hidden></div>
+  <div class="fbox">
+    <div id="fCatBox">
+      <label>Categoria<select id="fCats"></select></label>
+      <div class="tetoln" id="fTeto" hidden></div>
+    </div>
+    <label><span id="fContaLbl">Pago com</span><select id="fConta"></select></label>
+    <label id="fParaL"><span id="fParaLbl">Para</span><select id="fPara"></select></label>
+    <label id="fFatL" hidden>Fatura<select id="fFat"></select><span class="s" id="fFatHint" style="display:block;margin-top:6px"></span></label>
+    <label id="fParcL">Parcelas<select id="fParc"></select><span class="s" id="fParcHint" style="display:block;margin-top:6px"></span></label>
   </div>
-  <label><span id="fContaLbl">Pago com</span><select id="fConta"></select></label>
-  <label id="fParaL"><span id="fParaLbl">Para</span><select id="fPara"></select></label>
-  <label id="fFatL" hidden>Qual fatura<select id="fFat"></select><span class="s" id="fFatHint" style="display:block;margin-top:6px"></span></label>
-  <label id="fParcL">Parcelas<select id="fParc"></select><span class="s" id="fParcHint" style="display:block;margin-top:6px"></span></label>
-  <label id="fRepL">Repetir<select id="fRep"><option value="0">Não repetir</option><option value="n">Todo mês</option></select></label>
-  <label id="fRepNL" hidden>Por quantos meses (contando este)<input id="fRepN" type="number" inputmode="numeric" min="2" max="120" step="1" value="12"><span class="s" id="fRepHint" style="display:block;margin-top:6px"></span></label>
-  <div id="fPagoBox"><div class="lbl">Situação</div><div class="mini" id="fPago"><button type="button" data-pg="1">Pago</button><button type="button" data-pg="0">Pendente</button></div></div>
   <div class="hl" id="fParcInfo" hidden></div>
-  <label>Data<input type="date" id="fData"></label>
-  <label>Descrição (opcional)<input id="fDesc" maxlength="60" placeholder="ex.: almoço, conta de luz" enterkeyhint="done"></label>
+  <div class="fbox">
+    <label>Data<input type="date" id="fData"></label>
+    <div id="fPagoBox"><div class="lbl">Situação</div><div class="mini" id="fPago"><button type="button" data-pg="1">Pago</button><button type="button" data-pg="0">Pendente</button></div></div>
+    <label id="fRepL">Repetir<select id="fRep"><option value="0">Não repetir</option><option value="n">Todo mês</option></select></label>
+    <label id="fRepNL" hidden>Por quantos meses (contando este)<input id="fRepN" type="number" inputmode="numeric" min="2" max="120" step="1" value="12"><span class="s" id="fRepHint" style="display:block;margin-top:6px"></span></label>
+  </div>
+  <div class="fbox">
+    <label>Descrição<input id="fDesc" maxlength="60" placeholder="Opcional" enterkeyhint="done"></label>
+  </div>
   <button class="btn paybtn" type="button" id="fPagar" hidden>✓ Marcar como pago</button>
   <button class="btn ghost" type="button" id="fEstornar" hidden>↩ Estornar esta compra</button>
   <button class="btn primary" type="submit">Salvar</button>
