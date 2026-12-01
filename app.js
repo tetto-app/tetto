@@ -1104,14 +1104,17 @@ function recsCard(){
 function receitasCard(){
   var v={},vp={},sv={},svp={},tot=0,totP=0;
   S.lanc.forEach(function(l){if(l.tipo!=='r'||mesOrc(l)!==cur)return;if(isReal(l)){v[l.cat]=(v[l.cat]||0)+l.valor;sv[l.sub]=(sv[l.sub]||0)+l.valor;tot+=l.valor}else{vp[l.cat]=(vp[l.cat]||0)+l.valor;svp[l.sub]=(svp[l.sub]||0)+l.valor;totP+=l.valor}});
-  var prev=tot+totP,pT=prev>0?tot/prev*100:null;
+  /* previsto: em cada categoria, o esperado ou o já lançado (o que for maior); lançamentos sem categoria de receita entram pelo valor lançado */
+  var prev=0,ids={};S.cats.forEach(function(c){if(c.tipo!=='r')return;ids[c.id]=1;prev+=Math.max(catCap(c,cur),(v[c.id]||0)+(vp[c.id]||0))});
+  var orf={};Object.keys(v).concat(Object.keys(vp)).forEach(function(k){if(!ids[k]&&!orf[k]){orf[k]=1;prev+=(v[k]||0)+(vp[k]||0)}});
+  var aRec=Math.max(0,prev-tot),pT=prev>0?tot/prev*100:null;
   var h='<div class="card gcard" style="--gc:#34d399">'+
-    gaugeBox(pT,true,'<span class="gt">💰 Receitas</span><span class="pill">base da regra</span>',[['Previsto',money(prev)],['Recebido',money(tot)],['A receber',money(totP)]]);
+    gaugeBox(pT,true,'<span class="gt">💰 Receitas</span><span class="pill">base da regra</span>',[['Previsto',money(prev)],['Recebido',money(tot)],['A receber',money(aRec)]]);
   var ci='',nr=0;S.cats.forEach(function(c){if(c.tipo!=='r')return;nr++;var r=v[c.id]||0,t=r+(vp[c.id]||0),E=catCap(c,cur),base=E>0?E:t;
     ci+=catLinha(c,r,base>0?(E>0?'esperado ':'lançado ')+money(base):'sem valor',base>0?r/base*100:null,base>0&&r<base-0.005?'falta '+money(base-r):'',true)});
   ci+='<button type="button" class="btn newg" data-act="addcatr" style="margin-top:10px">+ Nova categoria de receita</button>';
   h+=catBloco('r',nr,'',ci)+'</div>';
-  if(bGrp==='r')h+='<div class="note" style="margin:10px 4px 0">Previsto = recebido + a receber no mês (lançamentos). Em cada categoria, "de R$ X" é o valor esperado por mês, definido na edição dela. A receita do mês é a base da regra 50/30/20.</div>';
+  if(bGrp==='r')h+='<div class="note" style="margin:10px 4px 0">Previsto = em cada categoria, o valor esperado ou o já lançado no mês, o que for maior. A receber = previsto menos recebido. Em cada categoria, "esperado" é o valor definido na edição dela. A base da regra 50/30/20 é a receita já lançada no mês.</div>';
   return h;
 }
 /* balões de filtro do Orçamento: os mesmos na visão e no editor (o filtro escolhido vale para os dois) */
