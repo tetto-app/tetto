@@ -1100,21 +1100,21 @@ function recsCard(){
   return h+'<button type="button" class="btn newg" data-act="rnew">+ Novo recorrente</button></div>';
 }
 /* Receitas no mesmo formato das partes da regra (Necessidades, Desejos, Poupança):
-   cabeçalho com três números, barra, e cada categoria com barra e o que falta receber; tocar abre os lançamentos */
+   cabeçalho com três números, barra, e cada categoria com o lançado no mês e o esperado como referência; tocar abre os lançamentos */
 function receitasCard(){
   var v={},vp={},sv={},svp={},tot=0,totP=0;
   S.lanc.forEach(function(l){if(l.tipo!=='r'||mesOrc(l)!==cur)return;if(isReal(l)){v[l.cat]=(v[l.cat]||0)+l.valor;sv[l.sub]=(sv[l.sub]||0)+l.valor;tot+=l.valor}else{vp[l.cat]=(vp[l.cat]||0)+l.valor;svp[l.sub]=(svp[l.sub]||0)+l.valor;totP+=l.valor}});
-  /* previsto: em cada categoria, o esperado ou o já lançado (o que for maior); lançamentos sem categoria de receita entram pelo valor lançado */
-  var prev=0,ids={};S.cats.forEach(function(c){if(c.tipo!=='r')return;ids[c.id]=1;prev+=Math.max(catCap(c,cur),(v[c.id]||0)+(vp[c.id]||0))});
-  var orf={};Object.keys(v).concat(Object.keys(vp)).forEach(function(k){if(!ids[k]&&!orf[k]){orf[k]=1;prev+=(v[k]||0)+(vp[k]||0)}});
-  var aRec=Math.max(0,prev-tot),pT=prev>0?tot/prev*100:null;
+  /* uma regra só: os números vêm dos lançamentos do mês; o esperado de cada categoria é só referência */
+  var prev=tot+totP,pT=prev>0?tot/prev*100:null;
   var h='<div class="card gcard" style="--gc:#34d399">'+
-    gaugeBox(pT,true,'<span class="gt">💰 Receitas</span><span class="pill">base da regra</span>',[['Previsto',money(prev)],['Recebido',money(tot)],['A receber',money(aRec)]]);
-  var ci='',nr=0;S.cats.forEach(function(c){if(c.tipo!=='r')return;nr++;var r=v[c.id]||0,t=r+(vp[c.id]||0),E=catCap(c,cur),base=E>0?E:t;
-    ci+=catLinha(c,r,base>0?(E>0?'esperado ':'lançado ')+money(base):'sem valor',base>0?r/base*100:null,base>0&&r<base-0.005?'falta '+money(base-r):'',true)});
+    gaugeBox(pT,true,'<span class="gt">💰 Receitas</span><span class="pill">base da regra</span>',[['Previsto',money(prev)],['Recebido',money(tot)],['A receber',money(totP)]]);
+  var ci='',nr=0;S.cats.forEach(function(c){if(c.tipo!=='r')return;nr++;var p=vp[c.id]||0,t=(v[c.id]||0)+p,E=catCap(c,cur),d=t-E,sub;
+    if(E>0)sub='esperado '+money(E)+(t<0.005?' · nada lançado':Math.abs(d)>0.005?' · '+(d>0?'+':'−')+money(Math.abs(d)):'');
+    else sub=t>0?'sem valor esperado':'sem lançamentos';
+    ci+=catLinha(c,t,sub,E>0?t/E*100:null,p>0.005?'a receber '+money(p):'',true)});
   ci+='<button type="button" class="btn newg" data-act="addcatr" style="margin-top:10px">+ Nova categoria de receita</button>';
   h+=catBloco('r',nr,'',ci)+'</div>';
-  if(bGrp==='r')h+='<div class="note" style="margin:10px 4px 0">Previsto = em cada categoria, o valor esperado ou o já lançado no mês, o que for maior. A receber = previsto menos recebido. Em cada categoria, "esperado" é o valor definido na edição dela. A base da regra 50/30/20 é a receita já lançada no mês.</div>';
+  if(bGrp==='r')h+='<div class="note" style="margin:10px 4px 0">Previsto = tudo o que foi lançado de receita no mês (recebido + a receber); a soma das categorias dá o Previsto. O "esperado" de cada categoria é o valor definido na edição dela e serve só de referência: ao lado aparece quanto o mês ficou acima ou abaixo dele. A base da regra 50/30/20 é a receita lançada no mês.</div>';
   return h;
 }
 /* balões de filtro do Orçamento: os mesmos na visão e no editor (o filtro escolhido vale para os dois) */
@@ -1524,7 +1524,8 @@ function renderSheet(){
   if(ed&&ed.pt>1)$('#fParcInfo').textContent='Parcela '+ed.pn+' de '+ed.pt+'. A alteração vale só para esta parcela. Para mudar o parcelamento, exclua a compra e lance de novo.';
   else if(ed&&ed.rec){var rp=recPos(ed);$('#fParcInfo').textContent=(rp?'Este lançamento se repete por '+rp.n+' meses; este é o '+rp.k+'º.':'Este lançamento se repete todo mês.')+' Ao salvar uma mudança, o app pergunta se ela vale só para este mês ou também para os próximos.'}
   /* Repetir todo mês: cria um recorrente (aluguel, salário...), que depois se edita em Orçamento → Recorrentes */
-  $('#fRepL').hidden=!(M.rep&&!editId);if(fRec)$('#sheetTitle').textContent='Nova recorrência · '+M.title.replace(/^Nova |^Novo /,'').toLowerCase();
+  /* também ao editar um lançamento avulso (não recorrente, não parcela, não estorno): dá para torná-lo recorrente */
+  $('#fRepL').hidden=!(M.rep&&(!editId||(ed&&!ed.rec&&!(ed.pt>1)&&!ed.est)));if(fRec)$('#sheetTitle').textContent='Nova recorrência · '+M.title.replace(/^Nova |^Novo /,'').toLowerCase();
   if(!$('#fRepL').hidden&&$('#fRep').value!=='0')$('#fParcL').hidden=true;
   $('#fRepNL').hidden=$('#fRepL').hidden||$('#fRep').value!=='n';
   $('#fPagoBox').hidden=!M.pg;
@@ -1714,7 +1715,7 @@ $('#sheet').addEventListener('submit',function(e){
   if(M.pg&&!fPago)o.pend=true;else if(M.pg&&data>todayISO())o.pg=true;
   if(fM==='d'&&(o.pend||o.pg))o.vc=true;
   var was0=editId,np=(!editId&&!$('#fParcL').hidden)?(Number($('#fParc').value)||1):1;
-  var rep=!editId&&!$('#fRepL').hidden&&$('#fRep').value!=='0',repN=rep&&$('#fRep').value==='n'?repQtd():0;
+  var rep=!$('#fRepL').hidden&&$('#fRep').value!=='0',repN=rep&&$('#fRep').value==='n'?repQtd():0;
   /* recorrente: como no Mobills, ao mudar valor, conta, categoria, descrição ou dia, pergunta se vale só para este mês ou também para os próximos */
   if(editId&&!fRecMode){var oR=S.lanc.filter(function(x){return x.id===editId})[0];
     if(oR&&oR.rec&&(Math.abs(oR.valor-o.valor)>0.005||oR.conta!==o.conta||(oR.desc||'')!==o.desc||oR.cat!==o.cat||oR.para!==o.para||oR.data.slice(8)!==o.data.slice(8))){
@@ -1732,7 +1733,7 @@ $('#sheet').addEventListener('submit',function(e){
     }
   }
   fForce=false;
-  if(editId){var i=S.lanc.findIndex(function(x){return x.id===editId});if(i>=0){var old=S.lanc[i];o.id=editId;o.ts=old.ts;if(old.vc&&o.tipo==='d')o.vc=true;if(old.pt>1&&fT==='d'){o.grp=old.grp;o.pn=old.pn;o.pt=old.pt}if(old.rec){o.rec=old.rec;if(old.data.slice(0,7)!==o.data.slice(0,7)){var rro=S.recs.filter(function(x){return x.id===old.rec})[0];if(rro)rro.skip[old.data.slice(0,7)]=true}if(old.man||Math.abs(old.valor-o.valor)>0.005)o.man=true;
+  if(editId&&!rep){var i=S.lanc.findIndex(function(x){return x.id===editId});if(i>=0){var old=S.lanc[i];o.id=editId;o.ts=old.ts;if(old.vc&&o.tipo==='d')o.vc=true;if(old.pt>1&&fT==='d'){o.grp=old.grp;o.pn=old.pn;o.pt=old.pt}if(old.rec){o.rec=old.rec;if(old.data.slice(0,7)!==o.data.slice(0,7)){var rro=S.recs.filter(function(x){return x.id===old.rec})[0];if(rro)rro.skip[old.data.slice(0,7)]=true}if(old.man||Math.abs(old.valor-o.valor)>0.005)o.man=true;
       if(fRecMode==='fut'){var rF=S.recs.filter(function(x){return x.id===old.rec})[0];if(rF){delete o.man;
         var diaN=+o.data.slice(8),diaMudF=o.data.slice(8)!==old.data.slice(8),om=o.data.slice(0,7),hjF=todayISO(),nF=0;
         rF.valor=o.valor;rF.conta=o.conta;rF.desc=o.desc;if(diaMudF)rF.dia=diaN;if(o.tipo==='t')rF.para=o.para;else{rF.cat=o.cat;rF.sub=o.sub}
@@ -1742,6 +1743,8 @@ $('#sheet').addEventListener('submit',function(e){
           if(rF.tipo==='t')l.para=rF.para;else{l.cat=rF.cat;l.sub=rF.sub}if(cardF)delete l.pend;nF++});
         var msgR='Atualizado este mês e '+nF+(nF===1?' seguinte':' seguintes')}}}S.lanc[i]=o}}
   else if(rep){
+    /* editando um lançamento avulso e escolhendo Repetir: ele vira o primeiro mês da recorrência (sai o avulso, entra o gerado) */
+    if(editId){var iE=S.lanc.findIndex(function(x){return x.id===editId});if(iE>=0)S.lanc.splice(iE,1)}
     /* recorrência: guarda o modelo e gera os meses (o primeiro é a data escolhida) */
     var r={id:uid(),tipo:fT,valor:o.valor,dia:+data.slice(8),conta:o.conta,desc:o.desc,inicio:data.slice(0,7),fim:repN?ymAdd(data.slice(0,7),repN-1):null,skip:{}};
     if(repN)r.qtd=repN;
@@ -1764,7 +1767,7 @@ $('#sheet').addEventListener('submit',function(e){
   if(typeof msgE!=='undefined'&&msgE){toast(msgE);return}
   if(typeof msgR!=='undefined'&&msgR){fRecMode=null;toast(msgR);return}
   fRecMode=null;
-  toast(was?'Lançamento atualizado':rep?'Programado todo mês a partir de '+ymShort(data.slice(0,7)):np>1?'Compra em '+np+'x de '+money(amt/np)+' lançada':M.ok+(data.slice(0,7)!==cur?' em '+ymShort(data.slice(0,7)):''));
+  toast(rep?(was?'Agora se repete todo mês a partir de ':'Programado todo mês a partir de ')+ymShort(data.slice(0,7)):was?'Lançamento atualizado':np>1?'Compra em '+np+'x de '+money(amt/np)+' lançada':M.ok+(data.slice(0,7)!==cur?' em '+ymShort(data.slice(0,7)):''));
 });
 $('#fDel').addEventListener('click',function(){
   var l=S.lanc.filter(function(x){return x.id===editId})[0];if(!l)return;
