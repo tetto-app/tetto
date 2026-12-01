@@ -597,3 +597,5 @@ button.ico::after{background:var(--card2);color:var(--muted);border:1px solid va
 .rtetos{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line,rgba(255,255,255,.08));margin-top:12px;padding-top:10px;font-size:13px;color:var(--muted,#9aa3b2)}
 .rtetos b{color:var(--text,#fff);font-weight:600}
 .rtav{margin-top:4px;color:var(--warn)}
+.gcard .rtetos.rtr{margin-top:-6px}
+.rtav2{margin:4px 0 14px}

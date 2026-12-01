@@ -1047,7 +1047,7 @@ function catEditor(c,ci){
   var s=c.subs[0],base=baseFor(s,cur);
   return'<div class="scat crow" data-c="'+ci+'" style="--cc:'+c.cor+'"><button type="button" class="ico" data-act="pick" style="--cc:'+c.cor+'" aria-label="Escolher ícone">'+esc(c.icon)+'</button>'+
     '<textarea data-f="cnome" rows="1" maxlength="30" enterkeyhint="done" aria-label="Nome da categoria">'+esc(c.nome)+'</textarea>'+
-    '<span class="capw"><span class="cur">'+esc(curSym())+'</span><input data-f="base" class="capin" inputmode="decimal" value="'+showNum(base||null)+'" placeholder="'+(c.tipo==='d'?'teto':'por mês')+'" aria-label="'+(c.tipo==='d'?'Teto de ':'Valor esperado de ')+esc(c.nome)+'"></span>'+
+    '<span class="capw"><span class="cur">'+esc(curSym())+'</span><input data-f="base" class="capin" inputmode="decimal" value="'+showNum(base||null)+'" placeholder="teto" aria-label="Teto de '+esc(c.nome)+'"></span>'+
     '<button type="button" class="x" data-act="rmcat" aria-label="Excluir '+esc(c.nome)+'">✕</button></div>';
 }
 /* ---------- 50/30/20: planejado x realizado e o que compõe cada parte ---------- */
@@ -1100,20 +1100,19 @@ function recsCard(){
   return h+'<button type="button" class="btn newg" data-act="rnew">+ Novo recorrente</button></div>';
 }
 /* Receitas no mesmo formato das partes da regra (Necessidades, Desejos, Poupança):
-   cabeçalho com três números, barra, e cada categoria com o lançado no mês e o esperado como referência; tocar abre os lançamentos */
+   cabeçalho com três números, barra, e cada categoria com o lançado no mês e o teto dela como referência; tocar abre os lançamentos */
 function receitasCard(){
   var v={},vp={},sv={},svp={},tot=0,totP=0;
   S.lanc.forEach(function(l){if(l.tipo!=='r'||mesOrc(l)!==cur)return;if(isReal(l)){v[l.cat]=(v[l.cat]||0)+l.valor;sv[l.sub]=(sv[l.sub]||0)+l.valor;tot+=l.valor}else{vp[l.cat]=(vp[l.cat]||0)+l.valor;svp[l.sub]=(svp[l.sub]||0)+l.valor;totP+=l.valor}});
-  /* uma regra só: os números vêm dos lançamentos do mês; o esperado de cada categoria é só referência */
-  var prev=tot+totP,pT=prev>0?tot/prev*100:null;
+  /* os números grandes vêm dos lançamentos do mês; o teto de cada categoria de receita é a referência */
+  var prev=tot+totP,pT=prev>0?tot/prev*100:null,capR=0;S.cats.forEach(function(c){if(c.tipo==='r')capR+=catCap(c,cur)});
   var h='<div class="card gcard" style="--gc:#34d399">'+
-    gaugeBox(pT,true,'<span class="gt">💰 Receitas</span><span class="pill">base da regra</span>',[['Previsto',money(prev)],['Recebido',money(tot)],['A receber',money(totP)]]);
+    gaugeBox(pT,true,'<span class="gt">💰 Receitas</span><span class="pill">base da regra</span>',[['Planejado',capR>0?money(capR):'—'],['Lançado',money(prev)],['Recebido',money(tot)]]);
   var ci='',nr=0;S.cats.forEach(function(c){if(c.tipo!=='r')return;nr++;var r=v[c.id]||0,p=vp[c.id]||0,t=r+p,E=catCap(c,cur);
-    if(t>0.005)ci+=catLinha(c,t,'lançado no mês',r/t*100,p>0.005?'a receber '+money(p):'recebido',true);
-    else ci+=catLinha(c,0,E>0?'esperado '+money(E)+' · nada lançado':'sem lançamentos',null,'',true)});
+    ci+=catLinha(c,t,E>0?'teto '+money(E):'sem teto',E>0?t/E*100:null,t>0.005?(p>0.005?'a receber '+money(p):'recebido'):'nada lançado',true)});
   ci+='<button type="button" class="btn newg" data-act="addcatr" style="margin-top:10px">+ Nova categoria de receita</button>';
   h+=catBloco('r',nr,'',ci)+'</div>';
-  if(bGrp==='r')h+='<div class="note" style="margin:10px 4px 0">Previsto = tudo o que foi lançado de receita no mês (recebido + a receber); a soma das categorias dá o Previsto. Quando uma categoria tem lançamento no mês, vale o lançado. O "esperado" (valor definido na edição da categoria) só aparece enquanto nada foi lançado nela. A base da regra 50/30/20 é a receita lançada no mês.</div>';
+  if(bGrp==='r')h+='<div class="note" style="margin:10px 4px 0">Planejado = soma dos tetos das categorias de receita (o valor definido na edição de cada uma). Lançado = tudo o que foi lançado de receita no mês (recebido + a receber); a soma das categorias dá o Lançado. Em cada categoria, a barra mostra quanto do teto já foi lançado. A base da regra 50/30/20 é a receita lançada no mês.</div>';
   return h;
 }
 /* balões de filtro do Orçamento: os mesmos na visão e no editor (o filtro escolhido vale para os dois) */
@@ -1125,7 +1124,7 @@ function orcHTML(){
   var capT=dc.reduce(function(x,c){return x+catCap(c,cur)},0),gastoT=a.desp+a.despP,remT=capT-gastoT,pT=pct(gastoT,capT);
   /* resumo do mês: o que entrou, o que saiu e o balanço; a soma dos tetos fica embaixo, com aviso se passar da receita */
   var bal=rec-gastoT;
-  if(bGrp==='all')h+='<div class="card"><div class="ttl">'+esc(ymLabel(cur))+'</div>'+
+  if(bGrp==='all')h+='<div class="card"><div class="ttl">Resumo do mês</div>'+
     '<div class="gcen">'+gauge(pct(gastoT,rec))+'</div><div class="s gsub">da receita do mês já foi gasto</div>'+
     '<div class="grid3 gm gc3"><div><div class="l">Receitas</div><div class="v sm ok">'+money(rec)+'</div></div><div><div class="l">Gastos</div><div class="v sm">'+money(gastoT)+'</div></div><div><div class="l">Balanço</div><div class="v sm '+remCls(bal)+'">'+money(bal)+'</div></div></div>'+
     '<div class="rtetos"><span>Soma dos tetos</span><b>'+money(capT)+'</b></div>'+
@@ -1163,7 +1162,7 @@ function renderBudget(){$('#hTitle').textContent=tituloAba();
   var one=bOne?catById(bOne):null;if(bOne&&!one)bOne=null;if(!one)bEdit=false;
   if(one){
     var oi=S.cats.indexOf(one);
-    if(one.tipo==='r')h+='<div class="note" style="margin:14px 4px 0">Valor esperado por mês a partir de <b>'+esc(ymLabel(cur))+'</b>. Toque no ícone para trocar.</div>';
+    if(one.tipo==='r')h+='<div class="note" style="margin:14px 4px 0">Teto por mês a partir de <b>'+esc(ymLabel(cur))+'</b>. Toque no ícone para trocar.</div>';
     else h+='<div class="note" style="margin:14px 4px 0">Tetos a partir de <b>'+esc(ymLabel(cur))+'</b>. Toque no ícone para trocar.</div>';
     h+='<div class="card">'+catEditor(one,oi)+
       (one.tipo==='d'?'<div class="lbl">Parte da regra</div><div class="seg segg">'+['n','d','p'].map(function(k){return'<button type="button" class="'+(k===(one.grupo||'d')?'on':'')+'" data-act="mvg" data-id="'+one.id+'" data-g="'+k+'">'+GN[k]+'</button>'}).join('')+'</div>':'')+'</div>';
