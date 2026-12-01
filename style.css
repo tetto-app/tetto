@@ -592,3 +592,8 @@ button.ico::after{background:var(--card2);color:var(--muted);border:1px solid va
 .fbox > .updprev{border-top:0!important;padding:0 0 12px;font-size:12px;line-height:1.45}
 .fdica{margin:8px 4px 0;font-size:12px;line-height:1.45}
 #mBody .ssub + .note{margin-top:10px}
+/* resumo do mês no Orçamento */
+.gsub{text-align:center;margin:-2px 0 10px}
+.rtetos{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line,rgba(255,255,255,.08));margin-top:12px;padding-top:10px;font-size:13px;color:var(--muted,#9aa3b2)}
+.rtetos b{color:var(--text,#fff);font-weight:600}
+.rtav{margin-top:4px;color:var(--warn)}

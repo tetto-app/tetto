@@ -1108,13 +1108,12 @@ function receitasCard(){
   var prev=tot+totP,pT=prev>0?tot/prev*100:null;
   var h='<div class="card gcard" style="--gc:#34d399">'+
     gaugeBox(pT,true,'<span class="gt">💰 Receitas</span><span class="pill">base da regra</span>',[['Previsto',money(prev)],['Recebido',money(tot)],['A receber',money(totP)]]);
-  var ci='',nr=0;S.cats.forEach(function(c){if(c.tipo!=='r')return;nr++;var p=vp[c.id]||0,t=(v[c.id]||0)+p,E=catCap(c,cur),d=t-E,sub;
-    if(E>0)sub='esperado '+money(E)+(t<0.005?' · nada lançado':Math.abs(d)>0.005?' · '+(d>0?'+':'−')+money(Math.abs(d)):'');
-    else sub=t>0?'sem valor esperado':'sem lançamentos';
-    ci+=catLinha(c,t,sub,E>0?t/E*100:null,p>0.005?'a receber '+money(p):'',true)});
+  var ci='',nr=0;S.cats.forEach(function(c){if(c.tipo!=='r')return;nr++;var r=v[c.id]||0,p=vp[c.id]||0,t=r+p,E=catCap(c,cur);
+    if(t>0.005)ci+=catLinha(c,t,'lançado no mês',r/t*100,p>0.005?'a receber '+money(p):'recebido',true);
+    else ci+=catLinha(c,0,E>0?'esperado '+money(E)+' · nada lançado':'sem lançamentos',null,'',true)});
   ci+='<button type="button" class="btn newg" data-act="addcatr" style="margin-top:10px">+ Nova categoria de receita</button>';
   h+=catBloco('r',nr,'',ci)+'</div>';
-  if(bGrp==='r')h+='<div class="note" style="margin:10px 4px 0">Previsto = tudo o que foi lançado de receita no mês (recebido + a receber); a soma das categorias dá o Previsto. O "esperado" de cada categoria é o valor definido na edição dela e serve só de referência: ao lado aparece quanto o mês ficou acima ou abaixo dele. A base da regra 50/30/20 é a receita lançada no mês.</div>';
+  if(bGrp==='r')h+='<div class="note" style="margin:10px 4px 0">Previsto = tudo o que foi lançado de receita no mês (recebido + a receber); a soma das categorias dá o Previsto. Quando uma categoria tem lançamento no mês, vale o lançado. O "esperado" (valor definido na edição da categoria) só aparece enquanto nada foi lançado nela. A base da regra 50/30/20 é a receita lançada no mês.</div>';
   return h;
 }
 /* balões de filtro do Orçamento: os mesmos na visão e no editor (o filtro escolhido vale para os dois) */
@@ -1124,8 +1123,13 @@ function orcHTML(){
   var a=agg(cur),R=S.config.rule,rec=a.rec+a.recP,h='',dc=S.cats.filter(function(c){return c.tipo==='d'});
   h+=filtrosOrc();
   var capT=dc.reduce(function(x,c){return x+catCap(c,cur)},0),gastoT=a.desp+a.despP,remT=capT-gastoT,pT=pct(gastoT,capT);
-  if(bGrp==='all')h+='<div class="card"><div class="ttl">Tetos de '+esc(ymLabel(cur).toLowerCase())+'</div>'+
-    '<div class="gcen">'+gauge(pT)+'</div><div class="grid3 gm gc3"><div><div class="l">Tetos</div><div class="v sm">'+money(capT)+'</div></div><div><div class="l">Gasto</div><div class="v sm">'+money(gastoT)+'</div></div><div><div class="l">Disponível</div><div class="v sm '+remCls(remT)+'">'+money(remT)+'</div></div></div>'+
+  /* resumo do mês: o que entrou, o que saiu e o balanço; a soma dos tetos fica embaixo, com aviso se passar da receita */
+  var bal=rec-gastoT;
+  if(bGrp==='all')h+='<div class="card"><div class="ttl">'+esc(ymLabel(cur))+'</div>'+
+    '<div class="gcen">'+gauge(pct(gastoT,rec))+'</div><div class="s gsub">da receita do mês já foi gasto</div>'+
+    '<div class="grid3 gm gc3"><div><div class="l">Receitas</div><div class="v sm ok">'+money(rec)+'</div></div><div><div class="l">Gastos</div><div class="v sm">'+money(gastoT)+'</div></div><div><div class="l">Balanço</div><div class="v sm '+remCls(bal)+'">'+money(bal)+'</div></div></div>'+
+    '<div class="rtetos"><span>Soma dos tetos</span><b>'+money(capT)+'</b></div>'+
+    (rec>0&&capT>rec+0.005?'<div class="s warn rtav">Os tetos passam '+money(capT-rec)+' da receita do mês</div>':'')+
     (capT===0?'<div class="note">Toque numa categoria para definir quanto quer gastar nela.</div>':'')+
     (rec>0?'':'<div class="note">Lance a receita do mês para ver o limite de cada parte da regra.</div>')+'</div>';
   if(bGrp==='all'||bGrp==='r')h+=receitasCard();
