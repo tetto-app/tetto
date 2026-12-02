@@ -506,13 +506,10 @@ function orcMesCard(a){
   var R=S.config.rule,base=a.rec+a.recP,h='<div class="card"><div class="ttl">Orçamento do mês</div>';
   h+='<div class="lbl" style="margin-top:0">Regra '+R.n+'/'+R.d+'/'+R.p+' · % da receita</div>';
   if(!(base>0))h+='<div class="s" style="padding:4px 0 8px">Aparece quando houver receita lançada no mês.</div>';
-  else{var somaP=0;h+='<div class="rgau">';['n','d','p'].forEach(function(g){
-    var p=(a.g[g]+a.gP[g])/base*100,lim=R[g];somaP+=p;
+  else{h+='<div class="rgau">';['n','d','p'].forEach(function(g){
+    var p=(a.g[g]+a.gP[g])/base*100,lim=R[g];
     h+='<button type="button" data-act="vgrp" data-g="'+g+'" aria-label="Abrir '+GN[g]+' no Orçamento">'+gauge(lim>0?p/lim*100:null,g==='p',true,Math.round(p)+'%')+'<span class="n">'+GN[g]+'</span><span class="s">'+(g==='p'?'meta ':'limite ')+lim+'%</span></button>';
-  });h+='</div>';
-    /* soma das três partes: dá para ver se o que passou numa parte foi compensado nas outras (até 100% da receita) */
-    var tot=Math.round(somaP),ov=somaP>100.5;
-    h+='<div class="rtot'+(ov?' ov':'')+'"><div class="rtl"><span>Total da regra</span><span class="rtv"><b>'+tot+'%</b><span class="rtlim">limite 100%</span></span></div><i class="rtb"><i style="width:'+Math.min(somaP,100)+'%"></i></i></div>'}
+  });h+='</div>'}
   var L=[];
   S.cats.forEach(function(c){if(c.tipo!=='d'||c.grupo==='p')return;var t=catCap(c,cur),gg=(a.cat[c.id]||0)+(a.catP[c.id]||0);if(t>0||gg>0)L.push({c:c,t:t,g:gg})});
   h+='<div class="lbl" style="margin-top:22px;padding-top:14px;border-top:1px solid var(--line)">Gastos por categoria</div>';

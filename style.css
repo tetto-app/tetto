@@ -630,13 +630,3 @@ form.upd.fbox label>input::placeholder{font-weight:400;opacity:1}
 /* Início: sem linha entre contas e entre investimentos */
 #view-home .krow{border-top:0}
 #view-home .vrow{border-top:0}
-/* Início: soma das três partes da regra, discreta, embaixo dos velocímetros; vermelha se passar de 100% da receita */
-.rtot{margin:12px 0 2px}
-.rtl{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted);margin-bottom:6px}
-.rtl b{font-weight:600;color:var(--text);font-size:13px}
-.rtb{display:block;height:5px;border-radius:3px;background:var(--card2);overflow:hidden}
-.rtb i{display:block;height:100%;border-radius:3px;background:var(--accent)}
-.rtot.ov .rtl b{color:var(--bad)}.rtot.ov .rtb i{background:var(--bad)}
-.rtv{display:flex;align-items:baseline;gap:8px}
-.rtv b{font-size:15px}
-.rtlim{font-size:12px;color:var(--muted)}
