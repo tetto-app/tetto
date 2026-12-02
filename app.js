@@ -551,6 +551,13 @@ function simpleRow(ico,cor,nome,sub,val,cls,attr){var tg=attr?'button type="butt
 
 /* ---------- backup ---------- */
 function fazerBackup(){S.config.lastBackup=todayISO();save();download('tetto-backup-'+todayISO()+'.json',JSON.stringify(S,null,2),'application/json');toast('Backup salvo em Downloads')}
+function compartilharBackup(){
+  var dia=todayISO(),txt=JSON.stringify(S,null,2),ok=function(){S.config.lastBackup=dia;save();toast('Backup compartilhado');render()};
+  var tenta=[['tetto-backup-'+dia+'.json','application/json'],['tetto-backup-'+dia+'.txt','text/plain']],arq=null;
+  if(navigator.share&&navigator.canShare&&typeof File==='function')for(var i=0;i<tenta.length&&!arq;i++){try{var f=new File([txt],tenta[i][0],{type:tenta[i][1]});if(navigator.canShare({files:[f]}))arq=f}catch(e){}}
+  if(!arq){fazerBackup();render();toast('Este aparelho não compartilha arquivos; o backup foi salvo em Downloads');return}
+  navigator.share({files:[arq],title:'Backup do Tetto'}).then(ok).catch(function(e){if(e&&e.name==='AbortError')return;fazerBackup();render()});
+}
 function diasEntre(a,b){return Math.round((parseISO(b)-parseISO(a))/864e5)}
 function backupBanner(){
   var hj=todayISO(),reais=S.lanc.filter(function(l){return l.data<=hj});
@@ -640,7 +647,7 @@ function renderHome(){
   $('#view-home').innerHTML=h;
 }
 $('#view-home').addEventListener('click',function(e){
-  if(e.target.closest('[data-act=bk]')){fazerBackup();renderHome();return}
+  if(e.target.closest('[data-act=bk]')){compartilharBackup();return}
   /* tocar em Receitas ou Despesas abre o extrato do mês já filtrado */
   var f=e.target.closest('[data-filtro]');if(f){xf=f.dataset.filtro;xConta='all';xCat='all';setTab('list');return}
   var b=e.target.closest('[data-act]');if(!b)return;var a=b.dataset.act;
@@ -775,11 +782,11 @@ function calHTML(){
   for(var i=0;i<first;i++)h+='<span></span>';
   for(var d=1;d<=n;d++){var k=cur+'-'+pad(d),L=it[k]||[];
     var D0=L.filter(function(x){return!x.rc}),rc=L.some(function(x){return x.rc});
-    var atr=D0.some(function(x){return!x.pago&&x.d<hj}),pag=D0.some(function(x){return!x.pago&&x.d>=hj}),ok=D0.some(function(x){return x.pago});
-    var dots=(atr?'<b class="dd"></b>':'')+(pag?'<b class="dp"></b>':'')+(ok?'<b class="dr"></b>':'')+(rc?'<b class="dc"></b>':'');
+    var pag=D0.some(function(x){return!x.pago}),ok=D0.some(function(x){return x.pago});
+    var dots=(pag?'<b class="dp"></b>':'')+(ok?'<b class="dr"></b>':'')+(rc?'<b class="dc"></b>':'');
     h+='<button type="button" class="cd'+(k===hj?' hoje':'')+((mv?k===mv.data:k===xDia)?' sel':'')+'" data-dia="'+k+'" aria-label="Dia '+d+'"><span>'+d+'</span><i>'+dots+'</i></button>';
   }
-  h+='</div><div class="calleg">'+(xf!=='r'?'<span><b class="dp"></b>a pagar</span><span><b class="dd"></b>atrasado</span><span><b class="dr"></b>pago</span>':'')+(xf!=='d'?'<span><b class="dc"></b>receita</span>':'')+'</div>';
+  h+='</div><div class="calleg">'+(xf!=='r'?'<span><b class="dp"></b>a pagar</span><span><b class="dr"></b>pago</span>':'')+(xf!=='d'?'<span><b class="dc"></b>receita</span>':'')+'</div>';
   /* o que vence no dia escolhido: pagar ou mudar de dia */
   if(xDia&&!mv){var D=it[xDia]||[];
     h+='<div class="lbl">'+dShort(xDia)+'</div>';
@@ -912,7 +919,7 @@ function vencCard(){
   if(!it.length)h+='<div class="empty" style="padding:8px 0 10px">Nada atrasado nem vencendo nos próximos 3 dias.</div>';
   it.forEach(function(x){
     /* atrasado: vermelho (urgente); vence hoje ou nos próximos dias: azul */
-    var urg=x.d<hj?' urga':' urgf';
+    var urg=' urgf';
     var tag=x.d<hj?'<span class="st late">atrasado</span> · ':x.d===hj?'<span class="st pend">vence hoje</span> · ':'<span class="st">dia '+dShort(x.d)+'</span> · ';
     if(x.f){var fc=x.f.c;h+='<div class="vrow"><button type="button" class="t vt" data-act="vcard" data-id="'+fc.id+'" aria-label="Ver fatura de '+esc(fc.nome)+'"><div class="n nf"><span class="nt">Fatura '+esc(fc.nome)+'</span></div><div class="s">'+tag.replace(/ · $/,'')+' · Cartão</div></button><div class="vr"><b>'+money(x.f.v)+'</b><button type="button" class="chip apchip'+urg+'" data-act="vfat" data-id="'+fc.id+'" data-fat="'+x.f.fy+'">Pagar</button></div></div>';return}
     var l=x.l,sb=subIdx[l.sub],rec=l.tipo==='r',nome=l.desc||(sb?sb.c.nome:l.tipo==='t'?'Transferência':'?');
@@ -1489,7 +1496,7 @@ function renderMore(){
     ['n','d','p'].map(function(g){return'<label>'+GN[g]+' %<input data-r="'+g+'" inputmode="numeric" value="'+R[g]+'"></label>'}).join('')+'</div><div class="sum" id="ruleSum"></div></div>';
   h+='<div class="card"><div class="ttl">Moeda</div><label class="selapp"><span hidden>Moeda</span><select id="sCur">'+CURRENCIES.map(function(x){return'<option'+(x===S.config.currency?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label></div>';
   h+='<div class="card"><div class="ttl">Backup e exportação</div><div class="note" style="margin-top:0">Tudo fica salvo só neste aparelho, sem login e sem internet. Faça um backup de vez em quando.'+(S.config.lastBackup?' Último backup: '+dShort(S.config.lastBackup)+'.':'')+'</div>'+
-    '<button type="button" class="btn ghost" data-act="exp">Exportar backup (.json)</button><button type="button" class="btn ghost" data-act="imp">Importar backup</button>'+
+    '<button type="button" class="btn primary" data-act="shbk">Compartilhar backup</button><div class="note" style="margin:-2px 0 8px">Envia o arquivo para onde você escolher (WhatsApp, e-mail, Google Drive...), fora do aparelho.</div><button type="button" class="btn ghost" data-act="exp">Salvar backup no aparelho (.json)</button><button type="button" class="btn ghost" data-act="imp">Importar backup</button>'+
     '<button type="button" class="btn ghost" data-act="csv">Exportar planilha (.csv)</button><button type="button" class="btn danger" data-act="rst">Apagar todos os dados</button></div>';
   $('#view-more').innerHTML=h;updRule();
 }
@@ -1520,6 +1527,7 @@ vm.addEventListener('click',function(e){
   if(a==='iapl'){openSheet(null,'i',{para:b.dataset.id});return}
   if(a==='ires'){openSheet(null,'res',{conta:b.dataset.id});return}
   if(a==='exp'){fazerBackup();renderMore();return}
+  if(a==='shbk'){compartilharBackup();return}
   if(a==='csv'){download('tetto-lancamentos-'+todayISO()+'.csv',toCSV(),'text/csv;charset=utf-8');toast('Planilha salva em Downloads');return}
   if(a==='imp'){$('#fileIn').click();return}
   if(a==='rst'){ask('Apagar todos os dados?','Todos os lançamentos, contas, cartões e categorias deste aparelho serão apagados. Isso não pode ser desfeito. Se quiser guardar, exporte um backup antes.','Apagar tudo',function(){
