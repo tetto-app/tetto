@@ -526,9 +526,10 @@ function lItem(l){
   /* situação em um ícone só, sem texto: círculo verde com ✓ = pago/recebido; anel = pendente (vermelho se atrasado).
      O nome completo fica no title e no aria-label */
   var sti=function(k,t){return'<span class="sti '+k+'" role="img" title="'+t+'" aria-label="'+t+'"></span>'};
-  if(l.pend||(!isReal(l)&&!(co&&co.tipo==='cartao')))pill=l.data<hj?sti('late','Atrasado'):sti('pend','Pendente');
+  var atr=false;
+  if(l.pend||(!isReal(l)&&!(co&&co.tipo==='cartao'))){pill=sti('pend',l.tipo==='r'?'A receber':'Pendente');atr=l.data<hj}
   /* compra no cartão: um cartãozinho cinza fixo ao lado e o mesmo ícone de situação dos outros, seguindo a fatura em que cai */
-  if(l.tipo==='d'&&!l.est&&co&&co.tipo==='cartao'){var fs0=fatSit(co,cicloL(co,l));pill='<span class="stc" aria-hidden="true"></span>'+(fs0.pago?sti('ok','Cartão · fatura paga'):fs0.atras?sti('late','Cartão · fatura atrasada'):sti('pend','Cartão · fatura em aberto'))}
+  if(l.tipo==='d'&&!l.est&&co&&co.tipo==='cartao'){var fs0=fatSit(co,cicloL(co,l));pill='<span class="stc" aria-hidden="true"></span>'+(fs0.pago?sti('ok','Cartão · fatura paga'):sti('pend',fs0.atras?'Cartão · fatura atrasada':'Cartão · fatura em aberto'));atr=!fs0.pago&&fs0.atras}
   if(!pill&&!l.est){var pa0=l.tipo==='t'?contaById(l.para):null;if(l.tipo==='d'||(pa0&&pa0.tipo==='cartao'))pill=sti('ok','Pago');else if(l.tipo==='r')pill=sti('ok','Recebido')}
   /* linha enxuta: nome e valor em cima; embaixo, numa linha só, categoria, conta ou cartão e o mês em que conta */
   var naCartao=l.tipo==='d'&&co&&co.tipo==='cartao',sub2=esc(t2);
@@ -536,7 +537,7 @@ function lItem(l){
     var rot=xs?xs.c.nome:'';if(rot&&rot.toLowerCase()===t1.replace(/ \(\d+\/\d+\)$/,'').toLowerCase())rot='';
     sub2=(rot?esc(rot)+' · ':'')+(naCartao?'<b class="vcard">'+esc(co.nome)+'</b>':esc(co?co.nome:'?'))+
       (mo2!==l.data.slice(0,7)?' · conta em '+MESES[+mo2.slice(5,7)-1].slice(0,3).toLowerCase():'');}
-  return'<button class="ex'+(isReal(l)?'':' pnd')+(naCartao?' excard':'')+'" data-id="'+l.id+'"><span class="ico" style="--cc:'+col+'">'+svgI(ico)+(naCartao?'<span class="icard" aria-hidden="true">💳</span>':'')+'</span><span class="t"><div class="n nf"><span class="nt">'+esc(t1)+(l.rec?' <span class="s" title="Recorrente">↻'+(function(p){return p?' '+p.k+'/'+p.n:''})(recPos(l))+'</span>':'')+'</span></div><div class="s">'+sub2+'</div></span>'+(pill?'<span class="aw">'+amt+pill+'</span>':amt)+'</button>';
+  return'<button class="ex'+(isReal(l)?'':' pnd')+(naCartao?' excard':'')+'" data-id="'+l.id+'"><span class="ico" style="--cc:'+col+'">'+svgI(ico)+(naCartao?'<span class="icard" aria-hidden="true">💳</span>':'')+'</span><span class="t"><div class="n nf"><span class="nt">'+esc(t1)+(l.rec?' <span class="s" title="Recorrente">↻'+(function(p){return p?' '+p.k+'/'+p.n:''})(recPos(l))+'</span>':'')+'</span></div><div class="s">'+(atr?'<span class="st late">atrasado</span> · ':'')+sub2+'</div></span>'+(pill?'<span class="aw">'+amt+pill+'</span>':amt)+'</button>';
 }
 function sortL(a,b){return a.data<b.data?1:a.data>b.data?-1:(b.ts||0)-(a.ts||0)}
 /* attr (opcional): a linha vira um botão tocável, com seta */
@@ -780,11 +781,12 @@ function calHTML(){
     h+='<div class="lbl">'+dShort(xDia)+'</div>';
     if(!D.length)h+='<div class="empty">Nada neste dia.</div>';
     D.forEach(function(x){
-      var stt=x.rc?(x.pago?'<span class="ok">recebido</span>':'a receber'):x.pago?'<span class="ok">pago</span>':x.d<hj?'<span class="bad">atrasado</span>':'a pagar';
-      if(x.c)h+='<div class="vrow"><button type="button" class="t vt" data-act="vverfat" data-id="'+x.c.id+'" data-ym="'+vencYM(x.c,x.fy)+'"><div class="n">'+svgI('💳')+esc(x.c.nome)+' · '+faturaNome(x.c,x.fy)+'</div><div class="s">'+money(x.v)+' · '+(x.pago||!(x.falta<x.v-0.005)?stt:(x.d<hj?'<span class="bad">atrasado</span> · ':'')+'falta '+money(x.falta))+'</div></button>'+
+      var sti=function(k,t){return'<span class="sti '+k+'" role="img" title="'+t+'" aria-label="'+t+'"></span>'};
+      var stt=(x.pago?sti('ok',x.rc?'Recebido':'Pago'):sti('pend',x.rc?'A receber':'A pagar')),atrC=!x.pago&&x.d<hj?'<span class="st late">atrasado</span>':'';
+      if(x.c)h+='<div class="vrow"><button type="button" class="t vt" data-act="vverfat" data-id="'+x.c.id+'" data-ym="'+vencYM(x.c,x.fy)+'"><div class="n">'+svgI('💳')+esc(x.c.nome)+' · '+faturaNome(x.c,x.fy)+'</div><div class="s">'+atrC+'<span class="vg"><span>'+money(x.v)+(x.pago||!(x.falta<x.v-0.005)?'':' · falta '+money(x.falta))+'</span>'+stt+'</span></div></button>'+
         (x.pago?'':'<button type="button" class="chip" data-act="vfat" data-id="'+x.c.id+'" data-fat="'+x.fy+'">Pagar</button>')+'</div>';
       else{var l=x.l;
-        h+='<div class="vrow"><button type="button" class="t vt" data-act="vedit" data-id="'+l.id+'"><div class="n">'+esc(nomeL(l))+'</div><div class="s"><span class="'+(x.rc?'pos':'neg')+'">'+money(l.valor)+'</span> · '+stt+'</div></button>'+
+        h+='<div class="vrow"><button type="button" class="t vt" data-act="vedit" data-id="'+l.id+'"><div class="n">'+esc(nomeL(l))+'</div><div class="s">'+atrC+'<span class="vg"><span class="'+(x.rc?'pos':'neg')+'">'+money(l.valor)+'</span>'+stt+'</span></div></button>'+
           (x.pago?'':'<button type="button" class="chip" data-act="xpagar" data-id="'+l.id+'">'+(x.rc?'Receber':'Pagar')+'</button>')+
           '<button type="button" class="chip" data-act="xmove" data-id="'+l.id+'">Mudar dia</button></div>'}
     });
@@ -953,7 +955,7 @@ function cardTop(c){
   cel('Vencimento',dShort(d.ve)+(d.ok?'':' (aprox.)'),sc);
   if(c.limite&&cur===ymNow()){var usado=Math.max(0,-saldoConta(c.id)),disp=c.limite-usado;cel('Limite disponível',money(disp),disp<0?'bad':'');cel('Limite total',money(c.limite))}
   h+='<div class="kgrid">'+g.join('')+'</div>';
-  if(!(pags.length===1&&quit))h+=pagosLinha(c,fy);
+  if(!(pags.length===1&&quit)){var pl=pagosLinha(c,fy);if(pl)h+='<div class="pagl">'+pl+'</div>'}
   var notas=[];
   if(devFatura(c,fy)>0)notas.push('inclui '+money(devFatura(c,fy))+' que já devia ao começar');
   if(notas.length)h+='<div class="s" style="margin-top:8px">'+cap1(notas.join(' · '))+'</div>';
@@ -967,7 +969,7 @@ function pagosLinha(c,fy){
   var ps=pagosDe(c,fy);
   var tt=faturaTotal(c,fy),parcial=ps.length>1||(ps.length&&Math.abs(ps[0].valor-tt)>0.005);
   return ps.map(function(l){var co=contaById(l.conta);
-    return '<button type="button" class="s linkish" data-act="vedit" data-id="'+l.id+'" style="display:block;background:none;border:0;padding:2px 0;color:inherit;text-align:left">'+(parcial?'Pago '+money(l.valor)+' em ':'Paga em ')+dShort(l.data)+(co?' com '+esc(co.nome):'')+'</button>'}).join('');
+    return '<button type="button" class="s linkish" data-act="vedit" data-id="'+l.id+'" style="display:block;background:none;border:0;padding:2px 0;text-align:left">'+(parcial?'Pago '+money(l.valor)+' em ':'Paga em ')+dShort(l.data)+(co?' com '+esc(co.nome):'')+'</button>'}).join('');
 }
 /* compras da fatura do mês (os pagamentos aparecem no topo da fatura: data, conta e valor) */
 function cardMore(c){

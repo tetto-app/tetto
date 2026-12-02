@@ -671,3 +671,27 @@ label.selapp{cursor:pointer}
 .seln{display:flex;align-items:center;gap:12px;min-width:0;text-align:left}
 .selic{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--card2);display:grid;place-items:center;color:var(--text)}
 .selic .si{width:18px;height:18px}
+
+/* calendário: situação em ícone, como na lista de lançamentos */
+.vrow .s:has(>.sti){display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+/* atrasado: círculo vermelho preenchido com ! branco (o anel vazio sozinho não se explicava) */
+.sti.late{border:0;background:var(--bad) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 4.3v4.6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='11.7' r='1.1' fill='%23fff'/%3E%3C/svg%3E") center/100% no-repeat}
+/* situação no mesmo estilo do ✓: círculo preenchido com desenho escuro. Atrasado = vermelho com !; pendente = amarelo com relógio */
+.sti.late{border:0;background:var(--bad) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 4.4v4.3' fill='none' stroke='%230f1115' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='11.6' r='1.05' fill='%230f1115'/%3E%3C/svg%3E") center/100% no-repeat}
+.sti.pend{border:0;background:var(--warn) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='4.3' fill='none' stroke='%230f1115' stroke-width='1.6'/%3E%3Cpath d='M8 5.6V8l1.7 1.1' fill='none' stroke='%230f1115' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+/* pendente mais discreto: anel amarelo que é o próprio relógio, com os ponteiros dentro, sem preenchimento (verde e vermelho continuam cheios) */
+.sti.pend{border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='none' stroke='%23fbbf24' stroke-width='1.6'/%3E%3Cpath d='M8 4.3V8l2.5 1.6' fill='none' stroke='%23fbbf24' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+/* atrasado = o mesmo relógio do pendente, mas vermelho e cheio (pendente que já venceu e pede atenção) */
+.sti.late{border:0;background:var(--bad) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 4.3V8l2.5 1.6' fill='none' stroke='%230f1115' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+/* atrasado = mesmo relógio vazado do pendente, em vermelho */
+.sti.late{border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='none' stroke='%23f87171' stroke-width='1.6'/%3E%3Cpath d='M8 4.3V8l2.5 1.6' fill='none' stroke='%23f87171' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+/* atrasado volta a ser cheio: relógio vermelho com ponteiros escuros, o único que se destaca na lista */
+.sti.late{border:0;background:var(--bad) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 4.3V8l2.5 1.6' fill='none' stroke='%230f1115' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+/* dois estados nos lançamentos (pago ou pendente, sem "atrasado"). Só a fatura vencida usa o relógio vermelho, vazado como o pendente */
+.sti.late{border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='none' stroke='%23f87171' stroke-width='1.6'/%3E%3Cpath d='M8 4.3V8l2.5 1.6' fill='none' stroke='%23f87171' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.vrow .s>.st.late,.ex .s>.st.late{font-size:inherit;font-weight:600}
+.vrow .s:has(>.vg){display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
+.vrow .vg{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+/* pagamentos da fatura: cinza e afastados do limite, para não competir com os valores */
+#view-cards .pagl{margin-top:10px}
+#view-cards .pagl .linkish{color:var(--muted);font-size:12px}
