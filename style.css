@@ -695,3 +695,21 @@ label.selapp{cursor:pointer}
 /* pagamentos da fatura: cinza e afastados do limite, para não competir com os valores */
 #view-cards .pagl{margin-top:10px}
 #view-cards .pagl .linkish{color:var(--muted);font-size:12px}
+
+/* Início: Receitas e Despesas do mês = total previsto em destaque, barra do que já aconteceu e as duas partes com nome */
+.tbar{display:block;height:4px;border-radius:2px;background:var(--line);margin:6px 0 8px;overflow:hidden}
+.tbar>i{display:block;height:100%;border-radius:2px;background:var(--muted)}
+.tbar.pos>i{background:var(--ok)}.tbar.neg>i{background:var(--bad)}
+.bal-it .tl{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:12px;color:var(--muted);line-height:1.5}
+.bal-it .tl b{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.btot b{font-size:15px}
+.bal-it .bal-n+.tl{margin-top:6px}
+
+/* resumo de Lançamentos no mesmo formato do Início (só leitura) */
+.bal-it.so{padding-right:12px;cursor:default}
+.bal-it.so::after{display:none}
+.bal-row.one{grid-template-columns:minmax(0,1fr)}
+.lres .btot span{color:var(--muted)}
+/* toda lista do app abre a lista própria (de baixo para cima, com ícones), não a do sistema */
+label>select{pointer-events:none}
+label:has(>select){cursor:pointer}

@@ -539,6 +539,11 @@ function lItem(l){
       (mo2!==l.data.slice(0,7)?' · conta em '+MESES[+mo2.slice(5,7)-1].slice(0,3).toLowerCase():'');}
   return'<button class="ex'+(isReal(l)?'':' pnd')+(naCartao?' excard':'')+'" data-id="'+l.id+'"><span class="ico" style="--cc:'+col+'">'+svgI(ico)+(naCartao?'<span class="icard" aria-hidden="true">💳</span>':'')+'</span><span class="t"><div class="n nf"><span class="nt">'+esc(t1)+(l.rec?' <span class="s" title="Recorrente">↻'+(function(p){return p?' '+p.k+'/'+p.n:''})(recPos(l))+'</span>':'')+'</span></div><div class="s">'+(atr?'<span class="st late">atrasado</span> · ':'')+sub2+'</div></span>'+(pill?'<span class="aw">'+amt+pill+'</span>':amt)+'</button>';
 }
+function tcard(f,rot,cls,feito,falta,rf,rp,so){
+  var tot=feito+falta,tg=so?'div':'button';
+  return(so?'<div class="bal-it so">':'<button type="button" class="bal-it" data-filtro="'+f+'" aria-label="Ver '+rot.toLowerCase()+' no extrato">')+'<div><div class="l">'+rot+'</div><div class="bal-n '+cls+'">'+money(tot)+'</div>'+
+    
+    '<div class="tl"><span>'+rf+'</span><b>'+money(feito)+'</b></div><div class="tl"><span>'+rp+'</span><b>'+money(falta)+'</b></div></div></'+tg+'>'}
 function sortL(a,b){return a.data<b.data?1:a.data>b.data?-1:(b.ts||0)-(a.ts||0)}
 /* attr (opcional): a linha vira um botão tocável, com seta */
 function simpleRow(ico,cor,nome,sub,val,cls,attr){var tg=attr?'button type="button" '+attr:'div',fe=attr?'button':'div';
@@ -613,10 +618,9 @@ function renderHome(){
   else{sRot='Saldo previsto em contas no fim do mês';sV=saldoContasFim(cur,true)}
   h+='<div class="card bal tetocard"><div class="bal-l">'+sRot+'</div><div class="bal-v '+(sV<0?'neg':'')+'">'+money(sV)+'</div>'+
     (sPrev!==null?'<div class="bal-pv">Previsto no fim do mês: <b class="'+(sPrev<0?'neg':'')+'">'+money(sPrev)+'</b></div>':'')+
-    '<div class="bal-row"><button type="button" class="bal-it" data-filtro="r" aria-label="Ver receitas do mês no extrato"><div><div class="l">Receitas</div><div class="bal-n pos">'+money(a.rec)+'</div>'+(a.recP?'<div class="bal-p"><span>+ '+money(a.recP)+'</span> previsto</div>':'')+'</div></button>'+
-    '<button type="button" class="bal-it" data-filtro="d" aria-label="Ver despesas do mês no extrato"><div><div class="l">Despesas</div><div class="bal-n neg">'+money(dp.pago)+'</div>'+(dp.aPagar>0.005?'<div class="bal-p"><span>+ '+money(dp.aPagar)+'</span> a pagar</div>':'')+'</div></button></div>'+
-    '<div class="row sp s" style="margin-top:10px"><span>Balanço do mês</span><b class="'+(bm<0?'neg':'pos')+'">'+money(bm)+'</b></div>'+
-    (a.recP||dp.aPagar>0.005?'<div class="row sp s"><span>Balanço previsto do mês</span><b class="'+(bmP<0?'neg':'')+'">'+money(bmP)+'</b></div>':'')+
+    '<div class="bal-row">'+tcard('r','Receitas','pos',a.rec,a.recP,'recebido','a receber')+tcard('d','Despesas','neg',dp.pago,dp.aPagar,'pago','a pagar')+'</div>'+
+    '<div class="row sp s btot" style="margin-top:12px"><span>Balanço previsto do mês</span><b class="'+(bmP<0?'neg':'pos')+'">'+money(bmP)+'</b></div>'+
+    (a.recP||dp.aPagar>0.005?'<div class="row sp s"><span>Balanço até agora</span><b class="'+(bm<0?'neg':'')+'">'+money(bm)+'</b></div>':'')+
     (a.apo?'<div class="row sp s" style="margin-top:8px"><span>'+svgI('📈')+(a.apo>0?'Aplicado em investimentos':'Resgatado de investimentos')+'</span><b class="'+(a.apo>0?'pos':'')+'">'+money(Math.abs(a.apo))+'</b></div>':'')+'</div>';
   /* Início: resumo do mês → onde está o dinheiro (contas e investimentos) → cartões de crédito (faturas) → a pagar (contas pendentes) → orçamento do mês */
   var tc=0,ti=0,rows='',irows='';
@@ -826,14 +830,11 @@ function renderList(){$('#hTitle').textContent=tituloAba();
   if(xCat!=='all')fdesc.push(catById(xCat).nome);
   if(filtrado)h+='<div class="hl row sp"><span>Filtro ativo: <b>'+esc(fdesc.join(' · '))+'</b></span><button type="button" class="chip" data-act="xclear">Limpar filtros</button></div>';
   /* resumo do mês com cada número nomeado (como no Mobills): o que já aconteceu, o que falta e o total */
-  var linha=function(rot,v,cls,forte){return'<div class="rl'+(forte?' tot':'')+'"><span>'+rot+'</span><b class="'+(cls||'')+'">'+money(v)+'</b></div>'};
-  var colR='<div class="rcol"><div class="l">Receitas</div>'+linha('Recebido',rec,'pos')+linha('A receber',recP,'acc')+linha('Total',rec+recP,'',true)+'</div>';
-  var colD='<div class="rcol"><div class="l">Despesas</div>'+linha('Pago',desp,'neg')+linha('A pagar',despP,'warn')+linha('Total',desp+despP,'',true)+'</div>';
+  var colR=tcard('r','Receitas','pos',rec,recP,'recebido','a receber',true),colD=tcard('d','Despesas','neg',desp,despP,'pago','a pagar',true);
   /* no filtro Tudo, uma linha só: total de receitas − total de despesas do mês (inclui o que ainda vai entrar ou sair) */
   var bal=rec+recP-desp-despP;
-  h+='<div class="card">'+(xf==='r'?colR:xf==='d'?colD:'<div class="grid2">'+colR+colD+'</div>')+
-    (xf==='all'?'<div class="saldos" style="margin-top:8px"><div class="rl" style="padding-top:4px"><span style="color:var(--text);font-weight:600">Balanço do mês</span><b class="'+(bal<0?'neg':'pos')+'">'+(bal<0?'− ':'+ ')+money(Math.abs(bal))+'</b></div></div>':'')+
-    '<div class="note">'+L.length+(L.length===1?' lançamento':' lançamentos')+' em '+esc(ymLabel(cur))+(filtrado?' com o filtro':'')+'. "A receber" e "A pagar" são os pendentes do mês.</div></div>';
+  h+='<div class="card lres"><div class="bal-row'+(xf==='r'||xf==='d'?' one':'')+'">'+(xf==='r'?colR:xf==='d'?colD:colR+colD)+'</div>'+
+    (xf==='all'?'<div class="row sp s btot" style="margin-top:12px"><span>Balanço previsto do mês</span><b class="'+(bal<0?'neg':'pos')+'">'+money(bal)+'</b></div>':'')+'</div>';
   h+=calHTML();
   if(!L.length)h+='<div class="card"><div class="empty">'+(filtrado?'Nenhum lançamento com esse filtro neste mês.':'Nenhum lançamento neste mês. Toque no + para lançar.')+'</div></div>';
   var groups={},order=[];
@@ -1486,7 +1487,7 @@ function renderMore(){
   var R=S.config.rule;
   h+='<div class="sec">Ajustes</div><div class="card"><div class="ttl" id="ruleTtl">Regra '+R.n+'/'+R.d+'/'+R.p+'</div><div class="note" style="margin:0 0 4px">Quanto da receita do mês cada grupo pode usar. A regra clássica é 50/30/20; ajuste como preferir.</div><div class="grid3">'+
     ['n','d','p'].map(function(g){return'<label>'+GN[g]+' %<input data-r="'+g+'" inputmode="numeric" value="'+R[g]+'"></label>'}).join('')+'</div><div class="sum" id="ruleSum"></div></div>';
-  h+='<div class="card"><div class="ttl">Moeda</div><select id="sCur">'+CURRENCIES.map(function(x){return'<option'+(x===S.config.currency?' selected':'')+'>'+x+'</option>'}).join('')+'</select></div>';
+  h+='<div class="card"><div class="ttl">Moeda</div><label class="selapp"><span hidden>Moeda</span><select id="sCur">'+CURRENCIES.map(function(x){return'<option'+(x===S.config.currency?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label></div>';
   h+='<div class="card"><div class="ttl">Backup e exportação</div><div class="note" style="margin-top:0">Tudo fica salvo só neste aparelho, sem login e sem internet. Faça um backup de vez em quando.'+(S.config.lastBackup?' Último backup: '+dShort(S.config.lastBackup)+'.':'')+'</div>'+
     '<button type="button" class="btn ghost" data-act="exp">Exportar backup (.json)</button><button type="button" class="btn ghost" data-act="imp">Importar backup</button>'+
     '<button type="button" class="btn ghost" data-act="csv">Exportar planilha (.csv)</button><button type="button" class="btn danger" data-act="rst">Apagar todos os dados</button></div>';
@@ -1960,6 +1961,6 @@ function selSheet(sel){
     if(e.target===ov)fecha()});
 }
 /* o campo fica sem clique próprio (CSS); tocar em qualquer parte da linha abre a lista do app */
-document.addEventListener('click',function(e){var lb=e.target.closest('.fbox label,label.selapp');if(!lb)return;var sel=lb.querySelector(':scope>select');if(!sel||sel.disabled)return;e.preventDefault();selSheet(sel)});
-document.addEventListener('keydown',function(e){var sel=e.target;if(sel.tagName!=='SELECT'||!sel.closest('.fbox,label.selapp'))return;if(e.key==='Enter'||e.key===' '||e.key==='ArrowDown'&&e.altKey){e.preventDefault();selSheet(sel)}});
+document.addEventListener('click',function(e){var lb=e.target.closest('label');if(!lb)return;var sel=lb.querySelector(':scope>select');if(!sel||sel.disabled)return;e.preventDefault();selSheet(sel)});
+document.addEventListener('keydown',function(e){var sel=e.target;if(sel.tagName!=='SELECT'||!sel.closest('label'))return;if(e.key==='Enter'||e.key===' '||e.key==='ArrowDown'&&e.altKey){e.preventDefault();selSheet(sel)}});
 })();
