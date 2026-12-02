@@ -640,3 +640,34 @@ form.upd.fbox label>input::placeholder{font-weight:400;opacity:1}
 .rtv{display:flex;align-items:baseline;gap:8px}
 .rtv b{font-size:15px}
 .rtlim{font-size:12px;color:var(--muted)}
+
+/* ícones de traço, estilo app de banco: círculo neutro, ícone numa cor só */
+.si{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
+.sie{filter:grayscale(1);opacity:.85}
+span.ico:has(.si),span.ico:has(.sie),button.ico:has(.si){background:var(--card2)!important;border-radius:50%!important;width:38px!important;height:38px!important;min-height:0;place-items:center!important;color:var(--text);font-size:18px!important}
+.ex span.ico:has(.si),.ex span.ico:has(.sie){width:36px!important;height:36px!important}
+.ex .si{width:19px;height:19px}
+button.ico:has(.si){width:40px!important;height:40px!important}
+.pkprev .ico .si{width:26px;height:26px}
+.pkprev .ico:has(.si){width:52px!important;height:52px!important}
+#pkGrid button{color:var(--text)}
+#pkGrid button .si{width:22px;height:22px;margin:auto}
+.nm .si,.cn .si{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:7px;color:var(--muted)}
+.nm .sie,.cn .sie{margin-right:6px}
+.gt .si{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:8px;color:var(--muted)}
+
+/* ícones de traço também em cartões, avisos, menu do + e tendência */
+.nt .si,.vt .n .si{display:inline-block;width:17px;height:17px;vertical-align:-3px;margin-right:7px;color:var(--muted)}
+.hl .si,.row.sp .si,.gcard .s .si{display:inline-block;width:15px;height:15px;vertical-align:-2.5px;margin-right:6px}
+.tic .si{width:20px;height:20px}
+.actgrid button span .si{width:28px;height:28px}
+.actgrid .wide span .si{width:22px;height:22px}
+.calcbtn .si{width:22px;height:22px;margin:auto}
+.calcbtn{color:var(--text);display:grid;place-items:center}
+
+/* lista do app com ícones (campos do + e "Ver gastos de" da Análise) */
+label.selapp>select{pointer-events:none}
+label.selapp{cursor:pointer}
+.seln{display:flex;align-items:center;gap:12px;min-width:0;text-align:left}
+.selic{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--card2);display:grid;place-items:center;color:var(--text)}
+.selic .si{width:18px;height:18px}

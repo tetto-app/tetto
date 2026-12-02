@@ -51,17 +51,17 @@
   <div class="grab"></div>
   <h2 id="actsTitle">O que você quer lançar?</h2>
   <div class="actgrid">
-    <button type="button" data-m="r"><span>💰</span>Receita</button>
-    <button type="button" data-m="d"><span>💸</span>Despesa</button>
-    <button type="button" data-m="c"><span>💳</span>Compra no cartão</button>
-    <button type="button" data-m="i"><span>📈</span>Investir</button>
-    <button type="button" data-m="t" class="wide"><span>⇄</span>Transferir ou pagar fatura</button>
+    <button type="button" data-m="r"><span><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-2 4h-2zM11 7C6 9 4 13 4 16a5 5 0 005 5h6a5 5 0 005-5c0-3-2-7-7-9M12 11v7M14 12.5h-2.8a1.3 1.3 0 000 2.5h1.6a1.3 1.3 0 010 2.5H10"/></svg></span>Receita</button>
+    <button type="button" data-m="d"><span><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9" width="20" height="12" rx="2"/><circle cx="12" cy="15" r="2.5"/><path d="M12 2v5M9.5 4.5L12 2l2.5 2.5"/></svg></span>Despesa</button>
+    <button type="button" data-m="c"><span><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/></svg></span>Compra no cartão</button>
+    <button type="button" data-m="i"><span><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span>Investir</button>
+    <button type="button" data-m="t" class="wide"><span><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M16 4l4 4-4 4M20 16H4M8 12l-4 4 4 4"/></svg></span>Transferir ou pagar fatura</button>
   </div>
 </div>
 <form class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" autocomplete="off">
   <div class="grab"></div>
   <h2 id="sheetTitle">Novo lançamento</h2>
-  <div class="amt"><span id="curSym">R$</span><input id="fAmount" inputmode="decimal" enterkeyhint="done" placeholder="0,00" aria-label="Valor"><button type="button" id="fCalcBtn" class="calcbtn" aria-label="Abrir calculadora">🧮</button></div>
+  <div class="amt"><span id="curSym">R$</span><input id="fAmount" inputmode="decimal" enterkeyhint="done" placeholder="0,00" aria-label="Valor"><button type="button" id="fCalcBtn" class="calcbtn" aria-label="Abrir calculadora"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 6.5h7v3h-7zM9 13h.01M12 13h.01M15 13h.01M9 16.5h.01M12 16.5h.01M15 16.5h.01"/></svg></button></div>
   <div class="s calcres" id="fCalcRes"></div>
   <div class="calc" id="fCalc" hidden></div>
   <div class="fbox">
@@ -86,7 +86,7 @@
     <label>Descrição<input id="fDesc" maxlength="60" placeholder="Opcional" enterkeyhint="done"></label>
   </div>
   <button class="btn paybtn" type="button" id="fPagar" hidden>✓ Marcar como pago</button>
-  <button class="btn paybtn" type="button" id="fPagFat" hidden>💳 Pagar fatura</button>
+  <button class="btn paybtn" type="button" id="fPagFat" hidden>Pagar fatura</button>
   <button class="btn ghost" type="button" id="fEstornar" hidden>↩ Estornar esta compra</button>
   <button class="btn primary" type="submit">Salvar</button>
   <button class="btn danger" type="button" id="fDel">Excluir lançamento</button>
