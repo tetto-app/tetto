@@ -447,12 +447,14 @@ function lItem(l){
   /* etiquetas: pendente (ainda não pago), atrasado (pendente com data já passada) ou programado (data futura) */
   var hj=todayISO(),pill='';
   /* como no Mobills: a situação fica em letra pequena embaixo do valor, sem etiqueta ao lado do nome */
-  /* estados, como no Mobills: pago/recebido (verde) ou pendente (atrasado se a data já passou) */
-  if(l.pend||(!isReal(l)&&!(co&&co.tipo==='cartao')))pill=l.data<hj?'<span class="st late">atrasado</span>':'<span class="st pend">pendente</span>';
-  /* compra no cartão: mostra a situação da fatura (sem etiqueta só quando a fatura foi paga) */
-  if(l.tipo==='d'&&!l.est&&co&&co.tipo==='cartao'){var fs0=fatSit(co,cicloL(co,l));pill=fs0.pago?'<span class="st ok">fatura paga</span>':fs0.atras?'<span class="st late">fatura atrasada</span>':'<span class="st pend">fatura aberta</span>'}
-  /* o que já foi pago ou recebido também ganha etiqueta (verde), como no Mobills: dá para ver de relance o que está pendente */
-  if(!pill&&!l.est){var pa0=l.tipo==='t'?contaById(l.para):null;if(l.tipo==='d'||(pa0&&pa0.tipo==='cartao'))pill='<span class="st ok">pago</span>';else if(l.tipo==='r')pill='<span class="st ok">recebido</span>'}
+  /* dois estados: feito (pago/recebido) ou pendente (atrasado se a data já passou) */
+  /* situação em um ícone só, sem texto: círculo verde com ✓ = pago/recebido; anel = pendente (vermelho se atrasado).
+     O nome completo fica no title e no aria-label */
+  var sti=function(k,t){return'<span class="sti '+k+'" role="img" title="'+t+'" aria-label="'+t+'"></span>'};
+  if(l.pend||(!isReal(l)&&!(co&&co.tipo==='cartao')))pill=l.data<hj?sti('late','Atrasado'):sti('pend','Pendente');
+  /* compra no cartão: segue a fatura em que cai */
+  if(l.tipo==='d'&&!l.est&&co&&co.tipo==='cartao'){var fs0=fatSit(co,cicloL(co,l));pill=fs0.pago?sti('ok','Fatura paga'):fs0.atras?sti('late','Fatura atrasada'):sti('pend','Fatura em aberto')}
+  if(!pill&&!l.est){var pa0=l.tipo==='t'?contaById(l.para):null;if(l.tipo==='d'||(pa0&&pa0.tipo==='cartao'))pill=sti('ok','Pago');else if(l.tipo==='r')pill=sti('ok','Recebido')}
   /* linha enxuta: nome e valor em cima; embaixo, numa linha só, categoria, conta ou cartão e o mês em que conta */
   var naCartao=l.tipo==='d'&&co&&co.tipo==='cartao',sub2=esc(t2);
   if(l.tipo==='d'||l.tipo==='r'){var xs=subIdx[l.sub],mo2=l.tipo==='d'?mesOrc(l):l.data.slice(0,7);
