@@ -452,8 +452,8 @@ function lItem(l){
      O nome completo fica no title e no aria-label */
   var sti=function(k,t){return'<span class="sti '+k+'" role="img" title="'+t+'" aria-label="'+t+'"></span>'};
   if(l.pend||(!isReal(l)&&!(co&&co.tipo==='cartao')))pill=l.data<hj?sti('late','Atrasado'):sti('pend','Pendente');
-  /* compra no cartão: segue a fatura em que cai */
-  if(l.tipo==='d'&&!l.est&&co&&co.tipo==='cartao'){var fs0=fatSit(co,cicloL(co,l));pill=fs0.pago?sti('ok','Fatura paga'):fs0.atras?sti('late','Fatura atrasada'):sti('pend','Fatura em aberto')}
+  /* compra no cartão: um cartãozinho cinza fixo ao lado e o mesmo ícone de situação dos outros, seguindo a fatura em que cai */
+  if(l.tipo==='d'&&!l.est&&co&&co.tipo==='cartao'){var fs0=fatSit(co,cicloL(co,l));pill='<span class="stc" aria-hidden="true"></span>'+(fs0.pago?sti('ok','Cartão · fatura paga'):fs0.atras?sti('late','Cartão · fatura atrasada'):sti('pend','Cartão · fatura em aberto'))}
   if(!pill&&!l.est){var pa0=l.tipo==='t'?contaById(l.para):null;if(l.tipo==='d'||(pa0&&pa0.tipo==='cartao'))pill=sti('ok','Pago');else if(l.tipo==='r')pill=sti('ok','Recebido')}
   /* linha enxuta: nome e valor em cima; embaixo, numa linha só, categoria, conta ou cartão e o mês em que conta */
   var naCartao=l.tipo==='d'&&co&&co.tipo==='cartao',sub2=esc(t2);
@@ -733,7 +733,9 @@ function renderList(){$('#hTitle').textContent=tituloAba();
     '<div class="grid2 xfil"><label>Conta ou cartão<select id="xConta"><option value="all">Todas</option>'+S.contas.map(function(c){return'<option value="'+c.id+'"'+(xConta===c.id?' selected':'')+'>'+esc(contaIcon(c))+' '+esc(c.nome)+'</option>'}).join('')+'</select></label>'+
     '<label>Categoria<select id="xCat"><option value="all">Todas</option>'+[['d','Despesas'],['r','Receitas']].map(function(t){return'<optgroup label="'+t[1]+'">'+S.cats.filter(function(c){return c.tipo===t[0]}).map(function(c){return'<option value="'+c.id+'"'+(xCat===c.id?' selected':'')+'>'+esc(c.icon+' '+c.nome)+'</option>'}).join('')+'</optgroup>'}).join('')+'</select></label></div>';
   /* tocar num dia do calendário mostra no extrato tudo o que aconteceu naquele dia (inclusive gastos avulsos) */
-  var L=S.lanc.filter(function(l){return l.data.slice(0,7)===cur&&(!xDia||l.data===xDia)&&(xf==='all'||l.tipo===xf||(xf==='t'&&l.tipo==='a')||(xf==='rec'&&l.rec))&&(xConta==='all'||l.conta===xConta||l.para===xConta)&&(xCat==='all'||l.cat===xCat)}).sort(sortL);
+  /* pagamento de fatura não aparece na lista (as compras já aparecem uma a uma e ficam com ✓ quando a fatura é paga); a fatura inteira fica em Cartões. Só aparece no filtro Transferências */
+  var pagFat=function(l){if(l.tipo!=='t'||xf==='t')return false;var p=contaById(l.para);return!!(p&&p.tipo==='cartao')};
+  var L=S.lanc.filter(function(l){return!pagFat(l)&&l.data.slice(0,7)===cur&&(!xDia||l.data===xDia)&&(xf==='all'||l.tipo===xf||(xf==='t'&&l.tipo==='a')||(xf==='rec'&&l.rec))&&(xConta==='all'||l.conta===xConta||l.para===xConta)&&(xCat==='all'||l.cat===xCat)}).sort(sortL);
   var rec=0,desp=0,recP=0,despP=0;
   S.lanc.forEach(function(l){if(mesOrc(l)!==cur||!(xf==='all'||l.tipo===xf||(xf==='rec'&&l.rec))||!(xConta==='all'||l.conta===xConta||l.para===xConta)||!(xCat==='all'||l.cat===xCat))return;var R=isReal(l);
     if(l.tipo==='r'){if(R)rec+=l.valor;else recP+=l.valor}else if(l.tipo==='d'){if(isPagoL(l))desp+=l.valor;else despP+=l.valor}});

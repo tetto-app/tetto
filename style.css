@@ -613,3 +613,20 @@ form.upd.fbox label>input::placeholder{font-weight:400;opacity:1}
 .sti.late{border:2.5px solid var(--bad)}
 /* lista de lançamentos: sem linha entre os itens de um mesmo dia (menos poluição); um pouco mais de respiro no lugar */
 .card > .grp ~ .ex{border-top:0;padding:9px 0}
+/* compra no cartão: sem barra azul ao lado; o ícone de situação vira um cartãozinho (mesmas cores e o mesmo ✓) */
+.ex.excard{box-shadow:none;padding-left:0}
+.sti.cc{width:20px;height:14px;border-radius:3px}
+.sti.cc.pend,.sti.cc.late{border-width:2px;background:linear-gradient(currentColor,currentColor) 0 3px/100% 2px no-repeat}
+.sti.cc.pend{color:var(--warn)}.sti.cc.late{color:var(--bad)}
+/* compra no cartão: cartãozinho cinza fixo ao lado do ícone de situação (que é o mesmo dos outros lançamentos) */
+.aw:has(.stc){gap:6px}
+.stc{display:inline-block;width:17px;height:12px;border:1.5px solid var(--muted);border-radius:3px;box-sizing:border-box;flex:0 0 auto;background:linear-gradient(var(--muted),var(--muted)) 0 2.5px/100% 1.5px no-repeat;opacity:.85}
+/* Início, gastos por categoria: sem linha entre os itens, como na lista de lançamentos */
+.olin{border-top:0!important;padding:9px 0}
+/* sem linha entre os itens: categorias do Orçamento e compras da fatura em Cartões (e qualquer outra lista de lançamentos) */
+.crowv{border-top:0}
+.ex{border-top:0}
+#view-cards .stc{display:none}
+/* Início: sem linha entre contas e entre investimentos */
+#view-home .krow{border-top:0}
+#view-home .vrow{border-top:0}
