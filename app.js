@@ -149,7 +149,12 @@ function clean(d){
 }
 function load(){try{var s=clean(JSON.parse(localStorage.getItem(KEY)));if(s)return s}catch(e){}return defaults()}
 var S=load();
-(function(){var mud=false;S.contas.forEach(function(c){if(c.tipo==='cartao'&&c.saldoIni<0&&!c.devFat){c.devFat=cicloDe(c,todayISO());mud=true}});if(mud)save()})();
+(function(){var mud=false;S.contas.forEach(function(c){if(c.tipo==='cartao'&&c.saldoIni<0&&!c.devFat){c.devFat=cicloDe(c,todayISO());mud=true}});
+  /* compra no cartão não tem pago/pendente: quem é paga é a fatura. Tira a marca "pendente" que sobrou de versões antigas */
+  var ehCard=function(id){var c=contaById(id);return!!(c&&c.tipo==='cartao')};
+  S.lanc.forEach(function(l){if(l.tipo==='d'&&l.pend&&ehCard(l.conta)){delete l.pend;mud=true}});
+  S.recs.forEach(function(r){if(r.tipo==='d'&&r.pend&&ehCard(r.conta)){delete r.pend;mud=true}});
+  if(mud)save()})();
 /* gera os lançamentos das recorrências até 12 meses à frente (sem recriar meses excluídos) */
 var REC_AHEAD=12;
 function ymDiff(a,b){return(+b.slice(0,4)-+a.slice(0,4))*12+(+b.slice(5,7)-+a.slice(5,7))}
@@ -171,7 +176,12 @@ function ensureRecs(){
   return add;
 }
 reindex();var mgF=migrarFixos();if(ensureRecs()||mgF)save();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){info('Não foi possível salvar','O navegador recusou guardar os dados neste aparelho. Faça um backup agora em Mais.')}}
+var fatSitC={};
+/* situação da fatura em que uma compra cai: paga, aberta ou atrasada (venceu sem pagar) */
+function fatSit(c,fy){var k=c.id+'|'+fy;if(fatSitC[k])return fatSitC[k];
+  var tt=faturaTotal(c,fy),falta=tt-pagoDe(c,fy),ve=datasFatura(c,fy).ve,pago=!(falta>0.005);
+  return fatSitC[k]={pago:pago,atras:!pago&&ve<todayISO(),nome:faturaNome(c,fy),fy:fy}}
+function save(){fatSitC={};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){info('Não foi possível salvar','O navegador recusou guardar os dados neste aparelho. Faça um backup agora em Mais.')}}
 
 /* ---------- moeda ---------- */
 var nfCache={};
@@ -435,6 +445,8 @@ function lItem(l){
   /* como no Mobills: a situação fica em letra pequena embaixo do valor, sem etiqueta ao lado do nome */
   /* dois estados só, como no Mobills: pago (sem etiqueta) ou pendente (atrasado se a data já passou) */
   if(l.pend||(!isReal(l)&&!(co&&co.tipo==='cartao')))pill=l.data<hj?'<span class="st late">atrasado</span>':'<span class="st pend">pendente</span>';
+  /* compra no cartão: mostra a situação da fatura (sem etiqueta só quando a fatura foi paga) */
+  if(l.tipo==='d'&&!l.est&&co&&co.tipo==='cartao'){var fs0=fatSit(co,cicloL(co,l));pill=fs0.pago?'':fs0.atras?'<span class="st late">fatura atrasada</span>':'<span class="st pend">fatura aberta</span>'}
   /* linha enxuta: nome e valor em cima; embaixo, numa linha só, categoria, conta ou cartão e o mês em que conta */
   var naCartao=l.tipo==='d'&&co&&co.tipo==='cartao',sub2=esc(t2);
   if(l.tipo==='d'||l.tipo==='r'){var xs=subIdx[l.sub],mo2=l.tipo==='d'?mesOrc(l):l.data.slice(0,7);
@@ -1535,6 +1547,10 @@ function renderSheet(){
   $('#fPago').querySelectorAll('button').forEach(function(b){b.classList.toggle('on',(b.dataset.pg==='1')===fPago)});
   $('#fPagar').hidden=!(ed&&ed.pend);
   $('#fEstornar').hidden=!(ed&&fM==='c');
+  /* compra no cartão: situação da fatura e atalho para pagá-la */
+  var edC=ed&&fM==='c'&&!ed.est?contaById(ed.conta):null,fsE=edC&&edC.tipo==='cartao'?fatSit(edC,cicloL(edC,ed)):null;
+  $('#fFatSitRow').hidden=!fsE;$('#fPagFat').hidden=!(fsE&&!fsE.pago);
+  if(fsE){$('#fFatSit').innerHTML=fsE.pago?'<span class="ok">Fatura paga</span>':fsE.atras?'<span class="bad">Fatura atrasada</span>':'<span class="warn">Fatura em aberto</span>';$('#fPagFat').dataset.id=edC.id;$('#fPagFat').dataset.fat=fsE.fy}
   /* pagamento de cartão: escolher qual fatura está sendo paga */
   var pc=fT==='t'&&M.to?contaById($('#fPara').value):null,isFat=!!(pc&&pc.tipo==='cartao');
   var cc=(fM==='c'||fM==='est')?contaById($('#fConta').value):null,isCompra=!!(cc&&cc.tipo==='cartao');
@@ -1594,6 +1610,7 @@ $('#fEstornar').addEventListener('click',function(){
   $('#fDel').hidden=true;renderSheet();$('#fAmount').focus();
   toast('Confira o valor devolvido e salve');
 });
+$('#fPagFat').addEventListener('click',function(){var b=this;closeSheet();setTimeout(function(){pagarFatura(b.dataset.id,b.dataset.fat)},250)});
 $('#fPagar').addEventListener('click',function(){var l=S.lanc.filter(function(x){return x.id===editId})[0];if(!l)return;delete l.pend;if(l.data>todayISO())l.pg=true;save();closeSheet();render();toast('Marcado como pago')});
 $('#fAmount').addEventListener('input',function(){if(!$('#fParcL').hidden)updParcHint();updTeto()});
 $('#fConta').addEventListener('change',function(){if(fM==='c'||fM==='est')fFat=null;renderSheet()});
