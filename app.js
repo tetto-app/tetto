@@ -207,6 +207,10 @@ function dailyCap(s,ym){return s.diario?capFor(s,ym)/daysIn(ym):null}
 function isInv(id){var c=contaById(id);return!!c&&c.tipo==='invest'}
 /* realizado = pago e com data até hoje; o resto (pendente ou com data futura) é previsto */
 function isReal(l){return!l.pend&&(l.data<=todayISO()||l.pg===true)}
+/* pago de verdade: compra no cartão só conta como paga quando a fatura dela foi paga; o resto segue isReal */
+function isPagoL(l){var c=l.tipo==='d'?contaById(l.conta):null;if(c&&c.tipo==='cartao')return fatSit(c,cicloL(c,l)).pago;return isReal(l)}
+/* despesas do mês separadas em pagas e a pagar (para os resumos do Início e dos Lançamentos) */
+function despPaga(ym){var o={pago:0,aPagar:0};S.lanc.forEach(function(l){if(l.tipo!=='d'||mesOrc(l)!==ym)return;if(isPagoL(l))o.pago+=l.valor;else o.aPagar+=l.valor});return o}
 /* totais do mês separados em realizado e previsto.
    Aplicação líquida: transferências de contas para investimentos menos resgates */
 /* mês em que o lançamento conta no orçamento (saldo do mês, tetos, regra e análise):
@@ -443,10 +447,12 @@ function lItem(l){
   /* etiquetas: pendente (ainda não pago), atrasado (pendente com data já passada) ou programado (data futura) */
   var hj=todayISO(),pill='';
   /* como no Mobills: a situação fica em letra pequena embaixo do valor, sem etiqueta ao lado do nome */
-  /* dois estados só, como no Mobills: pago (sem etiqueta) ou pendente (atrasado se a data já passou) */
+  /* estados, como no Mobills: pago/recebido (verde) ou pendente (atrasado se a data já passou) */
   if(l.pend||(!isReal(l)&&!(co&&co.tipo==='cartao')))pill=l.data<hj?'<span class="st late">atrasado</span>':'<span class="st pend">pendente</span>';
   /* compra no cartão: mostra a situação da fatura (sem etiqueta só quando a fatura foi paga) */
-  if(l.tipo==='d'&&!l.est&&co&&co.tipo==='cartao'){var fs0=fatSit(co,cicloL(co,l));pill=fs0.pago?'':fs0.atras?'<span class="st late">fatura atrasada</span>':'<span class="st pend">fatura aberta</span>'}
+  if(l.tipo==='d'&&!l.est&&co&&co.tipo==='cartao'){var fs0=fatSit(co,cicloL(co,l));pill=fs0.pago?'<span class="st ok">fatura paga</span>':fs0.atras?'<span class="st late">fatura atrasada</span>':'<span class="st pend">fatura aberta</span>'}
+  /* o que já foi pago ou recebido também ganha etiqueta (verde), como no Mobills: dá para ver de relance o que está pendente */
+  if(!pill&&!l.est){var pa0=l.tipo==='t'?contaById(l.para):null;if(l.tipo==='d'||(pa0&&pa0.tipo==='cartao'))pill='<span class="st ok">pago</span>';else if(l.tipo==='r')pill='<span class="st ok">recebido</span>'}
   /* linha enxuta: nome e valor em cima; embaixo, numa linha só, categoria, conta ou cartão e o mês em que conta */
   var naCartao=l.tipo==='d'&&co&&co.tipo==='cartao',sub2=esc(t2);
   if(l.tipo==='d'||l.tipo==='r'){var xs=subIdx[l.sub],mo2=l.tipo==='d'?mesOrc(l):l.data.slice(0,7);
@@ -517,7 +523,7 @@ function renderHome(){
   var a=agg(cur),h=backupBanner(),hj=todayISO();
   var capT=S.cats.reduce(function(x,c){return c.tipo==='d'?x+catCap(c,cur):x},0);
   if(!S.lanc.length&&capT===0)h+='<div class="card"><div class="ttl">Comece por aqui</div><ol class="steps"><li>Defina os tetos em <b>Orçamento</b></li><li>Confira suas contas e investimentos aqui no Início e seus cartões em <b>Cartões</b></li><li>Toque no <b>+</b> e lance a receita do mês</li></ol></div>';
-  var pr=pct(a.desp,a.rec),now=ymNow(),bm=a.rec-a.desp,bmP=a.rec+a.recP-a.desp-a.despP;
+  var dp=despPaga(cur),pr=pct(dp.pago,a.rec),now=ymNow(),bm=a.rec-dp.pago,bmP=a.rec+a.recP-a.desp-a.despP;
   /* como no Mobills: em destaque o SALDO EM CONTAS (dinheiro real, acumulado dos meses anteriores);
      o balanço do mês (receitas − despesas do mês) fica numa linha abaixo */
   var sRot,sV,sPrev=null;
@@ -527,9 +533,9 @@ function renderHome(){
   h+='<div class="card bal tetocard"><div class="bal-l">'+sRot+'</div><div class="bal-v '+(sV<0?'neg':'')+'">'+money(sV)+'</div>'+
     (sPrev!==null?'<div class="bal-pv">Previsto no fim do mês: <b class="'+(sPrev<0?'neg':'')+'">'+money(sPrev)+'</b></div>':'')+
     '<div class="bal-row"><button type="button" class="bal-it" data-filtro="r" aria-label="Ver receitas do mês no extrato"><div><div class="l">Receitas</div><div class="bal-n pos">'+money(a.rec)+'</div>'+(a.recP?'<div class="bal-p"><span>+ '+money(a.recP)+'</span> previsto</div>':'')+'</div></button>'+
-    '<button type="button" class="bal-it" data-filtro="d" aria-label="Ver despesas do mês no extrato"><div><div class="l">Despesas</div><div class="bal-n neg">'+money(a.desp)+'</div>'+(a.despP?'<div class="bal-p"><span>+ '+money(a.despP)+'</span> previsto</div>':'')+'</div></button></div>'+
+    '<button type="button" class="bal-it" data-filtro="d" aria-label="Ver despesas do mês no extrato"><div><div class="l">Despesas</div><div class="bal-n neg">'+money(dp.pago)+'</div>'+(dp.aPagar>0.005?'<div class="bal-p"><span>+ '+money(dp.aPagar)+'</span> a pagar</div>':'')+'</div></button></div>'+
     '<div class="row sp s" style="margin-top:10px"><span>Balanço do mês</span><b class="'+(bm<0?'neg':'pos')+'">'+money(bm)+'</b></div>'+
-    (a.recP||a.despP?'<div class="row sp s"><span>Balanço previsto do mês</span><b class="'+(bmP<0?'neg':'')+'">'+money(bmP)+'</b></div>':'')+
+    (a.recP||dp.aPagar>0.005?'<div class="row sp s"><span>Balanço previsto do mês</span><b class="'+(bmP<0?'neg':'')+'">'+money(bmP)+'</b></div>':'')+
     (a.apo?'<div class="row sp s" style="margin-top:8px"><span>📈 '+(a.apo>0?'Aplicado em investimentos':'Resgatado de investimentos')+'</span><b class="'+(a.apo>0?'pos':'')+'">'+money(Math.abs(a.apo))+'</b></div>':'')+'</div>';
   /* Início: resumo do mês → onde está o dinheiro (contas e investimentos) → cartões de crédito (faturas) → a pagar (contas pendentes) → orçamento do mês */
   var tc=0,ti=0,rows='',irows='';
@@ -597,7 +603,7 @@ function renderGerir(){
     /* editando: o valor de hoje vem dos lançamentos; o valor inicial fica escondido em "Corrigir" */
     h+='</div><div class="fbox"><div class="frow"><span>'+(inv?'Valor hoje no Tetto':'Saldo hoje no Tetto')+'</span><b class="'+(saldoConta(c.id)<0?'neg':'')+'">'+money(saldoConta(c.id))+'</b></div></div>';
     if(inv)h+=invDetail(c);
-    else h+='<form class="upd fbox" data-id="'+c.id+'" data-kind="ajuste" autocomplete="off"><label>Saldo no banco hoje<input inputmode="decimal" placeholder="Veja no app"></label><div class="s updprev">'+AJ_DICA+'</div></form>';
+    else h+='<form class="upd fbox" data-id="'+c.id+'" data-kind="ajuste" autocomplete="off"><label>Saldo no banco hoje<input inputmode="decimal" placeholder="Digitar valor" aria-label="Saldo no banco hoje"></label><div class="s updprev">'+AJ_DICA+'</div></form>';
     if(gerIni)h+='<div class="ssub" data-k="'+k+'"><div class="fbox"><label>'+(inv?'Valor ao começar':'Saldo ao começar')+'<input data-f="kini" inputmode="decimal" value="'+showNum(c.saldoIni)+'" placeholder="R$ 0,00"></label></div><div class="s fdica">É quanto havia no dia em que você começou a usar o Tetto. Mudar aqui muda o '+(inv?'valor':'saldo')+' de hoje na mesma diferença.</div></div>';
     else h+='<button type="button" class="btn ghost sm" data-act="gini" style="margin-top:14px">Corrigir '+(inv?'valor':'saldo')+' ao começar</button>';
   }
@@ -728,7 +734,7 @@ function renderList(){$('#hTitle').textContent=tituloAba();
   var L=S.lanc.filter(function(l){return l.data.slice(0,7)===cur&&(!xDia||l.data===xDia)&&(xf==='all'||l.tipo===xf||(xf==='t'&&l.tipo==='a')||(xf==='rec'&&l.rec))&&(xConta==='all'||l.conta===xConta||l.para===xConta)&&(xCat==='all'||l.cat===xCat)}).sort(sortL);
   var rec=0,desp=0,recP=0,despP=0;
   S.lanc.forEach(function(l){if(mesOrc(l)!==cur||!(xf==='all'||l.tipo===xf||(xf==='rec'&&l.rec))||!(xConta==='all'||l.conta===xConta||l.para===xConta)||!(xCat==='all'||l.cat===xCat))return;var R=isReal(l);
-    if(l.tipo==='r'){if(R)rec+=l.valor;else recP+=l.valor}else if(l.tipo==='d'){if(R)desp+=l.valor;else despP+=l.valor}});
+    if(l.tipo==='r'){if(R)rec+=l.valor;else recP+=l.valor}else if(l.tipo==='d'){if(isPagoL(l))desp+=l.valor;else despP+=l.valor}});
   var filtrado=xf!=='all'||xConta!=='all'||xCat!=='all'||!!xDia,fdesc=[];
   if(xDia)fdesc.push('dia '+dShort(xDia));
   if(xf!=='all')fdesc.push(F.filter(function(f){return f[0]===xf})[0][1]);
@@ -1380,7 +1386,7 @@ function invDetail(c){
   var pr=apl>0?rend/apl*100:null;
   /* igual à conta: a janela só cuida do próprio investimento. Aplicar (e aporte mensal) é pelo + → Investir */
   return'<div class="s" style="margin-top:4px">Aplicado '+money(apl)+' · rendimento <span class="'+(rend<0?'neg':'pos')+'">'+(rend>0?'+ ':'')+money(rend)+'</span>'+(pr!=null?' ('+(pr>0?'+':'')+pr.toFixed(1).replace('.',',')+'%)':'')+'</div>'+
-    '<form class="upd fbox" data-id="'+c.id+'" autocomplete="off"><label>Valor no banco hoje<input inputmode="decimal" placeholder="Veja no app"></label><div class="s updprev">'+REND_DICA+'</div></form>'+
+    '<form class="upd fbox" data-id="'+c.id+'" autocomplete="off"><label>Valor no banco hoje<input inputmode="decimal" placeholder="Digitar valor" aria-label="Valor no banco hoje"></label><div class="s updprev">'+REND_DICA+'</div></form>'+
     '<button type="button" class="btn ghost sm" data-act="ires" data-id="'+c.id+'" style="margin-top:14px">Resgatar</button>';
 }
 function moreEditRow(c,i){
