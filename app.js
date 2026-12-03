@@ -552,11 +552,16 @@ function simpleRow(ico,cor,nome,sub,val,cls,attr){var tg=attr?'button type="butt
 /* ---------- backup ---------- */
 function fazerBackup(){S.config.lastBackup=todayISO();save();download('tetto-backup-'+todayISO()+'.json',JSON.stringify(S,null,2),'application/json');toast('Backup salvo em Downloads')}
 function compartilharBackup(){
+  /* abre o menu de compartilhar do celular. Se não abrir, salva em Downloads e mostra o motivo (para descobrir o que o aparelho recusou) */
   var dia=todayISO(),txt=JSON.stringify(S,null,2),ok=function(){S.config.lastBackup=dia;save();toast('Backup compartilhado');render()};
-  var tenta=[['tetto-backup-'+dia+'.json','application/json'],['tetto-backup-'+dia+'.txt','text/plain']],arq=null;
-  if(navigator.share&&navigator.canShare&&typeof File==='function')for(var i=0;i<tenta.length&&!arq;i++){try{var f=new File([txt],tenta[i][0],{type:tenta[i][1]});if(navigator.canShare({files:[f]}))arq=f}catch(e){}}
-  if(!arq){fazerBackup();render();toast('Este aparelho não compartilha arquivos; o backup foi salvo em Downloads');return}
-  navigator.share({files:[arq],title:'Backup do Tetto'}).then(ok).catch(function(e){if(e&&e.name==='AbortError')return;fazerBackup();render()});
+  var falha=function(m){fazerBackup();render();info('Backup salvo em Downloads','O menu de compartilhar não abriu neste aparelho. Motivo: '+m)};
+  if(!navigator.share)return falha('o navegador não tem a função de compartilhar');
+  if(!navigator.canShare||typeof File!=='function')return falha('o navegador não compartilha arquivos');
+  /* .txt primeiro: o Chrome do Android não aceita compartilhar .json; o app restaura os dois */
+  var tenta=[['tetto-backup-'+dia+'.txt','text/plain'],['tetto-backup-'+dia+'.json','application/json']],arq=null,err='';
+  for(var k=0;k<tenta.length&&!arq;k++){try{var f=new File([txt],tenta[k][0],{type:tenta[k][1]});if(navigator.canShare({files:[f]}))arq=f;else err='o navegador recusou o tipo de arquivo'}catch(e){err=(e&&(e.name+': '+e.message))||'erro'}}
+  if(!arq)return falha(err);
+  navigator.share({files:[arq],title:'Backup do Tetto'}).then(ok).catch(function(e){if(e&&e.name==='AbortError')return;falha((e&&(e.name+(e.message?': '+e.message:'')))||'erro desconhecido')});
 }
 function diasEntre(a,b){return Math.round((parseISO(b)-parseISO(a))/864e5)}
 function backupBanner(){
@@ -607,7 +612,7 @@ function orcMesCard(a){
   if(!L.length)h+='<div class="s" style="padding:4px 0 8px">Nenhum gasto nem teto neste mês.</div>';
   L.sort(function(x,y){return y.g-x.g||y.t-x.t});
   L.forEach(function(x){var over=x.t>0&&x.g>x.t+0.005;
-    h+='<button type="button" class="olin" data-act="ecat" data-id="'+x.c.id+'" aria-label="Abrir '+esc(x.c.nome)+'"><span class="c2"><span class="nm">'+svgI(x.c.icon)+esc(x.c.nome)+'</span><span class="s">'+(x.t>0?'teto '+money(x.t):'sem teto')+'</span></span><span class="c2 r"><b'+(over?' class="bad"':'')+'>'+money(x.g)+'</b>'+(base>0&&x.g>0?'<span class="s">'+(x.g/base*100<1?'<1':Math.round(x.g/base*100))+'% da receita</span>':'')+'</span></button>'});
+    h+='<button type="button" class="olin" data-act="ecat" data-id="'+x.c.id+'" aria-label="Ver lançamentos de '+esc(x.c.nome)+'"><span class="c2"><span class="nm">'+svgI(x.c.icon)+esc(x.c.nome)+'</span><span class="s">'+(x.t>0?'teto '+money(x.t):'sem teto')+'</span></span><span class="c2 r"><b'+(over?' class="bad"':'')+'>'+money(x.g)+'</b>'+(base>0&&x.g>0?'<span class="s">'+(x.g/base*100<1?'<1':Math.round(x.g/base*100))+'% da receita</span>':'')+'</span></button>'});
   return h+'</div>';
 }
 /* ruleCard e alertsCard antigos ficam sem uso no Início */
@@ -656,7 +661,7 @@ $('#view-home').addEventListener('click',function(e){
   else if(a==='ires')openSheet(null,'res',{conta:b.dataset.id});
   else if(a==='gerir1')abrirGerir({id:b.dataset.id});
   /* atalhos: alerta abre a categoria, conta abre a edição dela, cartão abre a fatura */
-  else if(a==='ecat'){bView='tetos';bOne=b.dataset.id;bEdit=true;setTab('budget')}
+  else if(a==='ecat'){xf='d';xConta='all';xCat=b.dataset.id;xDia=null;setTab('list');window.scrollTo(0,0)}
   else if(a==='vcard'){kSel=b.dataset.id;setTab('cards')}
   else if(a==='addconta'||a==='addinv'){var nc0={id:uid(),nome:a==='addinv'?'Novo investimento':'Nova conta',tipo:a==='addinv'?'invest':'conta',saldoIni:0};S.contas.push(nc0);save();rascunho=nc0.id;renderHome();abrirGerir({id:nc0.id,foco:true})}
   else if(a==='ver-regra'){bView='tetos';setTab('budget')}
@@ -826,7 +831,7 @@ function renderList(){$('#hTitle').textContent=tituloAba();
   /* tocar num dia do calendário mostra no extrato tudo o que aconteceu naquele dia (inclusive gastos avulsos) */
   /* pagamento de fatura não aparece na lista (as compras já aparecem uma a uma e ficam com ✓ quando a fatura é paga); a fatura inteira fica em Cartões. Só aparece no filtro Transferências */
   var pagFat=function(l){if(l.tipo!=='t'||xf==='t')return false;var p=contaById(l.para);return!!(p&&p.tipo==='cartao')};
-  var L=S.lanc.filter(function(l){return!pagFat(l)&&l.data.slice(0,7)===cur&&(!xDia||l.data===xDia)&&(xf==='all'||l.tipo===xf||(xf==='t'&&l.tipo==='a')||(xf==='rec'&&l.rec))&&(xConta==='all'||l.conta===xConta||l.para===xConta)&&(xCat==='all'||l.cat===xCat)}).sort(sortL);
+  var L=S.lanc.filter(function(l){return!pagFat(l)&&(xDia?l.data===xDia:mesOrc(l)===cur)&&(xf==='all'||l.tipo===xf||(xf==='t'&&l.tipo==='a')||(xf==='rec'&&l.rec))&&(xConta==='all'||l.conta===xConta||l.para===xConta)&&(xCat==='all'||l.cat===xCat)}).sort(sortL);
   var rec=0,desp=0,recP=0,despP=0;
   S.lanc.forEach(function(l){if(mesOrc(l)!==cur||!(xf==='all'||l.tipo===xf||(xf==='rec'&&l.rec))||!(xConta==='all'||l.conta===xConta||l.para===xConta)||!(xCat==='all'||l.cat===xCat))return;var R=isReal(l);
     if(l.tipo==='r'){if(R)rec+=l.valor;else recP+=l.valor}else if(l.tipo==='d'){if(isPagoL(l))desp+=l.valor;else despP+=l.valor}});
@@ -1216,8 +1221,11 @@ function receitasCard(){
   S.lanc.forEach(function(l){if(l.tipo!=='r'||mesOrc(l)!==cur)return;if(isReal(l)){v[l.cat]=(v[l.cat]||0)+l.valor;sv[l.sub]=(sv[l.sub]||0)+l.valor;tot+=l.valor}else{vp[l.cat]=(vp[l.cat]||0)+l.valor;svp[l.sub]=(svp[l.sub]||0)+l.valor;totP+=l.valor}});
   /* os números grandes vêm dos lançamentos do mês; o teto de cada categoria de receita é a referência */
   var prev=tot+totP,pT=prev>0?tot/prev*100:null,capR=0;S.cats.forEach(function(c){if(c.tipo==='r')capR+=catCap(c,cur)});
-  var h='<div class="card gcard" style="--gc:#34d399">'+
-    gaugeBox(pT,true,'<span class="gt">'+svgI('💰')+'Receitas</span><span class="pill">base da regra</span>',[['Planejado',capR>0?money(capR):'—'],['Lançado',money(prev)],['Recebido',money(tot)]]);
+  /* sem velocímetro: três colunas com a % do planejado (soma dos tetos de receita) e o valor embaixo */
+  var pr=function(x){if(!(capR>0))return'—';var p=x/capR*100;return p>0&&p<1?'<1%':Math.round(p)+'%'};
+  var col=function(l,p,v){return'<div><div class="l">'+l+'</div><div class="gp">'+p+'</div><div class="gv">'+v+'</div></div>'};
+  var h='<div class="card gcard" style="--gc:#34d399"><div class="ghd"><div class="ghl"><span class="gt">'+svgI('💰')+'Receitas</span><span class="pill">base da regra</span></div></div>'+
+    '<div class="grid3 gm gpc">'+col('Planejado',capR>0?'100%':'—',capR>0?money(capR):'—')+col('Lançado',pr(prev),money(prev))+col('Recebido',pr(tot),money(tot))+'</div>';
   var ci='',nr=0;S.cats.forEach(function(c){if(c.tipo!=='r')return;nr++;var r=v[c.id]||0,p=vp[c.id]||0,t=r+p,E=catCap(c,cur);
     ci+=catLinha(c,t,E>0?'teto '+money(E):'sem teto',E>0?t/E*100:null,t>0.005?(p>0.005?'a receber '+money(p):'recebido'):'nada lançado',true)});
   ci+='<button type="button" class="btn newg" data-act="addcatr" style="margin-top:10px">+ Nova categoria de receita</button>';
@@ -1234,6 +1242,8 @@ function orcHTML(){
   var capT=dc.reduce(function(x,c){return x+catCap(c,cur)},0),gastoT=a.desp+a.despP,remT=capT-gastoT,pT=pct(gastoT,capT);
   /* resumo do mês: o que entrou, o que saiu e o balanço; a soma dos tetos fica embaixo, com aviso se passar da receita */
   var bal=rec-gastoT;
+  /* ordem: Receitas (a base), depois o Resumo do mês (quanto saiu) e as partes da regra */
+  if(bGrp==='all'||bGrp==='r')h+=receitasCard();
   if(bGrp==='all')h+='<div class="card"><div class="ttl">Resumo do mês</div>'+
     '<div class="gcen">'+gauge(pct(gastoT,rec))+'</div><div class="s gsub">da receita do mês já foi gasto</div>'+
     '<div class="grid3 gm gc3"><div><div class="l">Receitas</div><div class="v sm ok">'+money(rec)+'</div></div><div><div class="l">Gastos</div><div class="v sm">'+money(gastoT)+'</div></div><div><div class="l">Balanço</div><div class="v sm '+remCls(bal)+'">'+money(bal)+'</div></div></div>'+
@@ -1241,7 +1251,8 @@ function orcHTML(){
     (rec>0&&capT>rec+0.005?'<div class="s warn rtav">Os tetos passam '+money(capT-rec)+' da receita do mês</div>':'')+
     (capT===0?'<div class="note">Toque numa categoria para definir quanto quer gastar nela.</div>':'')+
     (rec>0?'':'<div class="note">Lance a receita do mês para ver o limite de cada parte da regra.</div>')+'</div>';
-  if(bGrp==='all'||bGrp==='r')h+=receitasCard();
+  /* aviso discreto: nas partes da regra, 100% = receita lançada no mês */
+  if(bGrp!=='r'&&rec>0)h+='<div class="note rnote">Regra: 100% = '+money(rec)+' de receita lançada</div>';
   ['n','d','p'].forEach(function(g){
     if(bGrp!=='all'&&bGrp!==g)return;
     var cats=dc.filter(function(c){return(c.grupo||'d')===g}),alvo=R[g]/100*rec,plan=0;
@@ -1252,8 +1263,11 @@ function orcHTML(){
       else if(gasto>alvo)msg='<div class="s bad" style="margin-top:6px">'+svgI('⚠️')+'Gastos passam '+money(gasto-alvo)+' do limite.</div>';
       else if(plan>alvo)msg='<div class="s warn" style="margin-top:6px">'+svgI('⚠️')+'Tetos passam '+money(plan-alvo)+' do limite. Reduza algum teto ou mova uma categoria.</div>';
     }
-    var pg=rec>0&&alvo>0?gasto/alvo*100:null,cls=g==='p'?'acc':st(pg);
-    h+='<div class="card gcard" style="--gc:'+GCOR[g]+'">'+gaugeBox(pg,g==='p','<span class="gt">'+svgI(GICO[g])+GN[g]+'</span><span class="pill">regra '+R[g]+'%</span>',[[g==='p'?'Meta':'Limite',rec>0?money(alvo):'—'],['Planejado',money(plan)],[g==='p'?'Guardado':'Gasto',money(gasto)]])+msg;
+    var pr=function(v){if(!(rec>0))return'—';var p=v/rec*100;return p>0&&p<1?'<1%':Math.round(p)+'%'};
+    var cPl=g!=='p'&&rec>0&&plan>alvo+0.005?'warn':'',cGa=g==='p'||!(rec>0)?'':gasto>alvo+0.005?'bad':alvo>0&&gasto>=alvo*0.9?'warn':'';
+    var col=function(l,p,v,c){return'<div><div class="l">'+l+'</div><div class="gp '+c+'">'+p+'</div><div class="gv">'+v+'</div></div>'};
+    h+='<div class="card gcard" style="--gc:'+GCOR[g]+'"><div class="ghd"><div class="ghl"><span class="gt">'+svgI(GICO[g])+GN[g]+'</span><span class="pill">regra '+R[g]+'%</span></div></div>'+
+      '<div class="grid3 gm gpc">'+col(g==='p'?'Meta':'Limite',rec>0?R[g]+'%':'—',rec>0?money(alvo):'—','')+col('Planejado',pr(plan),money(plan),cPl)+col(g==='p'?'Guardado':'Gasto',pr(gasto),money(gasto),cGa)+'</div>'+msg;
     var ci='',nov=0;cats.forEach(function(c){
       var gc=(a.cat[c.id]||0)+(a.catP[c.id]||0),tt=catCap(c,cur);if(tt>0&&gc>tt+0.005)nov++;
       ci+=catLinha(c,gc,tt>0?'teto '+money(tt):'sem teto',tt>0?gc/tt*100:null,tt>0?(gc>tt+0.005?'passou '+money(gc-tt):'resta '+money(tt-gc)):'');

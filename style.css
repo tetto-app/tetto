@@ -671,3 +671,12 @@ label.selapp{cursor:pointer}
 /* toda lista do app abre a lista própria (de baixo para cima, com ícones), não a do sistema */
 label>select{pointer-events:none}
 label:has(>select){cursor:pointer}
+
+/* Orçamento: partes da regra sem velocímetro; % da receita em destaque e valor embaixo */
+.gpc{margin-top:12px}
+.gpc .gp{font-size:20px;font-weight:700;line-height:1.25;color:var(--text);font-variant-numeric:tabular-nums}
+.gpc .gp.warn{color:var(--warn)}.gpc .gp.bad{color:var(--bad)}
+.gpc .gv{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* aviso discreto antes das partes da regra */
+.rnote{margin:14px 4px -4px;font-size:12px}
