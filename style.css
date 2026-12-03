@@ -732,9 +732,32 @@ label:has(>select){cursor:pointer}
 #dlgM .seg{margin-top:6px}
 .cfrow{display:flex;align-items:flex-end;gap:10px}
 .cfrow .cfn{flex:1;min-width:0}
-.cfico{flex:0 0 auto;width:48px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:24px;padding:0;color:var(--text);cursor:pointer}
 .cfgrid{max-height:220px;overflow:auto;grid-template-columns:repeat(6,1fr);gap:6px}
 .cfgrid button{height:42px;font-size:22px}
 .cfgrid[hidden]{display:none}
-.cfico .si{width:24px;height:24px;margin:auto}
 .cfgrid .si{width:22px;height:22px;margin:auto}
+/* Início: título de cada faixa na lista de categorias */
+.cfx{display:flex;justify-content:space-between;font-size:13px;font-weight:600;padding:12px 2px 2px;color:var(--text)}
+.cfx span:last-child{font-weight:400;color:var(--muted)}
+.cfx span.bad{color:var(--bad)}
+/* Orçamento como cadastro de tetos: faixa (limite), soma dos tetos e categorias */
+.ocad{padding-bottom:6px}
+.ochd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ochd .t{font-size:16px;font-weight:700}
+.ochd .s{font-size:13px;color:var(--muted);white-space:nowrap}
+.obar{display:block;height:5px;border-radius:3px;background:var(--card2);overflow:hidden;margin-top:10px}
+.obar i{display:block;height:100%;border-radius:3px}
+.osum{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-top:8px;padding-bottom:10px;border-bottom:1px solid var(--line);color:var(--muted)}
+.osum b{color:var(--text);font-weight:600}
+.osum .ok{color:var(--ok)}.osum .bad{color:var(--bad)}.osum .warn{color:var(--warn)}
+.orow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);font:inherit;font-size:15px;padding:12px 0;text-align:left;cursor:pointer}
+.orow .on{display:flex;align-items:center;gap:10px;min-width:0}
+.orow .on .si{color:var(--muted);flex:0 0 auto}
+.orow b{font-weight:600;white-space:nowrap}
+.orow .s{color:var(--muted);font-size:13px}
+.onew{display:block;width:100%;background:none;border:0;color:var(--accent);font:inherit;font-size:14px;padding:12px 0 6px;cursor:pointer}
+#dlgB .btn.dz{color:var(--bad)}
+
+/* ícone do formulário de categoria no mesmo padrão dos outros (círculo com lápis) */
+.cfrow{align-items:flex-end}
+.cfrow .ico{margin:0 4px 2px 0}
