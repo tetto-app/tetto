@@ -17,7 +17,7 @@ var ICONS=['🏠','🏢','🛋️','💡','💧','🔥','📶','📺',
   '🚗','⛽','🚇','🚕','✈️','🚲','🛵','🅿️',
   '💊','🏥','🦷','💪','💇','🧴','👶','🐶',
   '🎉','🎬','🎮','🎵','📚','🎓','🏖️','🎁',
-  '🛍️','👕','👟','💻','📱','🧾','🔧','🧹',
+  '🛍️','👕','👟','💻','📱','🧾','📑','🔧','🧹',
   '💰','💵','💳','🏦','👛','📈','🐷','💎',
   '✨','🏷️','📌','❤️','🧳','⚡'];
 
@@ -93,6 +93,7 @@ var SVGI=(function(){var c=function(x,y,r){return'<circle cx="'+x+'" cy="'+y+'" 
 '🎯':c(12,12,9)+c(12,12,5)+c(12,12,1),
 '💾':p('M5 3h11l3 3v13a2 2 0 01-2 2H7a2 2 0 01-2-2zM8 3v5h7V3M8 21v-6h8v6'),
 '💸':'<rect x="2" y="9" width="20" height="12" rx="2"/>'+c(12,15,2.5)+p('M12 2v5M9.5 4.5L12 2l2.5 2.5'),
+'📑':p('M6 3h9l4 4v14H6zM15 3v4h4M9.5 17.5l5-7')+c(10,11,1.2)+c(14,17,1.2),
 '•':c(12,12,2)},o={};Object.keys(m).forEach(function(k){o[k.replace(/\uFE0F/g,'')]=m[k]});return o})();
 function svgI(e){var m=SVGI[String(e||'').replace(/\uFE0F/g,'')];return m?'<svg class="si" viewBox="0 0 24 24" aria-hidden="true">'+m+'</svg>':'<span class="sie">'+esc(e)+'</span>'}
 var CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';

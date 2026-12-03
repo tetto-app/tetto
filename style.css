@@ -54,19 +54,15 @@ main{padding:0 16px 76px}
 .gr{padding:10px 0;border-top:1px solid var(--line)}
 .ttl+.gr{border-top:0;padding-top:0}
 .gr .n{font-weight:600}
-.catrow{padding:12px 0;border-top:1px solid var(--line)}
-.ttl+.catrow{border-top:0;padding-top:2px}
 .ttl+.ex,.grp+.ex{border-top:0}
-.cathead{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:0}
 .chev{width:20px;height:20px;color:var(--muted);transition:transform .2s;flex:0 0 auto}
-.catrow.open .chev{transform:rotate(90deg)}
 .pill{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;background:var(--card2);color:var(--muted);margin-left:6px;vertical-align:1px}
 .ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:0 0 auto;background:color-mix(in srgb,var(--cc) 25%,transparent)}
 .t{flex:1;min-width:0}
 .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .r{text-align:right}
 .ex{display:flex;align-items:center;padding:7px 0;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;min-height:48px}
-.ex .ico{border-radius:10px}
+.ex .ico{border-radius:10px;position:relative}
 .ex .t{min-width:0}
 .ex .t .s{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ex .vcard{color:var(--accent);font-weight:600}
@@ -74,7 +70,6 @@ main{padding:0 16px 76px}
 .ex .a{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .via{font-size:11px;color:var(--muted);white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
 .via.vcard{color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent);padding:2px 8px;border-radius:99px;font-weight:600}
-.ex .ico{position:relative}
 .icard{position:absolute;right:-5px;bottom:-5px;font-size:10px;line-height:1;background:var(--card);border-radius:6px;padding:2px}
 .empty{color:var(--muted);font-size:14px;padding:6px 0}
 .grp{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin:4px 0 2px}
@@ -204,7 +199,7 @@ button.ico::after{content:'✎';position:absolute;border-radius:50%;display:grid
 .bal{text-align:center;padding:20px 16px 16px}
 .bal-l{color:var(--muted);font-size:14px}
 .bal-v{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15;margin:4px 0 16px}
-.bal-row{display:grid;gap:10px;text-align:left}
+.bal-row{display:grid;gap:10px;text-align:left;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .bal-it{display:flex;align-items:flex-start;gap:10px;background:var(--card2);border-radius:14px;padding:10px 12px;min-width:0;border:1px solid transparent;color:inherit;font:inherit;text-align:left;width:100%;position:relative}
 .bal-it:active{border-color:var(--line)}
 .bal-it::after{content:'›';position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:18px}
@@ -217,38 +212,26 @@ button.ico::after{content:'✎';position:absolute;border-radius:50%;display:grid
 .dlgm{color:var(--muted);font-size:15px;margin-top:8px;line-height:1.45}
 #dlgB .btn{margin-top:10px}
 #dlgB .btn:first-child{margin-top:18px}
-.gcard{border-top:3px solid var(--gc)}
-/* Orçamento com menos cor: barras e valores numa cor só; vermelho só quando passa do teto ou do limite */
-#view-budget .gcard{border-top:1px solid var(--line)}
 /* Início, cards Saldo do mês, Regra e Tetos do mês: barras finas numa cor só; vermelho só quando passa do teto */
 .tetocard .bar{height:5px}
 .tetocard .bar i.ok,.tetocard .bar i.warn,.tetocard .bar i.acc{background:var(--accent)}
 .tetocard b.ok,.tetocard b.warn,.tetocard b.acc{color:var(--text)}
 #view-budget .bar i.ok,#view-budget .bar i.warn,#view-budget .bar i.acc{background:var(--accent)}
-#view-budget .catrow .ok,#view-budget .catrow .warn{color:var(--text)}
-#view-budget .catrow .ico{background:var(--card2)}
-#view-budget .catrow .chip.on{background:transparent;border-color:var(--accent);color:var(--text)}
 .gt{font-size:17px;font-weight:700}
 .gm{margin-top:12px}
 .gm .v.sm{font-size:15px}
-.gcard .trend{margin-top:8px;font-size:14px;padding:10px}
-.gcard .cathead b{flex:0 0 auto}
 .bar{display:flex}
 .bar i.prev{opacity:.35;border-radius:0 99px 99px 0}
 .bar i:first-child:not(:last-child){border-radius:99px 0 0 99px}
-.bal-p{font-size:12px;color:var(--muted)}
+.bal-p{font-size:12px;color:var(--muted);white-space:normal;line-height:1.3}
 .pill.pend{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)}
 .pill.late{background:color-mix(in srgb,var(--bad) 22%,transparent);color:var(--bad)}
 .ex.pnd .a{opacity:.6}
 .paybtn{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 45%,transparent)}
 .shake{animation:sh .3s}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-/* Receitas/Despesas no Início: as duas caixas dividem a largura sem vazar do card;
-   o valor previsto quebra a linha antes da palavra "previsto" */
-.bal-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .bal-it{padding-right:24px}
 .bal-it>div{min-width:0;flex:1}
-.bal-p{white-space:normal;line-height:1.3}
 .bal-p span{white-space:nowrap}
 /* nome comprido é cortado com "…", mas a etiqueta (pendente, atrasado, data) fica sempre visível */
 .n.nf{display:flex;align-items:center;gap:6px}
@@ -314,14 +297,13 @@ textarea[data-f]:focus{outline:2px solid var(--accent);outline-offset:0}
 #recsCard .krow:first-of-type{border-top:0}
 /* editor enxuto (etapa 2): cada categoria numa linha só, como uma lista: ícone, nome, teto e ✕ */
 .scat.crow{display:flex;align-items:center;gap:8px;margin:0;padding:8px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
-.gcard>.scat.crow:first-of-type,.card>.scat.crow:first-child{border-top:0}
+.card>.scat.crow:first-child{border-top:0}
 .scat.crow .ico{flex:0 0 34px;width:34px;height:34px;font-size:17px}
 .scat.crow textarea[data-f=cnome]{flex:1 1 auto;min-width:0;font-size:15px;font-weight:600;min-height:38px}
 .scat.crow .capw{flex:0 0 96px}
 .scat.crow .capin{min-height:38px;padding:8px 8px 8px 28px;font-size:14px}
 .scat.crow .capw .cur{left:8px;font-size:12px}
 .scat.crow .x{flex:0 0 30px;width:30px;height:30px;font-size:14px;color:var(--muted)}
-.gcard .newg.sm{margin-top:8px}
 .scat.crow textarea[data-f=cnome]{background:transparent;padding:8px 6px}
 .scat.crow textarea[data-f=cnome]:focus{background:var(--card2);outline:0}
 .scat.crow .capw{flex-basis:86px}
@@ -329,16 +311,6 @@ textarea[data-f]:focus{outline:2px solid var(--accent);outline-offset:0}
 .xfil{margin-top:8px;gap:8px}
 .xfil label{margin-top:0}
 .xfil select{font-size:14px;padding:8px 8px}
-/* Orçamento: cada categoria numa linha (como no editor): ícone · nome · valor e "de teto", barra fina embaixo */
-.crowv{display:grid;column-gap:10px;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left}
-.crowv .ico{width:34px;height:34px;font-size:17px;grid-row:1/span 2;align-self:start}
-.crowv .cn{font-size:15px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
-.crowv .cv{text-align:right;line-height:1.2;white-space:nowrap}
-.crowv .cv b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
-.crowv .cv b.bad{color:var(--bad)}
-.crowv .cv .s{font-size:12px}
-.crowv .cbar{display:block;border-radius:2px;overflow:hidden}
-.crowv .cbar i{display:block;height:100%;border-radius:2px}
 /* calendário de contas: botões Pagar e Mudar dia; ao mudar, os dias ficam marcados como tocáveis */
 .vrow .chip{flex:0 0 auto}
 .calg.mov .cd{box-shadow:inset 0 0 0 1px var(--line)}
@@ -359,16 +331,14 @@ textarea[data-f]:focus{outline:2px solid var(--accent);outline-offset:0}
 /* Início, Orçamento do mês: linhas simples (nome à esquerda, valor à direita), sem caixa dentro da caixa */
 .olin{display:flex;align-items:baseline;justify-content:space-between;gap:10px;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .lbl+.olin,.s+.olin{border-top:0}
-.olin .n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.olin .n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:baseline;gap:5px}
 .olin .v{flex:0 0 auto;white-space:nowrap}
 .olin .v b{font-weight:600}
 .olin .n{font-size:15px}
 .olin .v b{font-size:14px}
 .olin .v .s{font-size:12px}
-.olin .n .pr{font-size:12px;color:var(--muted,#9aa3b2);font-weight:400}
-.olin .n{display:flex;align-items:baseline;gap:5px}
+.olin .n .pr{font-size:12px;color:var(--muted,#9aa3b2);font-weight:400;flex:0 0 auto}
 .olin .n .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.olin .n .pr{flex:0 0 auto}
 /* categoria em duas colunas: nome e teto à esquerda; gasto e % da receita à direita */
 .olin .c2{display:flex;flex-direction:column;min-width:0;gap:2px}
 .olin .c2.r{align-items:flex-end;flex:0 0 auto;text-align:right}
@@ -440,16 +410,6 @@ textarea[data-f]:focus{outline:2px solid var(--accent);outline-offset:0}
 /* Pagar na aba Cartões: azul quando a fatura fecha, vermelho quando atrasa */
 .apchip.urgf{background:var(--accent);border-color:var(--accent);color:#0b0d12;font-weight:600}
 .apchip.urga{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:600}
-/* Orçamento: cada categoria em duas colunas (nome e teto | valor e quanto resta), sem ícone, barra fina e cinza */
-.crowv{grid-template-columns:minmax(0,1fr) auto;align-items:start;row-gap:8px;padding:12px 0}
-.crowv .cl{display:flex;flex-direction:column;gap:3px;min-width:0}
-.crowv .cl .s{font-size:12px}
-.crowv .cv{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
-.crowv .cv .s.bad{color:var(--bad)}
-.crowv .cbar{grid-column:1/3;height:3px;background:var(--line)}
-.crowv .cbar i{background:var(--muted);opacity:.7}
-.crowv .cbar i.warn{background:var(--warn);opacity:1}
-.crowv .cbar i.bad{background:var(--bad);opacity:1}
 /* editar categoria: parte da regra como controle segmentado, igual a "Tetos e regra | Análise" */
 .seg.segg{background:var(--card2);margin-top:6px}
 .seg.segg button{min-height:38px;font-size:14px}
@@ -472,9 +432,8 @@ button.ico::after{background:var(--card2);color:var(--muted);border:1px solid va
 .gauge.ok .gf{stroke:var(--accent)}
 .gauge.warn .gf{stroke:var(--warn)}
 .gauge.bad .gf{stroke:var(--bad)}
-.gauge text{fill:var(--text);font-weight:700}
+.gauge text{fill:var(--text);font-weight:700;font-size:19px}
 .gauge.bad text{fill:var(--bad)}
-.gauge text{font-size:19px}
 /* resumo de cada parte: velocímetro + grade (valor principal em cima, dois valores lado a lado embaixo) */
 /* cabeçalho de cada parte: título e etiqueta à esquerda, velocímetro à direita; os três valores lado a lado embaixo */
 .ghd{justify-content:space-between;align-items:center}
@@ -486,23 +445,12 @@ button.ico::after{background:var(--card2);color:var(--muted);border:1px solid va
 .rgau button{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:inherit;padding:4px 0;font:inherit;cursor:pointer;min-width:0}
 .rgau .gauge{width:88px;height:53px}
 .rgau .gauge text{font-size:22px}
-.rgau .n{font-weight:600;margin-top:4px}
-.rgau .s{color:var(--muted)}
-.rgau .n{font-size:15px}
-.rgau .s{font-size:13px}
-/* Orçamento: mais respiro entre o resumo da parte e a primeira categoria */
-.gcard .gm{margin-bottom:18px}
-.gcard > .s{margin-bottom:18px}
+.rgau .n{font-weight:600;margin-top:4px;font-size:15px}
+.rgau .s{color:var(--muted);font-size:13px}
 /* cada parte: título e etiqueta numa linha, velocímetro centralizado embaixo, depois os três valores centralizados */
 .ghd{display:flex;flex-direction:column;gap:6px}
 .ghd .ghl{flex-direction:row;justify-content:space-between;align-items:center;width:100%}
 .ghd .gauge{align-self:center;width:120px;height:72px;margin:4px 0 -2px}
-.gcard .grid3.gm{text-align:center;margin-top:8px}
-/* resumo do topo do Orçamento: velocímetro centralizado, três valores centralizados embaixo */
-.gcen{display:flex;justify-content:center;margin:6px 0 -2px}
-.grid3.gc3{text-align:center;margin-top:8px}
-/* o resumo do mês com o arco um pouco maior que o das partes da regra */
-.gcen .gauge{width:150px;height:90px}
 /* formulário do botão + no modelo da edição de categoria: seletores cinza discretos, sem contorno azul */
 .sheet .mini{display:flex;width:100%;background:var(--card2);margin-top:6px}
 .sheet .mini button{flex:1;min-height:38px;font-size:14px}
@@ -516,16 +464,13 @@ button.ico::after{background:var(--card2);color:var(--muted);border:1px solid va
 /* Orçamento, filtro Tudo: botão para abrir ou recolher as categorias de cada parte */
 .ctog{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:14px;padding:12px 8px 2px;border:0;border-top:1px solid var(--line);background:none;color:var(--muted);font:inherit;font-size:14px;cursor:pointer}
 .ctog b{font-weight:600}
-.ctog .cchev{display:inline-flex;transform:rotate(90deg);opacity:.7}
-.ctog .cchev svg{width:14px;height:14px}
-.ctog.on .cchev{transform:rotate(-90deg)}
 /* formulário do +: campos agrupados em blocos, cada campo uma linha (nome à esquerda, valor à direita) */
 .fbox{background:var(--card2);border-radius:14px;padding:0 14px;margin-top:12px}
 .fbox [hidden]{display:none!important}
 .fbox label,#fPagoBox{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:12px;margin:0;padding:4px 0;min-height:52px;font-size:14px;color:var(--muted)}
 .fbox > * + *,.fbox #fCatBox + label{border-top:1px solid var(--line)}
 .fbox label>select,.fbox label>input{flex:1;min-width:0;width:auto;margin:0;min-height:44px;padding:0 2px;background:none;border:0;border-radius:0;color:var(--text);font-size:15px;text-align:right;text-align-last:right}
-.fbox label>select{padding-right:4px}
+.fbox label>select{padding-right:4px;background-color:var(--card2);pointer-events:none}
 .fbox label>input[type=date]{flex:0 0 auto}
 .fbox label>input:focus,.fbox label>select:focus{outline:none}
 .fbox label>input::placeholder{color:var(--muted);opacity:.7}
@@ -537,9 +482,6 @@ button.ico::after{background:var(--card2);color:var(--muted);border:1px solid va
 .sheet .fbox + .btn,.sheet .fbox ~ .btn.primary{margin-top:16px}
 /* listas dos campos do +: o campo usa o mesmo cinza do bloco, assim a lista nativa abre escura e moderna como nos outros campos do app */
 .fbox select,.fbox input{color-scheme:dark}
-.fbox label>select{background-color:var(--card2)}
-/* lista de opções do app (campos do +) */
-.fbox label>select{pointer-events:none}
 .fbox label:has(>select){cursor:pointer}
 .selov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);opacity:0;transition:opacity .18s;display:flex;align-items:flex-end;justify-content:center}
 .selov.on{opacity:1}
@@ -568,11 +510,6 @@ button.ico::after{background:var(--card2);color:var(--muted);border:1px solid va
 .fbox > .updprev{border-top:0!important;padding:0 0 12px;font-size:12px;line-height:1.45}
 .fdica{margin:8px 4px 0;font-size:12px;line-height:1.45}
 #mBody .ssub + .note{margin-top:10px}
-/* resumo do mês no Orçamento */
-.gsub{text-align:center;margin:-2px 0 10px}
-.rtetos{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line,rgba(255,255,255,.08));margin-top:12px;padding-top:10px;font-size:13px;color:var(--muted,#9aa3b2)}
-.rtetos b{color:var(--text,#fff);font-weight:600}
-.rtav{margin-top:4px;color:var(--warn)}
 #fFatSit{font-size:14px!important;font-weight:500}
 /* campo "no banco hoje" (contas e investimentos): caixa visível com lápis, para ficar claro que é para digitar */
 form.upd.fbox label>input{flex:0 1 160px;min-height:40px;margin:6px 0;padding:0 34px 0 12px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239aa3b2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E") no-repeat right 11px center;border:1px solid var(--line);border-radius:10px;font-weight:600}
@@ -595,8 +532,6 @@ form.upd.fbox label>input::placeholder{font-weight:400;opacity:1}
 .stc{display:inline-block;width:17px;height:12px;border:1.5px solid var(--muted);border-radius:3px;box-sizing:border-box;flex:0 0 auto;background:linear-gradient(var(--muted),var(--muted)) 0 2.5px/100% 1.5px no-repeat;opacity:.85}
 /* Início, gastos por categoria: sem linha entre os itens, como na lista de lançamentos */
 .olin{border-top:0!important;padding:9px 0}
-/* sem linha entre os itens: categorias do Orçamento e compras da fatura em Cartões (e qualquer outra lista de lançamentos) */
-.crowv{border-top:0}
 .ex{border-top:0}
 #view-cards .stc{display:none}
 /* Início: sem linha entre contas e entre investimentos */
@@ -606,8 +541,8 @@ form.upd.fbox label>input::placeholder{font-weight:400;opacity:1}
 .rtot{margin:12px 0 2px}
 .rtl{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted);margin-bottom:6px}
 .rtl b{font-weight:600;color:var(--text);font-size:13px}
-.rtb{display:block;height:5px;border-radius:3px;background:var(--card2);overflow:hidden}
-.rtb i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.rtb{display:block;height:5px;border-radius:3px;background:var(--card2);overflow:hidden;position:relative}
+.rtb i{display:block;height:100%;border-radius:3px;background:var(--accent);position:absolute;left:0;top:0}
 .rtot.ov .rtl b{color:var(--bad)}
 .rtot.ov .rtb i{background:var(--bad)}
 .rtv{display:flex;align-items:baseline;gap:8px}
@@ -629,7 +564,7 @@ button.ico:has(.si){width:40px!important;height:40px!important}
 .gt .si{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:8px;color:var(--muted)}
 /* ícones de traço também em cartões, avisos, menu do + e tendência */
 .nt .si,.vt .n .si{display:inline-block;width:17px;height:17px;vertical-align:-3px;margin-right:7px;color:var(--muted)}
-.hl .si,.row.sp .si,.gcard .s .si{display:inline-block;width:15px;height:15px;vertical-align:-2.5px;margin-right:6px}
+.hl .si,.row.sp .si{display:inline-block;width:15px;height:15px;vertical-align:-2.5px;margin-right:6px}
 .tic .si{width:20px;height:20px}
 .actgrid button span .si{width:28px;height:28px}
 .actgrid .wide span .si{width:22px;height:22px}
@@ -671,40 +606,16 @@ label.selapp{cursor:pointer}
 /* toda lista do app abre a lista própria (de baixo para cima, com ícones), não a do sistema */
 label>select{pointer-events:none}
 label:has(>select){cursor:pointer}
-
-/* Orçamento: partes da regra sem velocímetro; % da receita em destaque e valor embaixo */
-.gpc{margin-top:12px}
-.gpc .gp{font-size:20px;font-weight:700;line-height:1.25;color:var(--text);font-variant-numeric:tabular-nums}
-.gpc .gp.warn{color:var(--warn)}.gpc .gp.bad{color:var(--bad)}
-.gpc .gv{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-
 /* aviso discreto antes das partes da regra */
 .rnote{margin:14px 4px -4px;font-size:12px}
-.gpc .gp.ok{color:var(--ok)}
-.gpc{text-align:center}
-/* Resumo e Receitas: valor em reais em destaque (a % fica embaixo) */
-.gpc .gp.gpm{font-size:15px;white-space:nowrap}
-/* % em destaque menor (era 20px) */
-.gpc .gp{font-size:16px}
-.gpc .gp.gpm{font-size:15px}
-/* cards da regra: o que falta pagar, pequeno, embaixo do pago */
-.gpc .gap{font-size:11px;color:var(--warn);white-space:nowrap}
-/* colunas sempre com a mesma largura; o rótulo não quebra */
-.gpc{grid-template-columns:repeat(3,minmax(0,1fr))}
-.gpc .l{white-space:nowrap}
-.gpc .gap{white-space:normal;line-height:1.3}
 /* título discreto das colunas da lista de categorias */
 .cathd{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);padding:10px 2px 2px;letter-spacing:.2px}
-/* Resumo: títulos longos quebram em 2 linhas, valores continuam alinhados */
-.gpr .l{white-space:normal;line-height:1.25;min-height:2.5em;display:flex;align-items:flex-end;justify-content:center}
 /* Início: velocímetro de duas camadas (pago forte, a pagar claro) */
 .gauge .gfp{opacity:.35}
 .gleg{display:flex;justify-content:center;gap:16px;font-size:12px;color:var(--muted);margin:2px 0 4px}
 .gleg span{display:flex;align-items:center;gap:6px}
 .gleg i{width:14px;height:6px;border-radius:3px;background:var(--accent)}
 .gleg i.lt{opacity:.35}
-.rtb{position:relative}
-.rtb i{position:absolute;left:0;top:0}
 .rtb i.lt{opacity:.35}
 .rtot.ov .rtb i.lt{background:var(--bad)}
 /* rótulo "previsto" dentro do arco e detalhe ao tocar no velocímetro */
@@ -712,7 +623,9 @@ label:has(>select){cursor:pointer}
 .gdr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;font-size:14px;color:var(--text)}
 .gdr span{display:flex;align-items:center;gap:8px;color:var(--muted)}
 .gdr b{font-weight:600;white-space:nowrap}
-.gdr b.ok{color:var(--ok,var(--accent))}.gdr b.warn{color:var(--warn)}.gdr b.bad{color:var(--bad)}
+.gdr b.ok{color:var(--ok,var(--accent))}
+.gdr b.warn{color:var(--warn)}
+.gdr b.bad{color:var(--bad)}
 .gdp{font-weight:400;color:var(--muted);font-size:12px;margin-left:4px}
 .gsw{width:14px;height:6px;border-radius:3px;background:var(--accent);display:inline-block}
 .gsw.lt{opacity:.35}
@@ -730,15 +643,16 @@ label:has(>select){cursor:pointer}
 .cfl{display:block;font-size:13px;color:var(--muted);margin-top:10px;text-align:left}
 .cfl input{display:block;width:100%;margin-top:6px}
 #dlgM .seg{margin-top:6px}
-.cfrow{display:flex;align-items:flex-end;gap:10px}
+.cfrow{display:flex;gap:10px}
 .cfrow .cfn{flex:1;min-width:0}
 .cfgrid{max-height:220px;overflow:auto;grid-template-columns:repeat(6,1fr);gap:6px}
 .cfgrid button{height:42px;font-size:22px}
 .cfgrid[hidden]{display:none}
 .cfgrid .si{width:22px;height:22px;margin:auto}
 /* Início: título de cada faixa na lista de categorias */
-.cfx{display:flex;justify-content:space-between;font-size:13px;font-weight:600;padding:12px 2px 2px;color:var(--text)}
-.cfx span:last-child{font-weight:400;color:var(--muted)}
+.cfx{display:flex;justify-content:space-between;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);opacity:.85;padding:22px 2px 4px}
+.cathd+.cfx{padding-top:10px}
+.cfx span:last-child{text-transform:none;letter-spacing:0}
 .cfx span.bad{color:var(--bad)}
 /* Orçamento como cadastro de tetos: faixa (limite), soma dos tetos e categorias */
 .ocad{padding-bottom:6px}
@@ -749,7 +663,9 @@ label:has(>select){cursor:pointer}
 .obar i{display:block;height:100%;border-radius:3px}
 .osum{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-top:8px;padding-bottom:10px;border-bottom:1px solid var(--line);color:var(--muted)}
 .osum b{color:var(--text);font-weight:600}
-.osum .ok{color:var(--ok)}.osum .bad{color:var(--bad)}.osum .warn{color:var(--warn)}
+.osum .ok{color:var(--ok)}
+.osum .bad{color:var(--bad)}
+.osum .warn{color:var(--warn)}
 .orow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);font:inherit;font-size:15px;padding:12px 0;text-align:left;cursor:pointer}
 .orow .on{display:flex;align-items:center;gap:10px;min-width:0}
 .orow .on .si{color:var(--muted);flex:0 0 auto}
@@ -757,7 +673,6 @@ label:has(>select){cursor:pointer}
 .orow .s{color:var(--muted);font-size:13px}
 .onew{display:block;width:100%;background:none;border:0;color:var(--accent);font:inherit;font-size:14px;padding:12px 0 6px;cursor:pointer}
 #dlgB .btn.dz{color:var(--bad)}
-
 /* ícone do formulário de categoria no mesmo padrão dos outros (círculo com lápis) */
 .cfrow{align-items:flex-end}
 .cfrow .ico{margin:0 4px 2px 0}
