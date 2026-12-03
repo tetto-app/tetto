@@ -680,3 +680,61 @@ label:has(>select){cursor:pointer}
 
 /* aviso discreto antes das partes da regra */
 .rnote{margin:14px 4px -4px;font-size:12px}
+.gpc .gp.ok{color:var(--ok)}
+.gpc{text-align:center}
+/* Resumo e Receitas: valor em reais em destaque (a % fica embaixo) */
+.gpc .gp.gpm{font-size:15px;white-space:nowrap}
+/* % em destaque menor (era 20px) */
+.gpc .gp{font-size:16px}
+.gpc .gp.gpm{font-size:15px}
+/* cards da regra: o que falta pagar, pequeno, embaixo do pago */
+.gpc .gap{font-size:11px;color:var(--warn);white-space:nowrap}
+/* colunas sempre com a mesma largura; o rótulo não quebra */
+.gpc{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gpc .l{white-space:nowrap}
+.gpc .gap{white-space:normal;line-height:1.3}
+/* título discreto das colunas da lista de categorias */
+.cathd{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);padding:10px 2px 2px;letter-spacing:.2px}
+/* Resumo: títulos longos quebram em 2 linhas, valores continuam alinhados */
+.gpr .l{white-space:normal;line-height:1.25;min-height:2.5em;display:flex;align-items:flex-end;justify-content:center}
+/* Início: velocímetro de duas camadas (pago forte, a pagar claro) */
+.gauge .gfp{opacity:.35}
+.gleg{display:flex;justify-content:center;gap:16px;font-size:12px;color:var(--muted);margin:2px 0 4px}
+.gleg span{display:flex;align-items:center;gap:6px}
+.gleg i{width:14px;height:6px;border-radius:3px;background:var(--accent)}
+.gleg i.lt{opacity:.35}
+.rtb{position:relative}
+.rtb i{position:absolute;left:0;top:0}
+.rtb i.lt{opacity:.35}
+.rtot.ov .rtb i.lt{background:var(--bad)}
+/* rótulo "previsto" dentro do arco e detalhe ao tocar no velocímetro */
+.rgau .gauge text.gl,.gauge text.gl{font-size:12px;font-weight:400;fill:var(--muted)}
+.gdr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;font-size:14px;color:var(--text)}
+.gdr span{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.gdr b{font-weight:600;white-space:nowrap}
+.gdr b.ok{color:var(--ok,var(--accent))}.gdr b.warn{color:var(--warn)}.gdr b.bad{color:var(--bad)}
+.gdp{font-weight:400;color:var(--muted);font-size:12px;margin-left:4px}
+.gsw{width:14px;height:6px;border-radius:3px;background:var(--accent);display:inline-block}
+.gsw.lt{opacity:.35}
+.gdl{border-top:1px solid var(--line);margin:6px 0}
+.gdr .gdk{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.gdr .gdv{display:inline;white-space:nowrap;color:var(--text)}
+.gdr .gdv b{display:inline}
+.gdp{font-style:normal;margin:0 8px 0 0}
+.rgau .gauge text.gl{font-size:13px}
+.gdsub{padding-left:12px}
+.gdsub .gdr{font-size:13px}
+/* criar/editar categoria dentro do lançamento */
+.catact{display:flex;justify-content:space-between;gap:12px;margin:-4px 2px 8px}
+.catact .lnk{background:none;border:0;padding:6px 0;color:var(--accent);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+.cfl{display:block;font-size:13px;color:var(--muted);margin-top:10px;text-align:left}
+.cfl input{display:block;width:100%;margin-top:6px}
+#dlgM .seg{margin-top:6px}
+.cfrow{display:flex;align-items:flex-end;gap:10px}
+.cfrow .cfn{flex:1;min-width:0}
+.cfico{flex:0 0 auto;width:48px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:24px;padding:0;color:var(--text);cursor:pointer}
+.cfgrid{max-height:220px;overflow:auto;grid-template-columns:repeat(6,1fr);gap:6px}
+.cfgrid button{height:42px;font-size:22px}
+.cfgrid[hidden]{display:none}
+.cfico .si{width:24px;height:24px;margin:auto}
+.cfgrid .si{width:22px;height:22px;margin:auto}
