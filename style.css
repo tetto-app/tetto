@@ -761,3 +761,7 @@ label:has(>select){cursor:pointer}
 /* ícone do formulário de categoria no mesmo padrão dos outros (círculo com lápis) */
 .cfrow{align-items:flex-end}
 .cfrow .ico{margin:0 4px 2px 0}
+/* Análise: título das colunas da tabela da regra (nome e limite, sem abreviações) */
+.rrow.rhd{border-top:0;padding-top:0}
+.rrow.rhd .rp{background:none;font-size:12px;font-weight:600;line-height:1.3;color:var(--text)}
+.rrow.rhd .rp i{display:block;font-style:normal;font-weight:400;color:var(--muted)}
