@@ -31,7 +31,7 @@ Cada coisa se edita onde aparece: tocar numa conta, cartão ou categoria abre a 
 - **Categorias:** criam-se e editam-se dentro do próprio lançamento (**+ Nova categoria** e **Editar**), com nome, ícone e faixa da regra. O teto se define no Orçamento.
 - **Pago ou pendente:** todo lançamento tem só dois estados. O pendente ainda não mexe no saldo, mas já conta no previsto. Passada a data, ganha a palavra **atrasado**.
 - **Recorrentes:** **Repetir: Todo mês**, por quantos meses quiser (↻ 3/12). Ao mudar um deles, o app pergunta se vale só para este mês ou para os próximos também.
-- **Regra 50/30/20:** um lançamento que faria Necessidades ou Desejos passar do limite só entra se você confirmar. No Orçamento, se os tetos de uma faixa passam do limite, o app oferece ajustar o teto.
+- **Regra 50/30/20:** um lançamento que faria Necessidades ou Desejos passar do limite só entra se você confirmar. No Orçamento, a faixa mostra em vermelho quanto os tetos passam do limite.
 - **Cartões de crédito:** compras parceladas (até 24x), estorno, limite usado e disponível e próximas faturas. A compra entra no mês da fatura e só conta como paga quando a fatura é paga. O pagamento da fatura não aparece no extrato, para não contar a compra duas vezes.
 - **Contas e investimentos:** ao editar, informe o **saldo no banco hoje**; a diferença vira ajuste de saldo na conta (que não conta como receita nem despesa) ou rendimento no investimento. Aplicar e aporte mensal são pelo **+ → Investir**; no investimento há também **Resgatar**. A meta de Poupança conta as aplicações menos os resgates.
 - **Calendário:** em Lançamentos, as contas, faturas e receitas do mês como uma agenda, com **Pagar**, **Receber** e **Mudar dia**.
@@ -67,7 +67,7 @@ Dica: faça um backup de vez em quando em **Mais → Compartilhar backup**.
 
 Por segurança, a página só executa o código do arquivo `app.js`: script embutido no HTML é bloqueado pelo navegador, e o app não pode se conectar a nenhum servidor.
 
-Para publicar uma versão nova, altere os arquivos e troque o número do cache em `sw.js` (por exemplo, `tetto-v67` → `tetto-v68`). O app se atualiza sozinho na próxima vez que for aberto com internet, sem perder os dados.
+Para publicar uma versão nova, altere os arquivos e troque o número do cache em `sw.js` (por exemplo, `tetto-v68` → `tetto-v69`). O app se atualiza sozinho na próxima vez que for aberto com internet, sem perder os dados.
 
 ## Licença
 

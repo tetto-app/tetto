@@ -23,9 +23,6 @@ main{padding:0 16px 76px}
 .card{background:var(--card);border-radius:var(--r);padding:16px;margin-top:12px}
 .ttl{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px}
 .sec{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:22px 4px 0}
-.ring{width:112px;height:112px;flex:0 0 auto;position:relative}
-.ring svg{transform:rotate(-90deg);display:block}
-.ring .c{position:absolute;inset:0;display:grid;place-items:center;font-size:24px;font-weight:700}
 .kv{flex:1;min-width:0}
 .l{color:var(--muted);font-size:13px}
 .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
@@ -39,15 +36,6 @@ main{padding:0 16px 76px}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .row{display:flex;align-items:center;gap:12px}
 .sp{justify-content:space-between}
-.bar{height:8px;background:var(--card2);border-radius:99px;overflow:hidden;margin:10px 0 6px}
-.barp{display:flex;align-items:center;gap:8px;margin:10px 0 6px}
-.barp .bar{flex:1;margin:0}
-.bp{font-size:11px;color:var(--muted);min-width:30px;text-align:right;font-variant-numeric:tabular-nums}
-.bar i{display:block;height:100%;border-radius:99px;background:var(--muted)}
-.bar i.ok{background:var(--ok)}
-.bar i.warn{background:var(--warn)}
-.bar i.bad{background:var(--bad)}
-.bar i.acc{background:var(--accent)}
 .note{margin-top:10px;color:var(--muted);font-size:13px}
 .hl{margin-top:12px;background:var(--card2);border-radius:12px;padding:10px 12px;font-size:14px}
 .hl b{font-size:16px;font-variant-numeric:tabular-nums}
@@ -77,7 +65,6 @@ main{padding:0 16px 76px}
 .chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;gap:4px}
 /* filtros mais compactos, para caberem na largura do celular sem precisar rolar */
 .chips.scroll .chip{padding:6px 9px;font-size:14px;min-height:40px}
-.chips.scroll::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;min-height:44px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card2);color:var(--text);font:inherit;font-size:15px}
 .chip.on{background:var(--cc,var(--accent));border-color:var(--cc,var(--accent));color:#0b0d12;font-weight:600}
 .lbl{color:var(--muted);font-size:13px;margin:14px 0 8px}
@@ -167,13 +154,10 @@ button.ico::after{content:'✎';position:absolute;border-radius:50%;display:grid
 .colors{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
 .colorb{width:40px;height:40px;border-radius:50%;border:3px solid transparent;padding:0}
 .colorb.on{border-color:#fff}
-.pkprev{display:flex;align-items:center;gap:12px;margin:4px 0 2px}
-.pkprev .ico{width:52px;height:52px;font-size:28px;border-radius:14px}
 .krow{padding:10px 0;border-top:1px solid var(--line)}
 .ttl+.krow,.lbl+.krow{border-top:0;padding-top:2px}
 .khead{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:0;min-height:48px}
 .khead .a{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.krow.open .chev{transform:rotate(90deg)}
 .chart{width:100%;height:auto;display:block;margin:4px 0 6px}
 .trend{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border-radius:12px;padding:12px;font-size:15px;line-height:1.45;color:var(--text)}
 .trend.ok{box-shadow:inset 3px 0 0 var(--ok)}
@@ -204,25 +188,16 @@ button.ico::after{content:'✎';position:absolute;border-radius:50%;display:grid
 .bal-it:active{border-color:var(--line)}
 .bal-it::after{content:'›';position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:18px}
 .bal-n{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bal .bar,.bal .row,.bal .s{text-align:left}
+.bal .row,.bal .s{text-align:left}
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:24px;z-index:50;opacity:0;pointer-events:none;transition:opacity .15s}
 .dlg.on{opacity:1;pointer-events:auto}
 .dlgbox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;width:100%;max-width:400px;max-height:90%;overflow:auto}
 .dlgt{font-size:18px;font-weight:700}
-.dlgm{color:var(--muted);font-size:15px;margin-top:8px;line-height:1.45}
 #dlgB .btn{margin-top:10px}
 #dlgB .btn:first-child{margin-top:18px}
 /* Início, cards Saldo do mês, Regra e Tetos do mês: barras finas numa cor só; vermelho só quando passa do teto */
-.tetocard .bar{height:5px}
-.tetocard .bar i.ok,.tetocard .bar i.warn,.tetocard .bar i.acc{background:var(--accent)}
 .tetocard b.ok,.tetocard b.warn,.tetocard b.acc{color:var(--text)}
-#view-budget .bar i.ok,#view-budget .bar i.warn,#view-budget .bar i.acc{background:var(--accent)}
 .gt{font-size:17px;font-weight:700}
-.gm{margin-top:12px}
-.gm .v.sm{font-size:15px}
-.bar{display:flex}
-.bar i.prev{opacity:.35;border-radius:0 99px 99px 0}
-.bar i:first-child:not(:last-child){border-radius:99px 0 0 99px}
 .bal-p{font-size:12px;color:var(--muted);white-space:normal;line-height:1.3}
 .pill.pend{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)}
 .pill.late{background:color-mix(in srgb,var(--bad) 22%,transparent);color:var(--bad)}
@@ -315,14 +290,6 @@ textarea[data-f]:focus{outline:2px solid var(--accent);outline-offset:0}
 .vrow .chip{flex:0 0 auto}
 .calg.mov .cd{box-shadow:inset 0 0 0 1px var(--line)}
 /* Início: linhas de resumo sem barra (regra e alertas de teto) */
-.rlin{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:8px 0;background:none;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;text-align:left}
-.ttl+.rlin{border-top:0}
-.rlin .n{flex:1;min-width:0;font-size:15px;font-weight:600}
-.rlin .s{font-size:12.5px;white-space:nowrap}
-.rlin b{min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
-.rlin .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.rlin .t .n{flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rlin .t .s{color:var(--muted)}
 /* botões na mesma escala dos campos (2026-11-30): antes 52px e letra 17, maiores que os campos de 42px */
 .btn{min-height:44px;font-size:15px;border-radius:10px;margin-top:12px}
 .btn.sm{min-height:40px;font-size:14px}
@@ -364,9 +331,6 @@ textarea[data-f]:focus{outline:2px solid var(--accent);outline-offset:0}
 .frow.quit .c2:first-child{justify-content:space-between}
 .frow.quit .c2 .linkish{display:flex!important;align-items:center;min-height:30px;margin-top:4px;padding:0!important;color:var(--muted)!important;font-size:12px;line-height:1.3}
 /* status da fatura (Aberta, Fechada, Vencida) ao lado do Pagar, como o ✓ Paga */
-.sittag{display:inline-flex;align-items:center;min-height:30px;margin-top:4px;font-size:13px;font-weight:600;color:var(--muted)}
-.sittag.fechada{color:var(--warn)}
-.sittag.vencida{color:var(--bad)}
 /* detalhe do cartão em grade (aba Cartões): nome do campo em cima, valor embaixo */
 .kc{display:flex;flex-direction:column;gap:2px;min-width:0}
 .kc .k{font-size:12px;color:var(--muted)}
@@ -381,7 +345,6 @@ textarea[data-f]:focus{outline:2px solid var(--accent);outline-offset:0}
 .kgrid .fv{font-size:26px;font-weight:700;line-height:1.15;letter-spacing:-0.3px}
 .kc .v.ok{color:var(--ok)}
 .kc .v.warn{color:var(--warn)}
-.sittag.atrasada{color:var(--bad)}
 .kchev{background:none;border:0;padding:4px 0 4px 2px;color:var(--muted);display:flex;align-items:center;cursor:pointer}
 .kgrid .kc:first-child .k{color:var(--text);font-weight:600}
 /* Reabrir é ação secundária: contorno neutro, sem a cor do Pagar */
@@ -415,7 +378,6 @@ textarea[data-f]:focus{outline:2px solid var(--accent);outline-offset:0}
 .seg.segg button{min-height:38px;font-size:14px}
 .seg.segg button.on{background:var(--line);color:var(--text)}
 /* Orçamento: barras do topo de cada parte da regra mais finas */
-#view-budget .barp .bar{height:8px;border-radius:4px;background:var(--line)}
 /* ícones minimalistas, como no Início: só o emoji, sem o quadrado colorido atrás.
    Os ícones que são botões (trocar ícone nos editores) continuam com o quadrado, para parecerem tocáveis */
 span.ico{background:none!important;width:26px!important;height:auto!important;min-height:22px;border-radius:0!important;font-size:19px!important;place-items:center start}
@@ -436,10 +398,6 @@ button.ico::after{background:var(--card2);color:var(--muted);border:1px solid va
 .gauge.bad text{fill:var(--bad)}
 /* resumo de cada parte: velocímetro + grade (valor principal em cima, dois valores lado a lado embaixo) */
 /* cabeçalho de cada parte: título e etiqueta à esquerda, velocímetro à direita; os três valores lado a lado embaixo */
-.ghd{justify-content:space-between;align-items:center}
-.ghl{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
-.ghl .pill{margin:0}
-.ghd .gauge{margin-bottom:-6px}
 /* Início: a regra em três velocímetros lado a lado */
 .rgau{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 0 2px}
 .rgau button{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:inherit;padding:4px 0;font:inherit;cursor:pointer;min-width:0}
@@ -448,9 +406,6 @@ button.ico::after{background:var(--card2);color:var(--muted);border:1px solid va
 .rgau .n{font-weight:600;margin-top:4px;font-size:15px}
 .rgau .s{color:var(--muted);font-size:13px}
 /* cada parte: título e etiqueta numa linha, velocímetro centralizado embaixo, depois os três valores centralizados */
-.ghd{display:flex;flex-direction:column;gap:6px}
-.ghd .ghl{flex-direction:row;justify-content:space-between;align-items:center;width:100%}
-.ghd .gauge{align-self:center;width:120px;height:72px;margin:4px 0 -2px}
 /* formulário do botão + no modelo da edição de categoria: seletores cinza discretos, sem contorno azul */
 .sheet .mini{display:flex;width:100%;background:var(--card2);margin-top:6px}
 .sheet .mini button{flex:1;min-height:38px;font-size:14px}
@@ -507,7 +462,6 @@ button.ico::after{background:var(--card2);color:var(--muted);border:1px solid va
 .fbox .frow{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;font-size:14px;color:var(--muted)}
 .fbox .frow b{color:var(--text);font-size:16px}
 .fbox .frow b.neg{color:var(--bad)}
-.fbox > .updprev{border-top:0!important;padding:0 0 12px;font-size:12px;line-height:1.45}
 .fdica{margin:8px 4px 0;font-size:12px;line-height:1.45}
 #mBody .ssub + .note{margin-top:10px}
 #fFatSit{font-size:14px!important;font-weight:500}
@@ -555,8 +509,6 @@ span.ico:has(.si),span.ico:has(.sie),button.ico:has(.si){background:var(--card2)
 .ex span.ico:has(.si),.ex span.ico:has(.sie){width:36px!important;height:36px!important}
 .ex .si{width:19px;height:19px}
 button.ico:has(.si){width:40px!important;height:40px!important}
-.pkprev .ico .si{width:26px;height:26px}
-.pkprev .ico:has(.si){width:52px!important;height:52px!important}
 #pkGrid button{color:var(--text)}
 #pkGrid button .si{width:22px;height:22px;margin:auto}
 .nm .si,.cn .si{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:7px;color:var(--muted)}
@@ -659,8 +611,6 @@ label:has(>select){cursor:pointer}
 .ochd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .ochd .t{font-size:16px;font-weight:700}
 .ochd .s{font-size:13px;color:var(--muted);white-space:nowrap}
-.obar{display:block;height:5px;border-radius:3px;background:var(--card2);overflow:hidden;margin-top:10px}
-.obar i{display:block;height:100%;border-radius:3px}
 .osum{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-top:8px;padding-bottom:10px;border-bottom:1px solid var(--line);color:var(--muted)}
 .osum b{color:var(--text);font-weight:600}
 .osum .ok{color:var(--ok)}
