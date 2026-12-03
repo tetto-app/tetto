@@ -436,7 +436,7 @@ function saldoContasFim(ym,comPrev){
 }
 
 /* ---------- estado da interface ---------- */
-var cur=ymNow(),mode='mes',tab='home',xf='all',xConta='all',dSc='total',dN=6,dSel=null,bView='tetos',kEdit=false,preRep=false;
+var cur=ymNow(),mode='mes',tab='home',xf='all',xConta='all',dSc='total',dN=6,dSel=null,dMode='hist',bView='tetos',kEdit=false,preRep=false;
 function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('on')},1700)}
 function cap1(s){return s.charAt(0).toUpperCase()+s.slice(1)}
 
@@ -1099,24 +1099,28 @@ function dashHTML(){
     opts+='<option value="c:'+c.id+'" data-ic="'+esc(c.icon)+'">'+esc(c.nome)+'</option>'});
   opts+='</optgroup>';
   if(cartoes.length)opts+='<optgroup label="Cartões de crédito">'+(cartoes.length>1?'<option value="k:all" data-ic="💳">Todos os cartões</option>':'')+cartoes.map(function(c){return'<option value="k:'+c.id+'" data-ic="'+esc(contaIcon(c))+'">'+esc(c.nome)+'</option>'}).join('')+'</optgroup>';
+  /* Histórico conta do mês na tela para trás; Projeção, do mês na tela para a frente (o que já está lançado) */
+  var P=dMode==='proj',MS=[],hiI=P?0:dN-1;for(var q=0;q<dN;q++)MS.push(P?ymAdd(cur,q):ymAdd(cur,q-dN+1));
+  h+='<div class="seg" style="margin-top:8px">'+[['hist','Histórico'],['proj','Projeção']].map(function(v){return'<button type="button" data-dm="'+v[0]+'" class="'+(dMode===v[0]?'on':'')+'">'+v[1]+'</button>'}).join('')+'</div>';
   h+='<label class="selapp" style="margin-top:8px">Ver despesas de<select id="dScope">'+opts.replace('value="'+dSc+'"','value="'+dSc+'" selected')+'</select></label>';
-  h+='<div class="chips" style="margin-top:10px"><button class="chip'+(dN===6?' on':'')+'" data-dn="6">6 meses</button><button class="chip'+(dN===12?' on':'')+'" data-dn="12">12 meses</button></div>';
+  h+='<div class="chips" style="margin-top:10px"><button class="chip'+(dN===6?' on':'')+'" data-dn="6">'+(P?'Próximos 6':'6 meses')+'</button><button class="chip'+(dN===12?' on':'')+'" data-dn="12">'+(P?'Próximos 12':'12 meses')+'</button></div>';
   var name=scName(dSc),a=spentScope(dSc,cur,day),b=spentScope(dSc,prev,pday),m=trendMsg(name,a,b,prev,isCur,day);
-  h+='<div class="card"><div class="ttl">Tendência · '+esc(ymLabel(cur))+'</div><div class="trend '+m.cls+'">'+(m.icon?'<span class="tic">'+svgI(m.icon)+'</span>':'')+'<span>'+esc(m.txt)+'</span></div>'+
+  if(!P)h+='<div class="card"><div class="ttl">Tendência · '+esc(ymLabel(cur))+'</div><div class="trend '+m.cls+'">'+(m.icon?'<span class="tic">'+svgI(m.icon)+'</span>':'')+'<span>'+esc(m.txt)+'</span></div>'+
     '<div class="grid2" style="margin-top:12px"><div><div class="l">'+esc(ymShort(cur))+(isCur?' (até hoje)':'')+'</div><div class="v sm">'+money(a)+'</div></div><div><div class="l">'+esc(ymShort(prev))+(isCur?' (até dia '+pday+')':'')+'</div><div class="v sm">'+money(b)+'</div></div></div></div>';
   /* não desenha teto em meses anteriores ao primeiro lançamento (antes de começar a usar o app) */
   var first=S.lanc.reduce(function(m,l){var y=l.data.slice(0,7);return!m||y<m?y:m},null)||ymNow(),items=[];
-  for(var i=dN-1;i>=0;i--){var ym=ymAdd(cur,-i),v=spentScope(dSc,ym),cp=ym<first?0:capScope(dSc,ym);items.push({ym:ym,lab:MES3[+ym.slice(5,7)-1],cap:cp,hi:i===0,vals:[{v:v,col:cp>0&&v>cp?'var(--bad)':'var(--accent)'}]})}
-  var sel=(dSel!=null&&items[dSel])?items[dSel]:items[items.length-1];
-  h+='<div class="card"><div class="ttl">Despesas por mês'+(name==='despesas'?'':' · '+esc(name))+'</div>'+barChart(items,'dbar')+
+  MS.forEach(function(ym,i){var v=spentScope(dSc,ym),cp=ym<first?0:capScope(dSc,ym);items.push({ym:ym,lab:MES3[+ym.slice(5,7)-1],cap:cp,hi:i===hiI,vals:[{v:v,col:cp>0&&v>cp?'var(--bad)':'var(--accent)'}]})});
+  var sel=(dSel!=null&&items[dSel])?items[dSel]:items[hiI];
+  h+='<div class="card"><div class="ttl">'+(P?'Despesas previstas por mês':'Despesas por mês')+(name==='despesas'?'':' · '+esc(name))+'</div>'+barChart(items,'dbar')+
     '<div class="row sp s"><span>'+(isK?'compras no mês em que entram no orçamento':'- - - teto do mês')+'</span><span>toque numa barra</span></div>'+
     '<div class="hl"><b>'+esc(ymLabel(sel.ym))+'</b>: '+money(sel.vals[0].v)+(sel.cap>0?' de '+money(sel.cap)+' ('+pctTxt(pct(sel.vals[0].v,sel.cap))+' do teto)':isK?'':' · sem teto definido')+'</div></div>';
   /* todos os cartões: quanto cada um mudou em relação ao mês anterior */
-  if(dSc==='k:all'){
+  if(!P&&dSc==='k:all'){
     h+='<div class="card"><div class="ttl">Cada cartão'+(isCur?' · mesmo período':'')+'</div>'+cartoes.map(function(c){var sc='k:'+c.id,x=spentScope(sc,cur,day),y=spentScope(sc,prev,pday),d=x-y;
       return simpleRow(contaIcon(c),'var(--accent)',c.nome,money(y)+' → '+money(x),Math.abs(d)<0.005?'=':(d>0?'▲ ':'▼ ')+(y>0?Math.round(Math.abs(d)/y*100)+'%':money(Math.abs(d))),d>0.005?'bad':d<-0.005?'ok':'')}).join('')+'</div>';
   }
-  if(dSc==='total'){
+  if(P&&dSc==='total')h+=projCats(MS);
+  if(!P&&dSc==='total'){
     var vs=[];
     S.cats.forEach(function(c){if(c.tipo!=='d')return;var sc='c:'+c.id,x=spentScope(sc,cur,day),y=spentScope(sc,prev,pday);if(x||y)vs.push({c:c,a:x,b:y,d:x-y})});
     var up=vs.filter(function(x){return x.d>0}).sort(function(p,q){return q.d-p.d}).slice(0,3),dn=vs.filter(function(x){return x.d<0}).sort(function(p,q){return p.d-q.d}).slice(0,3);
@@ -1127,18 +1131,36 @@ function dashHTML(){
       (!up.length&&!dn.length?'<div class="empty">Ainda não há despesas para comparar com '+esc(ymLabel(prev).toLowerCase())+'.</div>':'')+'</div>';
   }
   var ri=[];
-  for(var j=dN-1;j>=0;j--){var ymm=ymAdd(cur,-j),ag=agg(ymm);ri.push({ym:ymm,lab:MES3[+ymm.slice(5,7)-1],hi:j===0,vals:[{v:ag.rec+ag.recP,col:'var(--ok)'},{v:ag.desp+ag.despP,col:'var(--accent)'}]})}
-  h+='<div class="card"><div class="ttl">Receitas x despesas</div>'+barChart(ri,'')+'<div class="row s" style="gap:16px"><span><i class="dot" style="background:var(--ok)"></i>Receitas</span><span><i class="dot" style="background:var(--accent)"></i>Despesas</span></div></div>';
+  var bal=0;MS.forEach(function(ymm,j){var ag=agg(ymm);bal+=ag.rec+ag.recP-ag.desp-ag.despP;ri.push({ym:ymm,lab:MES3[+ymm.slice(5,7)-1],hi:j===hiI,vals:[{v:ag.rec+ag.recP,col:'var(--ok)'},{v:ag.desp+ag.despP,col:'var(--accent)'}]})});
+  h+='<div class="card"><div class="ttl">Receitas x despesas'+(P?' previstas':'')+'</div>'+barChart(ri,'')+'<div class="row s" style="gap:16px"><span><i class="dot" style="background:var(--ok)"></i>Receitas</span><span><i class="dot" style="background:var(--accent)"></i>Despesas</span></div>'+
+    (P?'<div class="prjbal"><span class="s">Balanço previsto '+esc(ymShort(MS[0]))+' a '+esc(ymShort(MS[MS.length-1]))+'</span><b class="'+(bal<-0.005?'bad':'ok')+'">'+(bal<-0.005?'− ':'+ ')+money(Math.abs(bal))+'</b></div>':'')+'</div>';
   var R=S.config.rule,rows='<div class="rrow rhd"><span class="rm"></span>'+['n','d','p'].map(function(k){return'<span class="rp">'+GN[k]+'<i>'+(k==='p'?'meta ':'limite ')+R[k]+'%</i></span>'}).join('')+'</div>';
   for(var k=0;k<Math.min(dN,6);k++){
-    var y2=ymAdd(cur,-k),g=agg(y2);
+    var y2=ymAdd(cur,P?k:-k),g=agg(y2);
     var gb=g.rec+g.recP;
     if(!(gb>0)){rows+='<div class="rrow"><span class="rm">'+esc(ymShort(y2))+'</span><span class="s">sem receitas lançadas</span></div>';continue}
     var pill=function(key){var p=Math.round((g.g[key]+g.gP[key])/gb*100),lim=R[key],c=key==='p'?(p>=lim?'ok':'acc'):(p>lim?'bad':p>=lim*0.9?'warn':'ok');return'<span class="rp '+c+'">'+p+'%</span>'};
     rows+='<div class="rrow"><span class="rm">'+esc(ymShort(y2))+'</span>'+pill('n')+pill('d')+pill('p')+'</div>';
   }
   h+='<div class="card"><div class="ttl">Regra '+R.n+'/'+R.d+'/'+R.p+' por mês</div><div class="s" style="margin:-2px 0 8px">Previsto do mês em % da receita</div>'+rows+'</div>';
+  if(P)h+='<div class="note" style="margin:10px 4px 0">A projeção conta só o que já está lançado: recorrentes, parcelas e pendentes. Gastos do dia a dia ainda não lançados não entram; a linha tracejada do teto mostra quanto falta planejar.</div>';
   return h;
+}
+/* projeção: cada categoria mês a mês, com um minigráfico e se o previsto sobe, cai, começa ou acaba no período */
+function spark(v,cls){var W=56,H=20,mx=Math.max.apply(null,v)||1,st=v.length>1?W/(v.length-1):0;
+  return'<svg class="spk" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" aria-hidden="true"><polyline fill="none" style="stroke:var(--'+(cls||'muted')+')" stroke-width="1.6" stroke-linejoin="round" points="'+v.map(function(y,i){return(i*st).toFixed(1)+','+(H-2-(H-4)*y/mx).toFixed(1)}).join(' ')+'"/></svg>'}
+function projCats(MS){
+  var n=MS.length,mm=function(i){return MES3[+MS[i].slice(5,7)-1]},L=[];
+  S.cats.forEach(function(c){if(c.tipo!=='d')return;var v=MS.map(function(ym){return spentScope('c:'+c.id,ym)}),tt=v.reduce(function(a,b){return a+b},0);if(tt>0.005)L.push({c:c,v:v,t:tt})});
+  var h='<div class="card"><div class="ttl">Cada categoria · '+mm(0)+' → '+mm(n-1)+'</div>';
+  if(!L.length)return h+'<div class="empty">Nenhuma despesa lançada nestes meses.</div></div>';
+  L.sort(function(a,b){return b.t-a.t});
+  return h+L.map(function(x){var v=x.v,nz=[];v.forEach(function(y,i){if(y>0.005)nz.push(i)});var a=nz[0],z=nz[nz.length-1],tag,cls='',sub;
+    if(nz.length===1){tag='só '+mm(a);sub=money(v[a])+' em '+mm(a)}
+    else if(z<n-1){tag='até '+mm(z);cls='ok';sub=money(v[a])+' → '+money(v[z])+' em '+mm(z)}
+    else if(a>0){tag='a partir de '+mm(a);cls='bad';sub=money(v[a])+' em '+mm(a)+' → '+money(v[z])}
+    else{var d=v[z]-v[a];cls=d>0.005?'bad':d<-0.005?'ok':'';tag=!cls?'estável':(d>0?'▲ ':'▼ ')+Math.round(Math.abs(d)/v[a]*100)+'%';sub=money(v[a])+' → '+money(v[z])}
+    return simpleRow(x.c.icon,x.c.cor,x.c.nome,esc(sub),spark(v,cls)+'<span class="ptag">'+esc(tag)+'</span>',cls+' prj','data-dsc="c:'+x.c.id+'" aria-label="Ver '+esc(x.c.nome)+' mês a mês"')}).join('')+'</div>';
 }
 /* ---------- 50/30/20: planejado x realizado e o que compõe cada parte ---------- */
 var GCOR={n:'#60a5fa',d:'#f472b6',p:'#34d399'},GICO={n:'🏠',d:'🎉',p:'📈'};
@@ -1192,6 +1214,8 @@ vb.addEventListener('change',function(e){
 vb.addEventListener('click',function(e){
   var v=e.target.closest('[data-bv]');if(v){bView=v.dataset.bv;render();return}
   var bg=e.target.closest('[data-bg]');if(bg){bGrp=bg.dataset.bg;renderBudget();return}
+  var dm=e.target.closest('[data-dm]');if(dm){dMode=dm.dataset.dm;dSel=null;renderBudget();return}
+  var ds=e.target.closest('[data-dsc]');if(ds){dSc=ds.dataset.dsc;dSel=null;renderBudget();window.scrollTo(0,0);return}
   var dn=e.target.closest('[data-dn]');if(dn){dN=Number(dn.dataset.dn);dSel=null;renderBudget();return}
   var g=e.target.closest('[data-act=dbar]');if(g){dSel=Number(g.dataset.i);renderBudget();return}
   var b=e.target.closest('[data-act]');if(!b)return;
