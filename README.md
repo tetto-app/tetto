@@ -68,7 +68,7 @@ Dica: faça um backup de vez em quando em **Mais → Compartilhar backup**.
 
 Por segurança, a página só executa o código do arquivo `app.js`: script embutido no HTML é bloqueado pelo navegador, e o app não pode se conectar a nenhum servidor.
 
-Para publicar uma versão nova, altere os arquivos e troque o número do cache em `sw.js` (por exemplo, `tetto-v69` → `tetto-v70`). O app se atualiza sozinho na próxima vez que for aberto com internet, sem perder os dados.
+Para publicar uma versão nova, altere os arquivos e troque o número do cache em `sw.js` (por exemplo, `tetto-v70` → `tetto-v71`). O app se atualiza sozinho na próxima vez que for aberto com internet, sem perder os dados.
 
 ## Licença
 
