@@ -17,9 +17,9 @@ Feito para uso no celular, em tema escuro e **sem internet** depois de instalado
 
 | Aba | Para que serve |
 |---|---|
-| **Início** | Acompanhar o mês: saldo em contas, receitas e despesas (previsto, pago e a pagar), balanço, contas e investimentos, faturas dos cartões, os **pendentes** do mês (a pagar e a receber) e o **Orçamento do mês**, com um velocímetro por faixa da regra e o previsto de cada categoria. Tocar num velocímetro ou numa categoria abre o detalhe: teto ou limite, previsto, pago, a pagar e quanto resta. |
-| **Lançamentos** | Duas sub-abas. **Lista:** o extrato do mês num box só, separado por dia (com o saldo do dia), e filtros por tipo (Tudo, Despesas, Receitas, Transferências), o interruptor **↻ Recorrentes** (combina com o tipo, por exemplo só as despesas recorrentes) e, no botão de filtros ao lado de Lista | Calendário, conta, cartão e categoria. **Calendário:** as contas a pagar e a receber do mês. |
-| **Cartões** | A fatura do mês de cada cartão: valor, situação, fechamento, vencimento, limite e as compras. Pagar ou reabrir a fatura e editar o cartão. |
+| **Início** | Acompanhar o mês: saldo em contas, receitas e despesas (recebido e pago), balanço previsto e aplicado em investimentos, onde está o dinheiro (com totais de contas, investido e patrimônio), faturas dos cartões, os **pendentes** do mês (a pagar e a receber) e a **regra 50/30/20** (um bloco por faixa — Necessidades, Desejos, Poupança — com velocímetro, e o total da regra embaixo) e os **Gastos por categoria** (previsto de cada categoria, com o teto). Tocar num velocímetro ou numa categoria abre o detalhe: teto ou limite, previsto, pago, a pagar e quanto resta. |
+| **Lançamentos** | Duas sub-abas. **Lista:** o extrato do mês pela data de cada lançamento (compras no cartão inclusive, com a fatura em que entram), num box só, separado por dia (com o saldo do dia; hoje e ontem aparecem como **Hoje** e **Ontem**), e filtros por tipo (Tudo, Despesas, Receitas, Transferências), o interruptor **↻ Recorrentes** (combina com o tipo, por exemplo só as despesas recorrentes) e, no botão de filtros ao lado de Lista | Calendário, conta, cartão e categoria. **Calendário:** as contas a pagar e a receber do mês. |
+| **Cartões** | A fatura do mês de cada cartão: o valor em destaque, a situação com fechamento e vencimento numa linha (ou quando e com que conta foi paga), o limite disponível numa barra e as compras. Pagar ou reabrir a fatura e editar o cartão. |
 | **Orçamento** | Planejar. **Tetos:** cada faixa da regra mostra o limite, a soma dos tetos e quanto resta para distribuir; tocar numa categoria edita o teto, que vale a partir do mês na tela. **Análise:** em **Histórico**, despesas mês a mês para trás, por total, categoria ou cartão, receitas x despesas e a regra 50/30/20 por mês; em **Projeção**, o mesmo para os próximos 6 ou 12 meses, com o balanço previsto do período e se cada categoria sobe, cai, começa ou acaba. |
 | **Mais** | Porcentagens da regra, moeda, backup e exportação. |
 
@@ -32,13 +32,14 @@ Cada coisa se edita onde aparece: tocar numa conta, cartão ou categoria abre a 
 - **Pago ou pendente:** todo lançamento tem só dois estados. O pendente ainda não mexe no saldo, mas já conta no previsto. Passada a data, ganha a palavra **atrasado**.
 - **Recorrentes:** **Repetir: Todo mês**, por quantos meses quiser (↻ 3/12). Ao mudar um deles, o app pergunta se vale só para este mês ou para os próximos também.
 - **Regra 50/30/20:** um lançamento que faria Necessidades ou Desejos passar do limite só entra se você confirmar. No Orçamento, a faixa mostra em vermelho quanto os tetos passam do limite.
-- **Cartões de crédito:** compras parceladas (até 24x), estorno, limite usado e disponível e próximas faturas. A compra entra no mês da fatura e só conta como paga quando a fatura é paga. O pagamento da fatura não aparece no extrato, para não contar a compra duas vezes.
+- **Cartões de crédito:** no Início, cada cartão é uma linha com o valor da fatura do mês e, embaixo dele, uma data só: **fecha em** enquanto está aberta, **vence em** depois de fechada, **venceu em** (vermelho) se atrasou, ou **paga**. Tocar abre o cartão na aba Cartões. Compras parceladas (até 24x), estorno, limite usado e disponível e próximas faturas. No Início e no Orçamento, a compra entra no mês da fatura (em Lançamentos ela aparece na data da compra) e só conta como paga quando a fatura é paga. O pagamento da fatura não aparece no extrato, para não contar a compra duas vezes.
 - **Contas e investimentos:** ao editar, informe o **saldo no banco hoje**; a diferença vira ajuste de saldo na conta (que não conta como receita nem despesa) ou rendimento no investimento. Aplicar e aporte mensal são pelo **+ → Investir**; no investimento há também **Resgatar**. A meta de Poupança conta as aplicações menos os resgates.
 - **Projeção:** na Análise, **Projeção** mostra o que já está lançado nos próximos meses (recorrentes, parcelas e pendentes), para ver se receitas e despesas sobem ou descem no longo prazo. Gastos ainda não lançados não entram; a linha do teto mostra quanto falta planejar.
-- **Pendentes:** no Início, logo abaixo do resumo, os quadros **A receber** e **A pagar** (cada um embaixo de Receitas e Despesas) mostra o total, quantos são e quantos estão atrasados. Tocar abre uma janela com o que falta, separado em **Atrasados**, **Hoje** e **Próximos** (inclusive atrasados de meses anteriores), com **Pagar** ou **Receber** em cada linha. A fatura do cartão aparece numa linha só.
-- **Calendário:** em Lançamentos → Calendário, as contas, faturas e receitas do mês como uma agenda, com **Pagar**, **Receber** e **Mudar dia**.
+- **Pendentes:** no Início, logo abaixo do resumo, os quadros **A receber** e **A pagar** (cada um embaixo de Receitas e Despesas) mostram o total, quantos são e quantos estão atrasados. Quando não há nada pendente, os quadros somem. Tocar abre uma janela com o que falta, separado em **Atrasados**, **Hoje** e **Próximos** (inclusive atrasados de meses anteriores), com **Pagar** ou **Receber** em cada linha. A fatura do cartão aparece numa linha só.
+- **Calendário:** em Lançamentos → Calendário, as contas, faturas e receitas do mês como uma agenda, com **Pagar**, **Receber** e **Mudar dia** (o botão com ícone de calendário). Ao tocar num dia, a lista mostra a data como na Lista (ex.: "Terça, 8") e as linhas no formato dos Pendentes.
 - **Ícones:** ícones de traço fino numa cor só, no estilo dos apps de banco.
-- **Backup e exportação:** **Compartilhar backup** (WhatsApp, e-mail, Drive...), salvar no aparelho (`.json`) ou exportar planilha (`.csv`). O app lembra quando o último backup tem mais de 30 dias.
+- **Janelas de baixo:** para fechar, arraste para baixo pela barrinha (ou pelo título), toque fora ou use o Voltar do celular.
+- **Backup e exportação:** **Compartilhar backup** (WhatsApp, e-mail, Drive...), salvar no aparelho (`.json`) ou exportar planilha (`.csv`). A aba **Mais** mostra a data do **último backup** e ganha um ponto vermelho quando o backup nunca foi feito ou tem mais de 30 dias.
 
 ## Privacidade
 
@@ -69,7 +70,7 @@ Dica: faça um backup de vez em quando em **Mais → Compartilhar backup**.
 
 Por segurança, a página só executa o código do arquivo `app.js`: script embutido no HTML é bloqueado pelo navegador, e o app não pode se conectar a nenhum servidor.
 
-Para publicar uma versão nova, altere os arquivos e troque o número do cache em `sw.js` (por exemplo, `tetto-v71` → `tetto-v72`). O app se atualiza sozinho na próxima vez que for aberto com internet, sem perder os dados.
+Para publicar uma versão nova, altere os arquivos e troque o número do cache em `sw.js` (por exemplo, `tetto-v72` → `tetto-v73`). O app se atualiza sozinho na próxima vez que for aberto com internet, sem perder os dados.
 
 ## Licença
 

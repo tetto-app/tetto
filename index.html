@@ -78,7 +78,7 @@
   <div class="fbox">
     <label>Data<input type="date" id="fData"></label>
     <div class="frow" id="fFatSitRow" hidden><span>Situação</span><b id="fFatSit"></b></div>
-    <div id="fPagoBox"><div class="lbl">Situação</div><div class="mini" id="fPago"><button type="button" data-pg="1">Pago</button><button type="button" data-pg="0">Pendente</button></div></div>
+    <div id="fPagoBox"><span class="lbl" id="fPagoLbl">Pago</span><button type="button" class="tgl" id="fPago" role="switch" aria-checked="true" aria-labelledby="fPagoLbl"></button></div>
     <label id="fRepL">Repetir<select id="fRep"><option value="0">Não repetir</option><option value="n">Todo mês</option></select></label>
     <label id="fRepNL" hidden>Por quantos meses (contando este)<input id="fRepN" type="number" inputmode="numeric" min="2" max="120" step="1" value="12"><span class="s" id="fRepHint" style="display:block;margin-top:6px"></span></label>
   </div>
