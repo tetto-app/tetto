@@ -1835,10 +1835,16 @@ render();
 
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
-  /* quando chega uma versão nova do app, recarrega uma vez para já mostrá-la */
-  var hadCtrl=!!navigator.serviceWorker.controller,reloaded=false;
-  navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadCtrl&&!reloaded){reloaded=true;location.reload()}});
-  navigator.serviceWorker.register('sw.js').catch(function(){});
+  /* quando chega uma versão nova do app, recarrega uma vez para já mostrá-la;
+     com um formulário ou lista aberta, espera o app sair da tela para não perder o que foi digitado */
+  var hadCtrl=!!navigator.serviceWorker.controller,reloaded=false,relPend=false,swReg=null,ultCheck=Date.now();
+  var algoAberto=function(){return!!document.querySelector('.sheet.on,#dlg.on,.selov')||emEdicao()};
+  navigator.serviceWorker.addEventListener('controllerchange',function(){if(!hadCtrl||reloaded)return;if(algoAberto()){relPend=true;return}reloaded=true;location.reload()});
+  navigator.serviceWorker.register('sw.js').then(function(r){swReg=r}).catch(function(){});
+  /* o celular costuma só trazer de volta o app parado (sem abrir de novo): ao voltar para a tela, pergunta se há versão nova (no máximo 1 vez por minuto) */
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='hidden'){if(relPend&&!reloaded){reloaded=true;location.reload()}return}
+    if(swReg&&Date.now()-ultCheck>60000){ultCheck=Date.now();swReg.update().catch(function(){})}});
 }
 /* listas dos campos do +: abre a lista do app (de baixo para cima, com grupos e ✓) em vez da do sistema */
 function selNome(lb){var c=lb.cloneNode(true);c.querySelectorAll('select,input,.s').forEach(function(x){x.remove()});return c.textContent.trim()}
