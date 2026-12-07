@@ -1,5 +1,5 @@
 /* Tetto: estilos do app */
-:root{--bg:#0f1115;--card:#1a1d24;--card2:#252a34;--line:#2c313c;--text:#eef1f6;--muted:#9aa3b2;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--accent:#7c9cff;--r:18px;
+:root{--bg:#0f1115;--card:#20242c;--card2:#2b303b;--line:#323845;--text:#eef1f6;--muted:#9aa3b2;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--accent:#7c9cff;--r:18px;
   --nav:#14171d;--on-acc:#0b0d12;--toast:#e8ecf4;--toast-t:#0b0d12;--dz:#5b2b2b;color-scheme:dark}
 /* modo claro: mesmas formas, só as cores mudam (contraste para fundo claro) */
 :root[data-tema=claro]{--bg:#f2f4f7;--card:#ffffff;--card2:#eceff4;--line:#dde2e9;--text:#141821;--muted:#5d6676;--ok:#047857;--warn:#b45309;--bad:#dc2626;--accent:#3b5bdb;
