@@ -258,7 +258,6 @@ textarea[data-f]:focus{outline:2px solid var(--accent);outline-offset:0}
 .xfb b{position:absolute;top:6px;right:7px;min-width:17px;height:17px;border-radius:9px;background:var(--accent);color:var(--on-acc);font-size:11px;line-height:17px;text-align:center;padding:0 4px}
 .xfp{padding:10px 12px}
 .xfp .xfil{margin-top:0}
-.chdiv{flex:0 0 1px;align-self:stretch;margin:8px 4px;background:var(--line)}
 .xfil{margin-top:8px;gap:8px}
 .pdr{display:flex;align-items:center;gap:8px}
 .pdr .ex{flex:1;min-width:0}
@@ -865,3 +864,19 @@ nav button.bkdot::after{content:'';position:absolute;top:9px;left:calc(50% + 9px
 /* formulário de categoria: quanto resta na faixa da regra */
 #dlg:has(.cfrow) .cfresta{margin-top:10px;font-size:13px}
 #dlg:has(.cfrow) .cfresta b{font-weight:600}
+/* Cartões: compras da fatura recolhidas atrás de um botão de contorno */
+.kcomp{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:42px;margin-top:16px;background:none;border:1px solid var(--line);border-radius:10px;color:var(--accent);font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+.kcomp svg{width:16px;height:16px;transform:rotate(90deg);transition:transform .15s}
+.kcomp.on svg{transform:rotate(-90deg)}
+.kclist{margin-top:6px}
+.kcnone{margin-top:16px;text-align:center}
+/* Excluir lançamento discreto: texto vermelho, sem caixa (pesa menos que o Salvar e evita toque sem querer) */
+#sheet #fDel{background:none;border:0;color:var(--bad);font-size:14px;font-weight:500;min-height:44px;margin-top:4px}
+/* Lançamentos: cabeçalho enxuto */
+.xact{margin-top:8px}
+.xact .chip span{margin-left:4px;opacity:.75}
+.xact .xlimpa{background:none;border-color:transparent;color:var(--accent)}
+.xfp .xrow{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+/* resumo que filtra: o lado escolhido ganha contorno de destaque */
+#view-list .lres .bal-it.xtog{cursor:pointer;border-radius:12px;border:1px solid transparent}
+#view-list .lres .bal-it.xtog.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
