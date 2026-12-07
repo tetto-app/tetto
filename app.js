@@ -637,7 +637,8 @@ function renderHome(){
   S.contas.forEach(function(c){var v=saldoConta(c.id);
     if(c.tipo==='conta'||c.tipo==='carteira'){tc+=v;rows+=simpleRow(contaIcon(c),'var(--accent)',c.nome,'',money(v),v<0?'neg':'','data-act="gerir1" data-id="'+c.id+'" aria-label="Editar '+esc(c.nome)+'"')}
     else if(c.tipo==='invest'){ti+=v;irows+=simpleRow(contaIcon(c),'#34d399',c.nome,'',money(v),'','data-act="gerir1" data-id="'+c.id+'" aria-label="Abrir '+esc(c.nome)+'"')}});
-  h+='<div class="card"><div class="ttl">Onde está meu dinheiro</div>'+rows+irows+
+  /* subtítulos Contas / Investimentos: o grupo se reconhece sem depender do nome (só aparecem se o grupo tem itens) */
+  h+='<div class="card"><div class="ttl">Onde está meu dinheiro</div>'+(rows?'<div class="lbl">Contas</div>'+rows:'')+(irows?'<div class="lbl">Investimentos</div>'+irows:'')+
     '<div class="grid2 addbtns"><button type="button" class="btn newg sm" data-act="addconta">+ Conta</button><button type="button" class="btn newg sm" data-act="addinv">+ Investimento</button></div></div>'+
     '<div class="rodape"><div class="row sp"><span>Em contas</span><b class="'+(tc<0?'neg':'')+'">'+money(tc)+'</b></div>'+
     '<div class="row sp"><span>Investido</span><b>'+money(ti)+'</b></div>'+
