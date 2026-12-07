@@ -100,7 +100,13 @@ var SVGI=(function(){var c=function(x,y,r){return'<circle cx="'+x+'" cy="'+y+'" 
 '💸':'<rect x="2" y="9" width="20" height="12" rx="2"/>'+c(12,15,2.5)+p('M12 2v5M9.5 4.5L12 2l2.5 2.5'),
 '📑':p('M6 3h9l4 4v14H6zM15 3v4h4M9.5 17.5l5-7')+c(10,11,1.2)+c(14,17,1.2),
 '•':c(12,12,2)},o={};Object.keys(m).forEach(function(k){o[k.replace(/\uFE0F/g,'')]=m[k]});return o})();
-function svgI(e){var m=SVGI[String(e||'').replace(/\uFE0F/g,'')];return m?'<svg class="si" viewBox="0 0 24 24" aria-hidden="true">'+m+'</svg>':'<span class="sie">'+esc(e)+'</span>'}
+/* bancos: círculo com a cor do banco e as iniciais (sem logo, sem direitos de marca); ícone salvo como "b:chave" */
+var BANCOS={nu:['Nubank','Nu','#820AD1','#fff'],itau:['Itaú','It','#EC7000','#12285F'],brad:['Bradesco','Br','#CC092F','#fff'],bb:['Banco do Brasil','BB','#FCF800','#0038A8'],
+  cx:['Caixa','Cx','#005CA9','#fff'],san:['Santander','Sa','#EC0000','#fff'],inter:['Inter','In','#FF7A00','#fff'],c6:['C6 Bank','C6','#242424','#fff'],
+  pp:['PicPay','Pp','#11C76F','#fff'],mp:['Mercado Pago','MP','#00B1EA','#fff'],btg:['BTG Pactual','BTG','#0B2D59','#fff'],xp:['XP','XP','#111111','#fff'],
+  sicr:['Sicredi','Si','#3FA110','#fff'],sicb:['Sicoob','Sc','#003641','#7DB61C'],neon:['Neon','Ne','#0FB4E8','#fff']};
+function bancoI(e){var b=/^b:/.test(e)&&BANCOS[e.slice(2)];return b?'<span class="bnk'+(b[1].length>2?' b3':'')+'" style="--bk:'+b[2]+';--bt:'+b[3]+'" aria-hidden="true">'+esc(b[1])+'</span>':''}
+function svgI(e){var bk=bancoI(String(e||''));if(bk)return bk;var m=SVGI[String(e||'').replace(/\uFE0F/g,'')];return m?'<svg class="si" viewBox="0 0 24 24" aria-hidden="true">'+m+'</svg>':'<span class="sie">'+esc(e)+'</span>'}
 var CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
 
 /* ---------- utilidades ---------- */
@@ -1393,6 +1399,8 @@ function renderPicker(){
   $('#pkIco').innerHTML=svgI(icon);$('#pkIco').style.setProperty('--cc',cor);$('#pkName').textContent=t.nome;
   $('#pkColorBox').hidden=true;$('#pkTitle').textContent='Ícone';
   if(isCat)$('#pkColors').innerHTML=COLORS.map(function(c){return'<button type="button" class="colorb'+(c===t.cor?' on':'')+'" data-cor="'+c+'" style="background:'+c+'" aria-label="Cor '+c+'"></button>'}).join('');
+  $('#pkBkL').hidden=$('#pkBk').hidden=isCat;
+  if(!isCat)$('#pkBk').innerHTML=Object.keys(BANCOS).map(function(k){var x='b:'+k;return'<button type="button" class="'+(x===icon?'on':'')+'" data-ic="'+x+'" aria-label="'+esc(BANCOS[k][0])+'">'+bancoI(x)+'<span>'+esc(BANCOS[k][0])+'</span></button>'}).join('');
   $('#pkGrid').innerHTML=ICONS.map(function(x){return'<button type="button" class="'+(x===icon?'on':'')+'" data-ic="'+x+'" aria-label="'+x+'">'+svgI(x)+'</button>'}).join('');
 }
 function openPicker(kind,i){
@@ -1401,7 +1409,7 @@ function openPicker(kind,i){
   history.pushState({sheet:1},'');
 }
 function pickerChanged(){save();reindex();render()}
-$('#pkGrid').addEventListener('click',function(e){var b=e.target.closest('[data-ic]');if(!b||!pk)return;pkTarget().icon=b.dataset.ic;pickerChanged();closeSheet()});
+['#pkGrid','#pkBk'].forEach(function(id){$(id).addEventListener('click',function(e){var b=e.target.closest('[data-ic]');if(!b||!pk)return;pkTarget().icon=b.dataset.ic;pickerChanged();closeSheet()})});
 $('#pkColors').addEventListener('click',function(e){var b=e.target.closest('[data-cor]');if(!b||!pk)return;pkTarget().cor=b.dataset.cor;pickerChanged();renderPicker()});
 $('#pkDone').addEventListener('click',function(){closeSheet()});
 

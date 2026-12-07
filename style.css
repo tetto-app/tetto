@@ -880,3 +880,15 @@ nav button.bkdot::after{content:'';position:absolute;top:9px;left:calc(50% + 9px
 /* resumo que filtra: o lado escolhido ganha contorno de destaque */
 #view-list .lres .bal-it.xtog{cursor:pointer;border-radius:12px;border:1px solid transparent}
 #view-list .lres .bal-it.xtog.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+/* bancos: círculo na cor do banco com as iniciais (fica no lugar do círculo cinza do ícone) */
+.bnk{flex:0 0 auto;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--bk);color:var(--bt);font-size:13px;font-weight:700;letter-spacing:-.3px;line-height:1;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 10%,transparent)}
+.bnk.b3{font-size:10.5px}
+span.ico:has(.bnk),button.ico:has(.bnk),.selic:has(.bnk){background:none!important;width:38px!important;height:38px!important;border-radius:50%!important;place-items:center!important;min-height:0}
+.ex span.ico:has(.bnk){width:36px!important;height:36px!important}
+.selic:has(.bnk){width:34px!important;height:34px!important}
+.selic .bnk{width:34px;height:34px;font-size:12px}
+.selic .bnk.b3{font-size:10px}
+.pkbk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 4px}
+.pkbk button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 2px 8px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);font:inherit;font-size:11px;cursor:pointer;min-width:0}
+.pkbk button span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pkbk button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 25%,transparent)}
