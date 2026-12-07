@@ -104,7 +104,8 @@ var SVGI=(function(){var c=function(x,y,r){return'<circle cx="'+x+'" cy="'+y+'" 
 var BANCOS={nu:['Nubank','Nu','#820AD1','#fff'],itau:['Itaú','It','#EC7000','#12285F'],brad:['Bradesco','Br','#CC092F','#fff'],bb:['Banco do Brasil','BB','#FCF800','#0038A8'],
   cx:['Caixa','Cx','#005CA9','#fff'],san:['Santander','Sa','#EC0000','#fff'],inter:['Inter','In','#FF7A00','#fff'],c6:['C6 Bank','C6','#242424','#fff'],
   pp:['PicPay','Pp','#11C76F','#fff'],mp:['Mercado Pago','MP','#00B1EA','#fff'],btg:['BTG Pactual','BTG','#0B2D59','#fff'],xp:['XP','XP','#111111','#fff'],
-  sicr:['Sicredi','Si','#3FA110','#fff'],sicb:['Sicoob','Sc','#003641','#7DB61C'],neon:['Neon','Ne','#0FB4E8','#fff']};
+  sicr:['Sicredi','Si','#3FA110','#fff'],sicb:['Sicoob','Sc','#003641','#7DB61C'],neon:['Neon','Ne','#0FB4E8','#fff'],
+  porto:['Porto Seguro','PS','#0046C0','#fff']};
 function bancoI(e){var b=/^b:/.test(e)&&BANCOS[e.slice(2)];return b?'<span class="bnk'+(b[1].length>2?' b3':'')+'" style="--bk:'+b[2]+';--bt:'+b[3]+'" aria-hidden="true">'+esc(b[1])+'</span>':''}
 function svgI(e){var bk=bancoI(String(e||''));if(bk)return bk;var m=SVGI[String(e||'').replace(/\uFE0F/g,'')];return m?'<svg class="si" viewBox="0 0 24 24" aria-hidden="true">'+m+'</svg>':'<span class="sie">'+esc(e)+'</span>'}
 var CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
