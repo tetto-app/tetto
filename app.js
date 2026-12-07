@@ -1196,14 +1196,13 @@ function projCats(MS){
 var bGrp='all';
 /* filtros do Orçamento (Tudo e cada faixa) */
 var BGN={all:'Tudo',r:'Receitas',n:'Necessidades',d:'Desejos',p:'Poupança'};
-function filtrosOrc(){return'<div class="chips scroll" style="margin-top:4px">'+['all','n','d','p'].map(function(k){return'<button type="button" class="chip'+(bGrp===k?' on':'')+'" data-bg="'+k+'">'+BGN[k]+'</button>'}).join('')+'</div>'}
+function filtrosOrc(){return'<div class="chips scroll" style="margin-top:4px">'+['all','n','d','p','r'].map(function(k){return'<button type="button" class="chip'+(bGrp===k?' on':'')+'" data-bg="'+k+'">'+BGN[k]+'</button>'}).join('')+'</div>'}
 /* Orçamento = planejar: cada faixa com o limite, a soma dos tetos e as categorias; o acompanhamento fica no Início */
 function orcHTML(){
-  if(bGrp==='r')bGrp='all';/* receitas não ficam no Orçamento */
   var a=agg(cur),R=S.config.rule,rec=a.rec+a.recP,h='',dc=S.cats.filter(function(c){return c.tipo==='d'});
   h+=filtrosOrc();
-  h+='<div class="note rnote">'+(rec>0?'Receita do mês '+money(rec)+' · ':'')+'valores valem a partir de '+esc(ymLabel(cur).toLowerCase())+'</div>';
-  if(!(rec>0))h+='<div class="note">Lance a receita do mês para ver o limite de cada faixa.</div>';
+  if(bGrp!=='r'){h+='<div class="note rnote">'+(rec>0?'Receita do mês '+money(rec)+' · ':'')+'valores valem a partir de '+esc(ymLabel(cur).toLowerCase())+'</div>';
+  if(!(rec>0))h+='<div class="note">Lance a receita do mês para ver o limite de cada faixa.</div>'}
   ['n','d','p'].forEach(function(g){
     if(bGrp!=='all'&&bGrp!==g)return;
     var cats=dc.filter(function(c){return(c.grupo||'d')===g}),alvo=R[g]/100*rec,plan=0,P=g==='p';
@@ -1221,6 +1220,11 @@ function orcHTML(){
     if(!cats.length)h+='<div class="empty">Nenhuma categoria nesta faixa.</div>';
     h+='<button type="button" class="onew" data-act="addcat" data-t="d" data-g="'+g+'">+ Nova categoria</button></div>';
   });
+  /* categorias de receita: só nome e ícone (receita não tem teto) */
+  if(bGrp==='all'||bGrp==='r'){var rc=S.cats.filter(function(c){return c.tipo==='r'});
+    h+='<div class="card ocad"><div class="ochd"><span class="t">Receitas</span><span class="s">sem teto</span></div><div class="osum"><span>Categorias de entrada de dinheiro</span></div>'+
+      rc.map(function(c){return'<button type="button" class="orow" data-act="e1" data-id="'+c.id+'" aria-label="Editar '+esc(c.nome)+'"><span class="on">'+(c.icon?svgI(c.icon):'')+esc(c.nome)+'</span></button>'}).join('')+
+      '<button type="button" class="onew" data-act="addcat" data-t="r">+ Nova categoria</button></div>'}
   return h;
 }
 function renderBudget(){$('#hTitle').textContent=tituloAba();
@@ -1246,7 +1250,7 @@ vb.addEventListener('click',function(e){
   var a=b.dataset.act;
   /* tocar numa categoria abre o formulário dela; + Nova categoria abre o mesmo formulário, já na faixa */
   if(a==='e1'){var ec=catById(b.dataset.id);if(ec)catForm(ec,{orc:true});return}
-  if(a==='addcat'&&b.dataset.t==='d'){catForm(null,{tipo:'d',orc:true,g:b.dataset.g||'n'});return}
+  if(a==='addcat'){catForm(null,{tipo:b.dataset.t==='r'?'r':'d',orc:true,g:b.dataset.g||'n'});return}
 });
 
 /* ---------- migração de dados antigos (subcategorias e Fixos) ---------- */
@@ -1453,11 +1457,8 @@ function renderSheet(){
   /* lista de categorias agrupada pela faixa da regra */
   var opt=function(x){return'<option value="'+x.id+'"'+(x.id===fCat?' selected':'')+' data-ic="'+esc(x.icon)+'">'+esc(x.nome)+'</option>'};
   $('#fCats').innerHTML=fT==='d'?['n','d'].map(function(g){var L=cats.filter(function(x){return(x.grupo||'d')===g});return L.length?'<optgroup label="'+GN[g]+'">'+L.map(opt).join('')+'</optgroup>':''}).join(''):cats.map(opt).join('');
-  $('#fCatAct').innerHTML='<button type="button" class="lnk" data-cf="new">+ Nova categoria</button><button type="button" class="lnk" data-cf="edit">Editar '+esc(c.nome)+'</button>';
   updTeto();
 }
-/* links de categoria no lançamento: + Nova categoria e Editar */
-(function(){var d=document.createElement('div');d.id='fCatAct';d.className='catact';$('#fCatBox').insertBefore(d,$('#fTeto'))})();
 /* formulário único de categoria (lançamento e Orçamento): ícone, nome e faixa; no Orçamento (o.orc) também teto ou meta e Excluir */
 function catForm(c,o){
   o=o||{};var tipo=o.tipo||(c?c.tipo:fT),desp=tipo==='d',novo=!c,orc=!!o.orc;
@@ -1466,11 +1467,10 @@ function catForm(c,o){
   var FX=orc?['n','d','p']:['n','d'];if(FX.indexOf(g)<0)g='n';
   var h='<div class="cfrow"><button type="button" class="ico" id="cfIco" data-ic="'+esc(ic)+'" aria-label="Trocar ícone">'+svgI(ic)+'</button>'+
     '<label class="cfl cfn">Nome<input id="cfNome" maxlength="30" enterkeyhint="done" value="'+esc(nome)+'" placeholder="'+(desp?'Ex.: Pet':'Ex.: Freelas')+'"></label>'+
-    (desp&&orc?'<label class="cfl cft"><span id="cfTetoL">'+(g==='p'?'Meta':'Teto')+'/mês</span><input id="cfTeto" inputmode="decimal" enterkeyhint="done" value="'+esc(tv)+'" placeholder="0,00"></label>':'')+'</div>'+
+    (desp?'<label class="cfl cft"><span id="cfTetoL">'+(g==='p'?'Meta':'Teto')+'/mês</span><input id="cfTeto" inputmode="decimal" enterkeyhint="done" value="'+esc(tv)+'" placeholder="0,00"></label>':'')+'</div>'+
     '<div class="emogrid cfgrid" id="cfGrid" hidden>'+ICONS.map(function(x){return'<button type="button" class="'+(x===ic?'on':'')+'" data-ci="'+x+'" aria-label="'+x+'">'+svgI(x)+'</button>'}).join('')+'</div>'+
     (desp?'<label class="cfl cfgl">Faixa da regra<select id="cfGs">'+FX.map(function(k){return'<option value="'+k+'"'+(k===g?' selected':'')+'>'+GN[k]+'</option>'}).join('')+'</select></label>':'')+
-    (desp&&orc?'<div class="s cfvale">'+(g==='p'?'Meta':'Teto')+' vale a partir de '+esc(ymLabel(cur).toLowerCase())+'.</div>':'')+
-    (desp&&novo&&!orc?'<div class="s" style="margin-top:10px">O teto você define depois, na aba Orçamento.</div>':'');
+    (desp?'<div class="s cfresta" id="cfResta" data-id="'+(c?c.id:'')+'"></div><div class="s cfvale">'+(g==='p'?'Meta':'Teto')+' vale a partir de '+esc(ymLabel(cur).toLowerCase())+(orc?'':'; é opcional e pode ser mudado no Orçamento')+'.</div>':'');
   var B=[{t:'Salvar',cls:'primary',v:'ok'}];if(orc&&!novo)B.push({t:'Excluir categoria',cls:'ghost dz',v:'rm'});
   dialog(novo?(desp?'Nova categoria de despesa':'Nova categoria de receita'):'Editar categoria',{html:h},B,function(v){
     if(v==='rm'){rmCat(c);return}
@@ -1484,11 +1484,23 @@ function catForm(c,o){
     else{c.nome=nm;c.icon=ni;if(desp)c.grupo=gg}
     if(ti){var tn=parseNum(tvs);setBase(c.subs[0],cur,isNaN(tn)||tn<0?0:tn)}
     reindex();save();
-    if(orc)render();else{fCat=c.id;fSub=null;renderSheet()}
+    if(orc)render();else{if(novo){fCat=c.id;fSub=null}renderSheet()}
     toast(novo?'Categoria criada':'Categoria atualizada');
   });
+  updResta();
   setTimeout(function(){var i=$('#cfNome');if(i&&novo)i.focus()},50);
 }
+/* no formulário de categoria: quanto resta na faixa da regra, já contando o teto digitado */
+function updResta(){
+  var el=$('#cfResta'),gs=$('#cfGs');if(!el||!gs)return;
+  var g=gs.value,a=agg(cur),rec=a.rec+a.recP,P=g==='p';
+  if(!(rec>0)){el.innerHTML='Lance a receita do mês para ver quanto resta em '+GN[g]+'.';return}
+  var alvo=S.config.rule[g]/100*rec,plan=0,id=el.dataset.id,tv=parseNum($('#cfTeto')?$('#cfTeto').value:'');
+  S.cats.forEach(function(x){if(x.tipo==='d'&&(x.grupo||'d')===g&&x.id!==id)plan+=catCap(x,cur)});
+  var r=alvo-plan-(isNaN(tv)?0:tv);
+  el.innerHTML=GN[g]+': '+(P?(r>0.005?'falta <b class="warn">'+money(r)+'</b> para a meta':'<b class="ok">meta coberta</b>'):(r>=-0.005?'resta <b class="ok">'+money(r)+'</b> para distribuir':'passa <b class="bad">'+money(-r)+'</b> do limite'));
+}
+$('#dlgM').addEventListener('input',function(e){if(e.target.id==='cfTeto')updResta()});
 /* excluir categoria (apaga também os lançamentos dela, com confirmação) */
 function rmCat(c){
   if(S.cats.filter(function(x){return x.tipo===c.tipo}).length<=1){info('Não dá para excluir','É preciso ter pelo menos uma categoria de '+(c.tipo==='d'?'despesa':'receita')+'.');return}
@@ -1496,14 +1508,13 @@ function rmCat(c){
   ask('Excluir "'+c.nome+'"?','A categoria será apagada.'+(n?' Os '+n+' lançamentos dela também.':''),'Excluir',function(){
     S.cats.splice(S.cats.indexOf(c),1);S.lanc=S.lanc.filter(function(l){return l.cat!==c.id});S.recs=S.recs.filter(function(r){return r.cat!==c.id});reindex();save();$('#fab').hidden=false;render();toast('Categoria excluída')});
 }
-$('#fCatBox').addEventListener('click',function(e){var b=e.target.closest('[data-cf]');if(!b)return;catForm(b.dataset.cf==='new'?null:catById(fCat),{tipo:fT})});
 $('#dlgM').addEventListener('click',function(e){
   if(e.target.closest('#cfIco')){var gr=$('#cfGrid');gr.hidden=!gr.hidden;return}
   var ci=e.target.closest('[data-ci]');if(ci){var bi=$('#cfIco');bi.dataset.ic=ci.dataset.ci;bi.innerHTML=svgI(ci.dataset.ci);$('#cfGrid').querySelectorAll('[data-ci]').forEach(function(x){x.classList.toggle('on',x===ci)});$('#cfGrid').hidden=true;return}
 });
 /* faixa da regra escolhida na lista: Poupança usa "Meta" em vez de "Teto" */
 $('#dlgM').addEventListener('change',function(e){if(e.target.id!=='cfGs')return;
-  var tl=$('#cfTetoL'),vl=document.querySelector('.cfvale'),pm=e.target.value==='p'?'Meta':'Teto';if(tl)tl.textContent=pm+'/mês';if(vl)vl.textContent=vl.textContent.replace(/^(Meta|Teto)/,pm)});
+  var tl=$('#cfTetoL'),vl=document.querySelector('.cfvale'),pm=e.target.value==='p'?'Meta':'Teto';if(tl)tl.textContent=pm+'/mês';if(vl)vl.textContent=vl.textContent.replace(/^(Meta|Teto)/,pm);updResta()});
 /* parcelamento: valor informado é o total da compra; mostra quanto fica cada parcela */
 $('#fParc').innerHTML='<option value="1">À vista (1x)</option>'+Array.from({length:23},function(_,i){return'<option value="'+(i+2)+'">'+(i+2)+'x</option>'}).join('');
 /* teto da categoria no mês do lançamento: quanto fica com este gasto e quanto ainda resta */
@@ -1802,20 +1813,26 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
 /* listas dos campos do +: abre a lista do app (de baixo para cima, com grupos e ✓) em vez da do sistema */
 function selNome(lb){var c=lb.cloneNode(true);c.querySelectorAll('select,input,.s').forEach(function(x){x.remove()});return c.textContent.trim()}
 function selSheet(sel){
-  var lb=sel.closest('label'),cur=sel.value;
+  var lb=sel.closest('label'),cur=sel.value,cat=sel.id==='fCats';
   var it=function(o){var on=o.value===cur,ic=o.dataset.ic||'',tx=o.textContent,mm=!ic&&tx.match(/^(\S+)\s+(.+)$/);if(mm&&/\p{Extended_Pictographic}|⇄/u.test(mm[1])){ic=mm[1];tx=mm[2]}
-    return'<button type="button" class="seli'+(on?' on':'')+'" data-v="'+esc(o.value)+'"'+(o.disabled?' disabled':'')+'><span class="seln">'+(ic?'<span class="selic">'+svgI(ic)+'</span>':'')+'<span>'+esc(tx)+'</span></span>'+(on?'<b>✓</b>':'')+'</button>'};
+    return'<button type="button" class="seli'+(on?' on':'')+'" data-v="'+esc(o.value)+'"'+(o.disabled?' disabled':'')+'><span class="seln">'+(ic?'<span class="selic">'+svgI(ic)+'</span>':'')+'<span>'+esc(tx)+'</span></span>'+(on?'<b>✓</b>':'')+(cat?'<span class="selpen" aria-hidden="true"><svg class="si" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></span>':'')+'</button>'};
   var h='<div class="selbox" role="dialog" aria-modal="true" aria-label="'+esc(lb?selNome(lb):'Escolher')+'"><div class="grab"></div><h3>'+esc(lb?selNome(lb):'Escolher')+'</h3><div class="sellist">';
   Array.prototype.forEach.call(sel.children,function(ch){
     if(ch.tagName==='OPTGROUP'){if(!ch.children.length)return;h+='<div class="selg">'+esc(ch.label)+'</div>';Array.prototype.forEach.call(ch.children,function(o){h+=it(o)})}
     else h+=it(ch);
   });
+  /* lista de categorias do lançamento: criar ou editar ali mesmo, sem poluir o formulário */
+  if(cat)h+='<div class="selcat"><button type="button" class="onew" data-cnew="1">+ Nova categoria</button><button type="button" class="onew" data-ced="1">Editar</button></div>';
   var ov=document.createElement('div');ov.className='selov';ov.innerHTML=h+'</div></div>';document.body.appendChild(ov);
   var fecha=function(){ov.classList.remove('on');document.removeEventListener('keydown',esc1,true);setTimeout(function(){ov.remove()},200);sel.focus()};
   var esc1=function(e){if(e.key==='Escape'){e.stopPropagation();e.preventDefault();fecha()}};
   document.addEventListener('keydown',esc1,true);
   requestAnimationFrame(function(){ov.classList.add('on');var o=ov.querySelector('.seli.on');if(o)o.scrollIntoView({block:'center'});else{var f=ov.querySelector('.seli');if(f)f.focus()}});
-  ov.addEventListener('click',function(e){var b=e.target.closest('.seli');
+  ov.addEventListener('click',function(e){
+    if(e.target.closest('[data-cnew]')){fecha();catForm(null,{tipo:fT});return}
+    var ce=e.target.closest('[data-ced]');if(ce){var ed=ov.classList.toggle('ed');ce.textContent=ed?'Concluir':'Editar';ov.querySelector('h3').textContent=ed?'Toque para editar':selNome(lb);return}
+    if(cat&&ov.classList.contains('ed')){var bc=e.target.closest('.seli');if(bc){var cc=catById(bc.dataset.v);fecha();if(cc)catForm(cc,{tipo:fT})}return}
+    var b=e.target.closest('.seli');
     if(b){if(b.dataset.v!==sel.value){sel.value=b.dataset.v;sel.dispatchEvent(new Event('change',{bubbles:true}))}fecha();return}
     if(e.target===ov)fecha()});
 }

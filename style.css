@@ -551,8 +551,6 @@ label:has(>select){cursor:pointer}
 .gdsub{padding-left:12px}
 .gdsub .gdr{font-size:13px}
 /* criar/editar categoria dentro do lançamento */
-.catact{display:flex;justify-content:space-between;gap:12px;margin:-4px 2px 8px}
-.catact .lnk{background:none;border:0;padding:6px 0;color:var(--accent);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
 .cfl{display:block;font-size:13px;color:var(--muted);margin-top:10px;text-align:left}
 .cfl input{display:block;width:100%;margin-top:6px}
 #dlgM .seg{margin-top:6px}
@@ -809,7 +807,9 @@ nav button.bkdot::after{content:'';position:absolute;top:9px;left:calc(50% + 9px
 #dlg:has(.cfrow) .cfrow .ico{width:35px;height:35px;color:var(--text)}
 #dlg:has(.cfrow) .cfrow .ico .si{width:17px;height:17px}
 #dlg:has(.cfrow) .cfrow label.cfl{font-size:0;color:transparent}
-#dlg:has(.cfrow) .cfrow #cfTetoL{display:none}
+/* rótulo pequeno acima do valor: todo número com rótulo */
+#dlg:has(.cfrow) .cfrow #cfTetoL{display:block;font-size:11px;line-height:1;color:var(--muted);text-align:right;margin-bottom:2px}
+#dlg:has(.cfrow) .cfrow .cft input{min-height:30px}
 #dlg:has(.cfrow) .cfrow .cfl input{margin:0;min-height:40px;font-size:15px;color:var(--text)}
 #dlg:has(.cfrow) .cfrow .cfn input{font-weight:400}
 #dlg:has(.cfrow) .cfrow .cft{flex:0 0 120px}
@@ -854,3 +854,14 @@ nav button.bkdot::after{content:'';position:absolute;top:9px;left:calc(50% + 9px
 /* Início, cartões: mesma cor de destaque do painel da aba Cartões */
 .kdt b{font-weight:600}.kdt b.warn{color:var(--warn)}.kdt b.acc{color:var(--accent)}
 .kdt .late,.kdt .ok{font-weight:600}
+/* fim da lista de categorias do lançamento: + Nova categoria e Editar (contorno, como os botões secundários) */
+.selcat{display:flex;gap:10px;margin:14px 0 6px}
+.selcat .onew{flex:1;min-height:42px;margin:0;padding:0;border:1px solid var(--line);border-radius:10px;font-weight:500}
+.selpen{display:none;color:var(--muted)}
+.selpen .si{width:18px;height:18px}
+.selov.ed .selpen{display:block}
+.selov.ed .seli b{display:none}
+.selov.ed .seli.on{font-weight:inherit}
+/* formulário de categoria: quanto resta na faixa da regra */
+#dlg:has(.cfrow) .cfresta{margin-top:10px;font-size:13px}
+#dlg:has(.cfrow) .cfresta b{font-weight:600}
