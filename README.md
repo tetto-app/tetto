@@ -23,7 +23,7 @@ Feito para o celular, com tema **escuro ou claro**, e funciona **sem internet** 
 | **Orçamento** | **Tetos** de cada categoria por faixa da regra, **Histórico** dos meses passados e **Projeção** dos próximos. |
 | **Ajustes** | Regra, tema, moeda, backup e exportação. |
 
-Cada coisa se edita onde aparece: tocar numa conta, cartão ou categoria abre a edição dela.
+Cada coisa se edita onde aparece: tocar numa conta, cartão ou categoria abre a edição dela. O olhinho no topo esconde os valores em todas as abas (a escolha fica salva no aparelho).
 
 ## O que o app faz
 

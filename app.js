@@ -278,7 +278,10 @@ function save(){fatSitC={};try{localStorage.setItem(KEY,JSON.stringify(S))}catch
 /* ---------- moeda ---------- */
 var nfCache={};
 function nf(){var c=S.config.currency;if(!nfCache[c]){try{nfCache[c]=new Intl.NumberFormat('pt-BR',{style:'currency',currency:c})}catch(e){nfCache[c]=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'})}}return nfCache[c]}
-function money(n){return nf().format(n||0)}
+/* olhinho: esconde os valores na tela (preferência deste aparelho, fora dos dados e do backup) */
+var OCULTO_KEY='tetto.oculto';
+function oculto(){try{return localStorage.getItem(OCULTO_KEY)==='1'}catch(e){return false}}
+function money(n){return oculto()?curSym()+' •••••':nf().format(n||0)}
 function curSym(){var p=nf().formatToParts(0).filter(function(x){return x.type==='currency'})[0];return p?p.value:''}
 
 /* ---------- índices e cálculos ---------- */
@@ -1104,7 +1107,7 @@ vk.addEventListener('click',function(e){
 vk.addEventListener('input',contaInput);
 
 /* ---------- Orçamento: tetos e análise ---------- */
-function shortMoney(n){var a=Math.abs(n),s=a>=1e6?(a/1e6).toFixed(1).replace('.',',')+' mi':a>=1000?(a/1000).toFixed(a>=1e4?0:1).replace('.',',')+' mil':String(Math.round(a));return(n<0?'-':'')+s}
+function shortMoney(n){if(oculto())return'•••';var a=Math.abs(n),s=a>=1e6?(a/1e6).toFixed(1).replace('.',',')+' mi':a>=1000?(a/1000).toFixed(a>=1e4?0:1).replace('.',',')+' mil':String(Math.round(a));return(n<0?'-':'')+s}
 function scName(sc){
   if(sc==='k:all')return'cartões';
   if(sc.charAt(0)==='k'){var ck=contaById(sc.slice(2));return ck?(/cart/i.test(ck.nome)?ck.nome:'cartão '+ck.nome):'cartões'}
@@ -1824,8 +1827,12 @@ function setTab(t){
   render();window.scrollTo(0,0);
 }
 document.querySelectorAll('nav button').forEach(function(b){b.addEventListener('click',function(){if(b.dataset.tab==='cards')kSel=null;setTab(b.dataset.tab)})});
+/* olhinho no topo: vale em todas as abas */
+function renderOlho(){var b=$('#olho');if(!b)return;var OC=oculto();b.setAttribute('aria-pressed',String(OC));b.setAttribute('aria-label',OC?'Mostrar valores':'Ocultar valores');
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(OC?'<path d="M2 12s3.5-7 10-7c2 0 3.7.6 5.1 1.5M22 12s-3.5 7-10 7c-2 0-3.7-.6-5.1-1.5"/><path d="M3 3l18 18"/>':'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')+'</svg>'}
+$('#olho').addEventListener('click',function(){try{localStorage.setItem(OCULTO_KEY,oculto()?'0':'1')}catch(_){}render();if($('#msheet').classList.contains('on'))renderGerir()});
 function render(){
-  renderHeader();
+  renderHeader();renderOlho();
   $('nav [data-tab=more]').classList.toggle('bkdot',!!bkAtraso());
   if(tab==='home')renderHome();else if(tab==='list')renderList();else if(tab==='cards')renderCards();else if(tab==='budget')renderBudget();else renderMore();
   syncVoltar();
