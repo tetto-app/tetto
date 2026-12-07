@@ -918,11 +918,11 @@ function isoAdd(d,n){var x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);retu
 function faturasCard(){
   var cards=S.contas.filter(function(c){return c.tipo==='cartao'});
   if(!cards.length)return '';
-  var tot=0,rows='';
+  var tot=0,totF=0,tAtr=0,rows='';
   cards.forEach(function(c){
     var fy=fechaDoVenc(c,cur),atr=0,fa0;
     if(cur===ymNow()){fa0=fechaDoVenc(c,ymAdd(cur,-1));atr=Math.max(0,faturaTotal(c,fa0)-pagoDe(c,fa0));if(atr<=0.005)atr=0}
-    var tt=faturaTotal(c,fy),falta=Math.max(0,tt-pagoDe(c,fy)),w=sitPalavra(situacaoFatura(c,fy)),d=datasFatura(c,fy);tot+=falta+atr;
+    var tt=faturaTotal(c,fy),falta=Math.max(0,tt-pagoDe(c,fy)),w=sitPalavra(situacaoFatura(c,fy)),d=datasFatura(c,fy);tot+=falta+atr;totF+=tt;tAtr+=atr;
     var paga=tt>0&&falta<=0.005,late=w==='atrasada'&&!paga,dl;
     /* uma data só: a própria data diz a situação (fecha em = aberta, vence em = fechada) */
     if(paga)dl='<span class="ok">paga</span>';
@@ -933,7 +933,9 @@ function faturasCard(){
     rows+=simpleRow(contaIcon(c),'var(--accent)',c.nome,'',val,'kv','data-act="vcard" data-id="'+c.id+'" aria-label="Ver fatura de '+esc(c.nome)+'"');
   });
   return '<div class="card"><div class="ttl">Cartões de crédito</div>'+rows+'</div>'+
-    '<div class="rodape"><div class="row sp"><span>Falta pagar nas faturas</span><b class="'+(tot>0?'neg':'')+'">'+money(tot)+'</b></div></div>';
+    /* rodapé como o das contas: o total das faturas do mês e, em destaque, quanto ainda falta pagar */
+    '<div class="rodape"><div class="row sp"><span>Total das faturas do mês</span><b>'+money(totF)+'</b></div>'+
+    '<div class="row sp rtot"><span>Falta pagar nas faturas'+(tAtr?' (com atrasadas)':'')+'</span><b class="'+(tot>0?'neg':'')+'">'+money(tot)+'</b></div></div>';
 }
 function datasFatura(c,fy){
   var vy=vencYM(c,fy),fe=fy+'-'+pad(c.fecha?fechaDia(c,fy):daysIn(fy)),ve=vy+'-'+pad(Math.min(c.vence||daysIn(vy),daysIn(vy)));
