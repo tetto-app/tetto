@@ -900,3 +900,10 @@ span.ico:has(.bnk),button.ico:has(.bnk),.selic:has(.bnk){background:none!importa
 .htop{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #olho{background:none;border:0;padding:0;margin:-8px -8px -8px 0;width:44px;height:44px;display:grid;place-items:center;color:var(--muted);cursor:pointer}
 #olho svg{width:22px;height:22px;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* listas mais arejadas (como o Mobills): sem linha entre os dias; +4px em cima e embaixo de cada item em todas as listas */
+.dsep{border-top:0}
+.xlist .ex{padding:13px 0}
+.olin{padding:13px 0}
+#view-cards .ex{padding:12px 0}
+.ocad .orow{padding:11px 0}
+.khead{min-height:56px}
