@@ -433,7 +433,11 @@ button.ico::after{background:var(--card2);color:var(--muted);border:1px solid va
 /* campo "no banco hoje": igual aos demais campos (estilo Mobills: sem caixa, placeholder discreto) */
 form.upd.fbox label>input{flex:1;min-height:44px;margin:0;padding:0 2px;background:none;border:0;border-radius:0;font-weight:600}
 /* situação do lançamento em um ícone: ✓ verde = pago/recebido; anel = pendente (vermelho se atrasado) */
-.aw:has(.sti){flex-direction:row;align-items:center;gap:8px}
+/* situação embaixo do valor (como o Mobills): valor sozinho na 1ª linha, ícones na altura da linha de detalhes */
+.aw:has(.sti){flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 6px;max-width:50%}
+.aw:has(.sti)>.a{flex:0 0 100%;text-align:right}
+.aw .sti{width:14px;height:14px}
+.aw .stc{width:15px;height:11px}
 .sti{display:inline-block;width:16px;height:16px;border-radius:50%;flex:0 0 auto;box-sizing:border-box}
 .sti.ok{background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.2 8.3l2.4 2.4 5-5.2' fill='none' stroke='%230f1115' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
 /* lista de lançamentos: sem linha entre os itens de um mesmo dia (menos poluição); um pouco mais de respiro no lugar */
