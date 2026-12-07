@@ -1047,10 +1047,12 @@ $('#psheet').addEventListener('click',function(e){
 });
 function pagarFatura(cid,fy){var c=contaById(cid);if(!c)return;var pp=pendPagFat(c,fy);
   if(!pp.length){openSheet(null,'t',{para:c.id,desc:'Pagamento da fatura',fat:fy});return}
-  var tot=pp.reduce(function(t,l){return t+l.valor},0);
-  dialog('Já existe pagamento pendente','Esta fatura já tem '+(pp.length>1?pp.length+' pagamentos pendentes':'um pagamento pendente')+' de '+money(tot)+'. Marcar como pago?',[{t:'Marcar como pago',cls:'primary',v:'ok'},{t:'Lançar outro pagamento',cls:'ghost',v:'novo'},{t:'Cancelar',cls:'ghost',v:false}],function(v){
+  var tot=pp.reduce(function(t,l){return t+l.valor},0),nms=[];
+  pp.forEach(function(l){var co=contaById(l.conta),n=co?co.nome:'?';if(nms.indexOf(n)<0)nms.push(n)});
+  /* pagar com outra conta SUBSTITUI o pendente (senão ele fica sobrando em Pendentes e a fatura conta como paga duas vezes) */
+  dialog('Já existe pagamento pendente','Esta fatura já tem '+(pp.length>1?pp.length+' pagamentos pendentes':'um pagamento pendente')+' de '+money(tot)+' pela '+nms.join(' e ')+'. Marcar como pago? Se pagar com outra conta, '+(pp.length>1?'os pendentes serão substituídos.':'o pendente será substituído.'),[{t:'Marcar como pago',cls:'primary',v:'ok'},{t:'Pagar com outra conta',cls:'ghost',v:'novo'},{t:'Cancelar',cls:'ghost',v:false}],function(v){
     if(v==='ok'){pp.forEach(function(l){delete l.pend;if(l.data>todayISO())l.pg=true});save();render();toast('Marcado como pago')}
-    else if(v==='novo')openSheet(null,'t',{para:c.id,desc:'Pagamento da fatura',fat:fy})})}
+    else if(v==='novo')openSheet(null,'t',{para:c.id,desc:'Pagamento da fatura',fat:fy,subst:pp.map(function(l){return l.id})})})}
 function pagsDaFatura(c,fy){
   var hj=todayISO(),vm=vencYM(c,fy),real=function(l){return l.tipo==='t'&&l.para===c.id&&isReal(l)};
   var d=S.lanc.filter(function(l){return real(l)&&(l.fat?l.fat===fy:l.data.slice(0,7)===vm)});
@@ -1084,7 +1086,7 @@ function renderCards(){
   }else{
     if(!cards.length)h+='<div class="card"><div class="empty">Nenhum cartão cadastrado ainda.</div></div>';
     if(kSel&&!contaById(kSel))kSel=null;
-    if(cards.length>1)h+='<div class="chips scroll" style="margin-top:4px">'+[['','Todos']].concat(cards.map(function(x){return[x[0].id,x[0].nome]})).map(function(k){return'<button type="button" class="chip'+((kSel||'')===k[0]?' on':'')+'" data-ks="'+k[0]+'">'+esc(k[1])+'</button>'}).join('')+'</div>';
+    if(cards.length>1)h+='<div class="xtop"><div class="seg kseg">'+[['','Todos']].concat(cards.map(function(x){return[x[0].id,x[0].nome]})).map(function(k){return'<button type="button" class="'+((kSel||'')===k[0]?'on':'')+'" data-ks="'+k[0]+'" aria-pressed="'+((kSel||'')===k[0])+'">'+esc(k[1])+'</button>'}).join('')+'</div></div>';
     if(cards.length>1&&!kSel)h+=cardsSummary(cards.map(function(x){return x[0]}));
     if(kSel)cards=cards.filter(function(x){return x[0].id===kSel});
     cards.forEach(function(x){var c=x[0],fy=fechaDoVenc(c,cur),pg=pagoDe(c,fy),tt=faturaTotal(c,fy),quit=tt>0&&pg>=tt-0.005,n=nLancFat(c);
@@ -1099,7 +1101,7 @@ function renderCards(){
 }
 var vk=$('#view-cards'),kAbertas={};
 vk.addEventListener('click',function(e){
-  var ks=e.target.closest('[data-ks]');if(ks){kSel=ks.dataset.ks||null;renderCards();return}
+  var ks=e.target.closest('[data-ks]');if(ks){var sl=ks.parentNode.scrollLeft;kSel=ks.dataset.ks||null;renderCards();var sg=document.querySelector('.kseg');if(sg)sg.scrollLeft=sl;return}
   var b=e.target.closest('[data-act]');if(!b)return;var a=b.dataset.act;
   if(a==='pickc'){openPicker('conta',Number(b.closest('[data-k]').dataset.k));return}
   if(a==='vedit'){var pe=S.lanc.filter(function(x){return x.id===b.dataset.id})[0];if(pe)openSheet(pe);return}
@@ -1658,6 +1660,7 @@ function calcIgual(){var v=$('#fAmount').value;if(/[+−×÷*\/xX]|.-/.test(v)){
     var r=calcExpr(v);$('#fCalcRes').textContent=/[÷×−+]/.test(v)&&!isNaN(r)?'= '+money(r):''});
   $('#fAmount').addEventListener('blur',function(){if($('#fCalc').hidden)calcIgual()});
 })();
+var fSubst=null; /* pagamentos pendentes que o novo pagamento substitui (Pagar com outra conta) */
 function openSheet(l,m,pre){
   pre=pre||{};fRecMode=null;fParMode=null;editId=l?l.id:null;fM=l?modeOf(l):m;
   var M=MODES[fM],L=l?{}:(S.last[fM]||{});
@@ -1672,7 +1675,7 @@ function openSheet(l,m,pre){
   $('#fParc').value='1';$('#fRep').value='0';$('#fRepN').value='12';
   fPago=l?!l.pend:($('#fData').value<=todayISO());fPagoMan=false;
   fRec=!!(preRep&&M.rep&&!l);$('#fRep').value=fRec?'n':'0';preRep=false;
-  fFat=l?(l.fat||null):(pre.fat||null);fRef=null;
+  fFat=l?(l.fat||null):(pre.fat||null);fRef=null;fSubst=l?null:(pre.subst||null);
   renderSheet();
   if(!l&&!(pre.valor>0))sugerirFat();
   $('#fDel').hidden=!l;
@@ -1790,6 +1793,8 @@ $('#sheet').addEventListener('submit',function(e){
   fParMode=null;
   if(o.est&&!was0){var cE=contaById(o.conta),fyE=cicloL(cE,o),xE=subIdx[o.sub];
     var msgE='Estorno: crédito na '+faturaNome(cE,fyE)+(xE?' · volta ao teto de '+xE.c.nome+' em '+ymShort(mesOrc(o)):'');}
+  if(fSubst&&!editId){var sb=fSubst;S.lanc=S.lanc.filter(function(x){return!(sb.indexOf(x.id)>=0&&x.pend)})}
+  fSubst=null;
   S.last[fM]={cat:o.cat,sub:o.sub,conta:o.conta,para:o.para};
   save();var was=editId;closeSheet();render();
   if(typeof msgE!=='undefined'&&msgE){toast(msgE);return}

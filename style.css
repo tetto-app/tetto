@@ -907,3 +907,7 @@ span.ico:has(.bnk),button.ico:has(.bnk),.selic:has(.bnk){background:none!importa
 #view-cards .ex{padding:12px 0}
 .ocad .orow{padding:11px 0}
 .khead{min-height:56px}
+/* Cartões: escolha do cartão no mesmo cabeçalho das outras abas; com muitos cartões, cada um do tamanho do nome e a fileira rola para o lado */
+.kseg{overflow-x:auto;scrollbar-width:none}
+.kseg::-webkit-scrollbar{display:none}
+.kseg button{flex:1 0 auto;padding:0 14px;white-space:nowrap}
