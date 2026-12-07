@@ -442,6 +442,17 @@ function saldoContasFim(ym,comPrev){
     else if(l.tipo==='d'&&ids[l.conta])v-=l.valor;
     else if(l.tipo==='t'){if(ids[l.conta])v-=l.valor;if(ids[l.para])v+=l.valor}
   });
+  /* previsto: as faturas que vencem até o fim do mês também saem das contas (como "Falta pagar nas faturas":
+     a do mês e a atrasada do mês anterior); o pagamento de fatura já lançado como pendente não é descontado de novo */
+  if(comPrev){var now=ymNow();
+    S.contas.forEach(function(c){if(c.tipo!=='cartao'||ym<now)return;
+      var pg=pagosFatura(c),fys={},falta=0,pend=0;
+      fys[fechaDoVenc(c,ymAdd(now,-1))]=1;
+      for(var m=now;m<=ym;m=ymAdd(m,1))fys[fechaDoVenc(c,m)]=1;
+      Object.keys(fys).forEach(function(fy){falta+=Math.max(0,faturaTotal(c,fy)-(pg[fy]||0))});
+      S.lanc.forEach(function(l){if(l.tipo==='t'&&l.para===c.id&&ids[l.conta]&&l.data<=fim&&!isReal(l))pend+=l.valor});
+      v-=Math.max(0,Math.round((falta-pend)*100)/100)});
+  }
   return v;
 }
 
