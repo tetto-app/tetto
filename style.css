@@ -849,7 +849,7 @@ nav button.bkdot::after{content:'';position:absolute;top:9px;left:calc(50% + 9px
 .kpbar>i{display:block;height:100%;background:var(--accent);border-radius:6px}
 #view-cards .khd .ico{border-radius:50%;background:var(--card2)}
 /* painel do cartão: fontes mais contidas; cada status destaca uma informação */
-.kpval{font-size:22px}
+.kpval{font-size:18px;letter-spacing:normal}
 .kpbtn{font:inherit;font-size:13px;color:var(--muted)}
 .kpst b{font-weight:600;color:var(--text)}
 .kpst b.warn{color:var(--warn)}.kpst b.bad{color:var(--bad)}
