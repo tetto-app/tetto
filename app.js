@@ -1156,6 +1156,10 @@ function trendMsg(name,a,b,prevYM,isCur,day){
   if(d>=10)return{cls:d>=25?'bad':'warn',icon:'⚠️',txt:'Atenção: as despesas'+com+' subiram '+r+'% em relação a '+pm+per+' ('+money(a-b)+' a mais).'};
   return{cls:'acc',icon:'👍',txt:Com+' estáveis em relação a '+pm+per+' ('+(d>0?'+':'')+Math.round(d)+'%).'};
 }
+/* valor completo até R$ 99.999,99; acima, resumido (cabe na coluna do mês da Regra) */
+/* "nov 2026" com o mês em largura fixa: o ano termina sempre no mesmo ponto */
+function mesAno(ym){return'<span class="mmn">'+MES3[+ym.slice(5,7)-1]+'</span>'+ym.slice(0,4)}
+function mCurta(n){return n>=1e5&&!oculto()?curSym()+' '+shortMoney(n):money(n)}
 function dashHTML(){
   var isCur=cur===ymNow(),day=isCur?+todayISO().slice(8):null,prev=ymAdd(cur,-1),pday=day?Math.min(day,daysIn(prev)):null,h='';
   var cartoes=S.contas.filter(function(c){return c.tipo==='cartao'}),isK=dSc.charAt(0)==='k';
@@ -1201,14 +1205,16 @@ function dashHTML(){
   h+='<div class="card"><div class="ttl">Receitas x despesas'+(P?' previstas':'')+'</div>'+barChart(ri,'rbar')+'<div class="row sp s"><span style="display:flex;gap:16px"><span><i class="dot" style="background:var(--ok)"></i>Receitas</span><span><i class="dot" style="background:var(--accent)"></i>Despesas</span></span><span>toque numa barra</span></div>'+
     (rs?'<div class="hl rxd"><b>'+esc(ymLabel(rs.ym))+'</b><div class="rxl"><span>Receitas</span><span>'+money(rs.vals[0].v)+'</span></div><div class="rxl"><span>Despesas</span><span>'+money(rs.vals[1].v)+'</span></div><div class="rxl"><span>'+(rs.vals[0].v-rs.vals[1].v<-0.005?'Falta':'Sobra')+'</span><b class="'+(rs.vals[0].v-rs.vals[1].v<-0.005?'bad':'ok')+'">'+money(Math.abs(rs.vals[0].v-rs.vals[1].v))+'</b></div></div>':'')+
     (P?'<div class="prjbal"><span class="s">Balanço previsto '+esc(ymShort(MS[0]))+' a '+esc(ymShort(MS[MS.length-1]))+'</span><b class="'+(bal<-0.005?'bad':'ok')+'">'+(bal<-0.005?'− ':'+ ')+money(Math.abs(bal))+'</b></div>':'')+'</div>';
-  var R=S.config.rule,rows='<div class="rrow rhd"><span class="rm"></span>'+['n','d','p'].map(function(k){return'<span class="rp">'+GN[k]+'<i>'+(k==='p'?'meta ':'limite ')+R[k]+'%</i></span>'}).join('')+'</div>';
+  /* com um mês aberto, o cabeçalho ganha "Total · limite 100%" sobre a coluna do mês */
+  var R=S.config.rule,gA=gSel&&(function(){for(var q=0;q<Math.min(dN,6);q++)if(ymAdd(cur,P?q:-q)===gSel){var ga=agg(gSel);return ga.rec+ga.recP>0}return false})(),rows='<div class="rrow rhd"><span class="rm">'+(gA?'<span class="rp rht">Total<i>limite 100%</i></span>':'')+'</span>'+['n','d','p'].map(function(k){return'<span class="rp">'+GN[k]+'<i>'+(k==='p'?'meta ':'limite ')+R[k]+'%</i></span>'}).join('')+'</div>';
   for(var k=0;k<Math.min(dN,6);k++){
     var y2=ymAdd(cur,P?k:-k),g=agg(y2);
     var gb=g.rec+g.recP;
-    if(!(gb>0)){rows+='<div class="rrow"><span class="rm">'+esc(ymShort(y2))+'</span><span class="s">sem receitas lançadas</span></div>';continue}
+    if(!(gb>0)){rows+='<div class="rrow"><span class="rm">'+mesAno(y2)+'</span><span class="s">sem receitas lançadas</span></div>';continue}
     var pill=function(key){var p=Math.round((g.g[key]+g.gP[key])/gb*100),lim=R[key],c=key==='p'?(p>=lim?'ok':'acc'):(p>lim?'bad':p>=lim*0.9?'warn':'ok');return'<span class="rp '+c+'">'+p+'%</span>'};
-    var ab=gSel===y2;rows+='<button type="button" class="rrow rbt'+(ab?' on':'')+'" data-act="rgm" data-ym="'+y2+'" aria-expanded="'+ab+'" aria-label="Ver valores de '+esc(ymShort(y2))+'"><span class="rm">'+esc(ymShort(y2))+'</span>'+pill('n')+pill('d')+pill('p')+'</button>';
-    if(ab)rows+='<div class="rrow rval"><span class="rm"></span>'+['n','d','p'].map(function(key){var v=g.g[key]+g.gP[key],l=gb*R[key]/100;return'<span class="rv"><b>'+money(v)+'</b><i>de '+money(l)+'</i></span>'}).join('')+'</div>';
+    /* tocado: o mês vira título e embaixo vêm 4 colunas (total + 3 faixas), cada uma com %, valor e limite */
+    var ab=gSel===y2;rows+='<button type="button" class="rrow rbt'+(ab?' on':'')+'" data-act="rgm" data-ym="'+y2+'" aria-expanded="'+ab+'" aria-label="'+(ab?'Fechar':'Ver')+' valores de '+esc(ymShort(y2))+'">'+(ab?'<span class="rmt">'+mesAno(y2)+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></span>':'<span class="rm">'+mesAno(y2)+'</span>'+pill('n')+pill('d')+pill('p'))+'</button>';
+    if(ab){var tg=g.g.n+g.gP.n+g.g.d+g.gP.d+g.g.p+g.gP.p;rows+='<div class="rrow rval"><span class="rm rv rvt"><span class="rvpt'+(tg>gb+0.005?' bad':'')+'">'+Math.round(tg/gb*100)+'%</span><b>'+mCurta(tg)+'</b><i>de '+mCurta(gb)+'</i></span>'+['n','d','p'].map(function(key){var v=g.g[key]+g.gP[key],l=gb*R[key]/100;return'<span class="rv">'+pill(key)+'<b>'+money(v)+'</b><i>de '+money(l)+'</i></span>'}).join('')+'</div>'}
   }
   h+='<div class="card"><div class="ttl">Regra '+R.n+'/'+R.d+'/'+R.p+' por mês</div><div class="s" style="margin:-2px 0 8px">Previsto do mês em % da receita · toque num mês para ver em R$</div>'+rows+'</div>';
   if(P)h+='<div class="note" style="margin:10px 4px 0">A projeção conta só o que já está lançado: recorrentes, parcelas e pendentes. Gastos do dia a dia ainda não lançados não entram; a linha tracejada do teto mostra quanto falta planejar.</div>';
