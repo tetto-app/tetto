@@ -457,7 +457,7 @@ function saldoContasFim(ym,comPrev){
 }
 
 /* ---------- estado da interface ---------- */
-var cur=ymNow(),mode='mes',tab='home',xf='all',xConta='all',dSc='total',dN=6,dSel=null,dMode='hist',bView='tetos',kEdit=false,preRep=false;
+var cur=ymNow(),mode='mes',tab='home',xf='all',xConta='all',dSc='total',dN=6,dSel=null,rSel=null,gSel=null,dMode='hist',bView='tetos',kEdit=false,preRep=false;
 function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('on')},1700)}
 function cap1(s){return s.charAt(0).toUpperCase()+s.slice(1)}
 
@@ -480,7 +480,7 @@ function renderHeader(){
   var segOn=false;$('#seg').hidden=!segOn;if(!segOn)mode='mes';
   $('#mMes').classList.toggle('on',mode==='mes');$('#mHoje').classList.toggle('on',mode==='hoje');
 }
-function goMonth(n){cur=n===0?ymNow():ymAdd(cur,n);dSel=null;render()}
+function goMonth(n){cur=n===0?ymNow():ymAdd(cur,n);dSel=null;rSel=null;gSel=null;render()}
 $('#mPrev').addEventListener('click',function(){goMonth(-1)});
 $('#mNext').addEventListener('click',function(){goMonth(1)});
 $('#mCur').addEventListener('click',function(){goMonth(0)});
@@ -1175,7 +1175,7 @@ function dashHTML(){
   /* não desenha teto em meses anteriores ao primeiro lançamento (antes de começar a usar o app) */
   var first=S.lanc.reduce(function(m,l){var y=l.data.slice(0,7);return!m||y<m?y:m},null)||ymNow(),items=[];
   MS.forEach(function(ym,i){var v=spentScope(dSc,ym),cp=ym<first?0:capScope(dSc,ym);items.push({ym:ym,lab:MES3[+ym.slice(5,7)-1],cap:cp,hi:i===hiI,vals:[{v:v,col:cp>0&&v>cp?'var(--bad)':'var(--accent)'}]})});
-  var sel=(dSel!=null&&items[dSel])?items[dSel]:items[hiI];
+  var sel=(dSel!=null&&items[dSel])?items[dSel]:items[hiI];if(dSel!=null&&items[dSel])items.forEach(function(it,i){it.hi=i===dSel});
   h+='<div class="card"><div class="ttl">'+(P?'Despesas previstas por mês':'Despesas por mês')+(name==='despesas'?'':' · '+esc(name))+'</div>'+barChart(items,'dbar')+
     '<div class="row sp s"><span>'+(isK?'compras no mês em que entram no orçamento':'- - - teto do mês')+'</span><span>toque numa barra</span></div>'+
     '<div class="hl"><b>'+esc(ymLabel(sel.ym))+'</b>: '+money(sel.vals[0].v)+(sel.cap>0?' de '+money(sel.cap)+' ('+pctTxt(pct(sel.vals[0].v,sel.cap))+' do teto)':isK?'':' · sem teto definido')+'</div></div>';
@@ -1197,7 +1197,9 @@ function dashHTML(){
   }
   var ri=[];
   var bal=0;MS.forEach(function(ymm,j){var ag=agg(ymm);bal+=ag.rec+ag.recP-ag.desp-ag.despP;ri.push({ym:ymm,lab:MES3[+ymm.slice(5,7)-1],hi:j===hiI,vals:[{v:ag.rec+ag.recP,col:'var(--ok)'},{v:ag.desp+ag.despP,col:'var(--accent)'}]})});
-  h+='<div class="card"><div class="ttl">Receitas x despesas'+(P?' previstas':'')+'</div>'+barChart(ri,'')+'<div class="row s" style="gap:16px"><span><i class="dot" style="background:var(--ok)"></i>Receitas</span><span><i class="dot" style="background:var(--accent)"></i>Despesas</span></div>'+
+  var rs=rSel!=null&&ri[rSel]?ri[rSel]:null;if(rs)ri.forEach(function(it,i){it.hi=i===rSel});
+  h+='<div class="card"><div class="ttl">Receitas x despesas'+(P?' previstas':'')+'</div>'+barChart(ri,'rbar')+'<div class="row sp s"><span style="display:flex;gap:16px"><span><i class="dot" style="background:var(--ok)"></i>Receitas</span><span><i class="dot" style="background:var(--accent)"></i>Despesas</span></span><span>toque numa barra</span></div>'+
+    (rs?'<div class="hl rxd"><b>'+esc(ymLabel(rs.ym))+'</b><div class="rxl"><span>Receitas</span><span>'+money(rs.vals[0].v)+'</span></div><div class="rxl"><span>Despesas</span><span>'+money(rs.vals[1].v)+'</span></div><div class="rxl"><span>'+(rs.vals[0].v-rs.vals[1].v<-0.005?'Falta':'Sobra')+'</span><b class="'+(rs.vals[0].v-rs.vals[1].v<-0.005?'bad':'ok')+'">'+money(Math.abs(rs.vals[0].v-rs.vals[1].v))+'</b></div></div>':'')+
     (P?'<div class="prjbal"><span class="s">Balanço previsto '+esc(ymShort(MS[0]))+' a '+esc(ymShort(MS[MS.length-1]))+'</span><b class="'+(bal<-0.005?'bad':'ok')+'">'+(bal<-0.005?'− ':'+ ')+money(Math.abs(bal))+'</b></div>':'')+'</div>';
   var R=S.config.rule,rows='<div class="rrow rhd"><span class="rm"></span>'+['n','d','p'].map(function(k){return'<span class="rp">'+GN[k]+'<i>'+(k==='p'?'meta ':'limite ')+R[k]+'%</i></span>'}).join('')+'</div>';
   for(var k=0;k<Math.min(dN,6);k++){
@@ -1205,9 +1207,10 @@ function dashHTML(){
     var gb=g.rec+g.recP;
     if(!(gb>0)){rows+='<div class="rrow"><span class="rm">'+esc(ymShort(y2))+'</span><span class="s">sem receitas lançadas</span></div>';continue}
     var pill=function(key){var p=Math.round((g.g[key]+g.gP[key])/gb*100),lim=R[key],c=key==='p'?(p>=lim?'ok':'acc'):(p>lim?'bad':p>=lim*0.9?'warn':'ok');return'<span class="rp '+c+'">'+p+'%</span>'};
-    rows+='<div class="rrow"><span class="rm">'+esc(ymShort(y2))+'</span>'+pill('n')+pill('d')+pill('p')+'</div>';
+    var ab=gSel===y2;rows+='<button type="button" class="rrow rbt'+(ab?' on':'')+'" data-act="rgm" data-ym="'+y2+'" aria-expanded="'+ab+'" aria-label="Ver valores de '+esc(ymShort(y2))+'"><span class="rm">'+esc(ymShort(y2))+'</span>'+pill('n')+pill('d')+pill('p')+'</button>';
+    if(ab)rows+='<div class="rrow rval"><span class="rm"></span>'+['n','d','p'].map(function(key){var v=g.g[key]+g.gP[key],l=gb*R[key]/100;return'<span class="rv"><b>'+money(v)+'</b><i>de '+money(l)+'</i></span>'}).join('')+'</div>';
   }
-  h+='<div class="card"><div class="ttl">Regra '+R.n+'/'+R.d+'/'+R.p+' por mês</div><div class="s" style="margin:-2px 0 8px">Previsto do mês em % da receita</div>'+rows+'</div>';
+  h+='<div class="card"><div class="ttl">Regra '+R.n+'/'+R.d+'/'+R.p+' por mês</div><div class="s" style="margin:-2px 0 8px">Previsto do mês em % da receita · toque num mês para ver em R$</div>'+rows+'</div>';
   if(P)h+='<div class="note" style="margin:10px 4px 0">A projeção conta só o que já está lançado: recorrentes, parcelas e pendentes. Gastos do dia a dia ainda não lançados não entram; a linha tracejada do teto mostra quanto falta planejar.</div>';
   return h;
 }
@@ -1280,17 +1283,19 @@ function renderBudget(){$('#hTitle').textContent=tituloAba();
 var vb=$('#view-budget'),bFOpen=false,dOpts='';
 vb.addEventListener('change',function(e){
   var t=e.target;
-  if(t.id==='dScope'){dSc=t.value;dSel=null;renderBudget()}
+  if(t.id==='dScope'){dSc=t.value;dSel=null;rSel=null;gSel=null;renderBudget()}
   else if(t.id==='bGrpSel'){bGrp=t.value;renderBudget()}
-  else if(t.id==='dNSel'){dN=Number(t.value);dSel=null;renderBudget()}
+  else if(t.id==='dNSel'){dN=Number(t.value);dSel=null;rSel=null;gSel=null;renderBudget()}
 });
 vb.addEventListener('click',function(e){
   var v3=e.target.closest('[data-bv3]');if(v3){var k3=v3.dataset.bv3;if(k3==='tetos')bView='tetos';else{bView='analise';dMode=k3;dSel=null}render();return}
   if(e.target.closest('[data-act=bfopen]')){bFOpen=!bFOpen;renderBudget();return}
-  var br=e.target.closest('[data-brm]');if(br){var kb=br.dataset.brm;if(kb==='grp')bGrp='all';else if(kb==='sc')dSc='total';else dN=6;dSel=null;renderBudget();return}
-  if(e.target.closest('[data-act=bclear]')){bGrp='all';dSc='total';dN=6;dSel=null;renderBudget();return}
-  var ds=e.target.closest('[data-dsc]');if(ds){dSc=ds.dataset.dsc;dSel=null;renderBudget();window.scrollTo(0,0);return}
+  var br=e.target.closest('[data-brm]');if(br){var kb=br.dataset.brm;if(kb==='grp')bGrp='all';else if(kb==='sc')dSc='total';else dN=6;dSel=null;rSel=null;gSel=null;renderBudget();return}
+  if(e.target.closest('[data-act=bclear]')){bGrp='all';dSc='total';dN=6;dSel=null;rSel=null;gSel=null;renderBudget();return}
+  var ds=e.target.closest('[data-dsc]');if(ds){dSc=ds.dataset.dsc;dSel=null;rSel=null;gSel=null;renderBudget();window.scrollTo(0,0);return}
   var g=e.target.closest('[data-act=dbar]');if(g){dSel=Number(g.dataset.i);renderBudget();return}
+  var rb=e.target.closest('[data-act=rbar]');if(rb){var ri0=Number(rb.dataset.i);rSel=rSel===ri0?null:ri0;renderBudget();return}
+  var rg=e.target.closest('[data-act=rgm]');if(rg){gSel=gSel===rg.dataset.ym?null:rg.dataset.ym;renderBudget();return}
   var b=e.target.closest('[data-act]');if(!b)return;
   var a=b.dataset.act;
   /* tocar numa categoria abre o formulário dela; + Nova categoria abre o mesmo formulário, já na faixa */
