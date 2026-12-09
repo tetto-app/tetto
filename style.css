@@ -911,3 +911,4 @@ span.ico:has(.bnk),button.ico:has(.bnk),.selic:has(.bnk){background:none!importa
 .kseg{overflow-x:auto;scrollbar-width:none}
 .kseg::-webkit-scrollbar{display:none}
 .kseg button{flex:1 0 auto;padding:0 14px;white-space:nowrap}
+.otot .osum{border-bottom:0;padding-bottom:0}

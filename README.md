@@ -20,14 +20,14 @@ Feito para o celular, com tema **escuro ou claro**, e funciona **sem internet** 
 | **Início** | O resumo do mês: saldo, receitas e despesas, pendentes, onde está o dinheiro, faturas dos cartões, a regra 50/30/20 e os gastos por categoria. Tocar em qualquer bloco abre o detalhe. |
 | **Lançamentos** | O extrato do mês, em **Lista** ou **Calendário**, com filtros por tipo, conta, categoria e recorrentes. |
 | **Cartões** | A fatura de cada cartão: valor, fechamento e vencimento, limite disponível e as compras. |
-| **Orçamento** | **Tetos** de cada categoria por faixa da regra, **Histórico** dos meses passados e **Projeção** dos próximos. |
+| **Orçamento** | **Tetos** de cada categoria por faixa da regra (no topo, o total de tetos e metas contra 100% da receita), **Histórico** dos meses passados e **Projeção** dos próximos. |
 | **Ajustes** | Regra, tema, moeda, backup e exportação. |
 
 Cada coisa se edita onde aparece: tocar numa conta, cartão ou categoria abre a edição dela. O olhinho no topo esconde os valores em todas as abas (a escolha fica salva no aparelho).
 
 ## O que o app faz
 
-- **Lançar:** o botão **+** abre **Despesa**, **Receita**, **Compra no cartão**, **Investir** e **Transferir ou pagar fatura**, cada uma só com os campos dela, e uma calculadora no valor.
+- **Lançar:** o botão **+** abre **Despesa**, **Receita**, **Compra no cartão**, **Investir** e **Transferir** (entre contas; a fatura se paga pelo botão **Pagar** do cartão, por Pendentes ou pela compra), cada uma só com os campos dela, e uma calculadora no valor.
 - **Pago ou pendente:** o pendente ainda não mexe no saldo, mas já conta no previsto. Passada a data, aparece como **atrasado**.
 - **Recorrentes e parcelas:** **Repetir: todo mês** por quantos meses quiser e compras parceladas em até 24x. Ao mudar uma recorrente, o app pergunta se vale só para este mês ou para os próximos também.
 - **Categorias:** criadas e editadas no Orçamento ou na própria lista de categorias do lançamento, com ícone, faixa da regra e teto opcional.

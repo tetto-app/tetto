@@ -235,7 +235,7 @@ function clean(d){
     if(rc.auto===true)ro.auto=true;
     recs.push(ro);}
   var last={};
-  if(d.last&&typeof d.last==='object')['d','r','t','c','i','res'].forEach(function(t){var x=d.last[t];if(x&&typeof x==='object'){var y={};['cat','sub','conta','para'].forEach(function(f){if(okId(x[f]))y[f]=x[f]});last[t]=y}});
+  if(d.last&&typeof d.last==='object')['d','r','t','pf','c','i','res'].forEach(function(t){var x=d.last[t];if(x&&typeof x==='object'){var y={};['cat','sub','conta','para'].forEach(function(f){if(okId(x[f]))y[f]=x[f]});last[t]=y}});
   var cfg={currency:c.currency,rule:{n:R.n,d:R.d,p:R.p}};if(isISO(c.lastBackup))cfg.lastBackup=c.lastBackup;if(c.m3===true)cfg.m3=true;if(c.m4===true)cfg.m4=true;if(c.m5===true)cfg.m5=true;if(c.m6===true)cfg.m6=true;if(c.m7===true)cfg.m7=true;
   return{v:1,config:cfg,contas:contas,cats:cats,lanc:lanc,recs:recs,last:last};
 }
@@ -879,7 +879,7 @@ $('#view-list').addEventListener('click',function(e){
   if(ca){var A=ca.dataset.act;
     if(A==='xmove'){xMove=ca.dataset.id;renderList();var cc=$('#calCard');if(cc)cc.scrollIntoView({block:'start'})}
     else if(A==='xmvcancel'){xMove=null;renderList()}
-    else if(A==='vfat')openSheet(null,'t',{para:ca.dataset.id,desc:'Pagamento da fatura',fat:ca.dataset.fat});
+    else if(A==='vfat')openSheet(null,'pf',{para:ca.dataset.id,desc:'Pagamento da fatura',fat:ca.dataset.fat});
     else{var pl=S.lanc.filter(function(x){return x.id===ca.dataset.id})[0];if(pl){delete pl.pend;if(pl.data>todayISO())pl.pg=true;if(pl.tipo==='d')pl.vc=true;save();renderList();toast(pl.tipo==='r'?'Marcado como recebido':'Marcado como pago')}}
     return}
   var dd=e.target.closest('[data-dia]');if(dd){if(xMove){moverDia(dd.dataset.dia);return}xDia=xDia===dd.dataset.dia?null:dd.dataset.dia;renderList();return}
@@ -1046,13 +1046,13 @@ $('#psheet').addEventListener('click',function(e){
   if(e.target.closest('button.ex'))$('#psheet').classList.remove('on');
 });
 function pagarFatura(cid,fy){var c=contaById(cid);if(!c)return;var pp=pendPagFat(c,fy);
-  if(!pp.length){openSheet(null,'t',{para:c.id,desc:'Pagamento da fatura',fat:fy});return}
+  if(!pp.length){openSheet(null,'pf',{para:c.id,desc:'Pagamento da fatura',fat:fy});return}
   var tot=pp.reduce(function(t,l){return t+l.valor},0),nms=[];
   pp.forEach(function(l){var co=contaById(l.conta),n=co?co.nome:'?';if(nms.indexOf(n)<0)nms.push(n)});
   /* pagar com outra conta SUBSTITUI o pendente (senão ele fica sobrando em Pendentes e a fatura conta como paga duas vezes) */
   dialog('Já existe pagamento pendente','Esta fatura já tem '+(pp.length>1?pp.length+' pagamentos pendentes':'um pagamento pendente')+' de '+money(tot)+' pela '+nms.join(' e ')+'. Marcar como pago? Se pagar com outra conta, '+(pp.length>1?'os pendentes serão substituídos.':'o pendente será substituído.'),[{t:'Marcar como pago',cls:'primary',v:'ok'},{t:'Pagar com outra conta',cls:'ghost',v:'novo'},{t:'Cancelar',cls:'ghost',v:false}],function(v){
     if(v==='ok'){pp.forEach(function(l){delete l.pend;if(l.data>todayISO())l.pg=true});save();render();toast('Marcado como pago')}
-    else if(v==='novo')openSheet(null,'t',{para:c.id,desc:'Pagamento da fatura',fat:fy,subst:pp.map(function(l){return l.id})})})}
+    else if(v==='novo')openSheet(null,'pf',{para:c.id,desc:'Pagamento da fatura',fat:fy,subst:pp.map(function(l){return l.id})})})}
 function pagsDaFatura(c,fy){
   var hj=todayISO(),vm=vencYM(c,fy),real=function(l){return l.tipo==='t'&&l.para===c.id&&isReal(l)};
   var d=S.lanc.filter(function(l){return real(l)&&(l.fat?l.fat===fy:l.data.slice(0,7)===vm)});
@@ -1234,6 +1234,12 @@ function orcHTML(){
   var a=agg(cur),R=S.config.rule,rec=a.rec+a.recP,h='',dc=S.cats.filter(function(c){return c.tipo==='d'});
   h+='<div class="note rnote">'+(rec>0?'Receita do mês '+money(rec)+' · ':'')+'valores valem a partir de '+esc(ymLabel(cur).toLowerCase())+'</div>';
   if(!(rec>0))h+='<div class="note">Lance a receita do mês para ver o limite de cada faixa.</div>';
+  /* total da regra: soma de tetos e metas das três faixas contra 100% da receita (só com o filtro Tudo) */
+  if(bGrp==='all'){var tt0=0;dc.forEach(function(c){if(['n','d','p'].indexOf(c.grupo||'d')>=0)tt0+=catCap(c,cur)});
+    var df0=rec-tt0,ov0=df0<-0.005;
+    h+='<div class="card ocad otot"><div class="ochd"><span class="t">Total da regra</span><span class="s">'+R.n+'/'+R.d+'/'+R.p+(rec>0?' · '+money(rec):'')+'</span></div>'+
+      (rec>0?'<i class="obar"><i style="width:'+Math.min(tt0/rec*100,100)+'%;background:'+(ov0?'var(--bad)':'var(--accent)')+'"></i></i>':'')+
+      '<div class="osum"><span>Tetos e metas <b>'+money(tt0)+'</b>'+(rec>0?' · '+Math.round(tt0/rec*100)+'%':'')+'</span>'+(rec>0?(ov0?'<span class="bad">passa '+money(-df0)+'</span>':'<span class="ok">resta '+money(df0)+'</span>'):'')+'</div></div>'}
   ['n','d','p'].forEach(function(g){
     if(bGrp!=='all'&&bGrp!==g)return;
     var cats=dc.filter(function(c){return(c.grupo||'d')===g}),alvo=R[g]/100*rec,plan=0,P=g==='p';
@@ -1442,7 +1448,9 @@ var MODES={
   est:{t:'d',title:'Estorno no cartão',from:['cartao'],fromLbl:'Cartão',cat:true,ok:'Estorno lançado: volta como crédito na fatura'},
   i:{t:'t',title:'Investir',from:['conta','carteira'],fromLbl:'Sai da conta',to:['invest'],toLbl:'Investimento',rep:true,pg:'Aplicado',ok:'Aplicação registrada'},
   res:{t:'t',title:'Resgatar investimento',from:['invest'],fromLbl:'Investimento',to:['conta','carteira'],toLbl:'Vai para a conta',ok:'Resgate registrado'},
-  t:{t:'t',title:'Transferir ou pagar fatura',from:['conta','carteira'],fromLbl:'Da conta',to:['conta','carteira','cartao'],toLbl:'Para',rep:true,pg:'Feita',ok:'Transferência salva'}
+  /* Transferir (no +) só entre contas; pagar fatura tem formulário próprio, aberto pelo cartão, Pendentes ou pela compra */
+  t:{t:'t',title:'Transferir',from:['conta','carteira'],fromLbl:'Da conta',to:['conta','carteira'],toLbl:'Para',rep:true,pg:'Feita',ok:'Transferência salva'},
+  pf:{t:'t',title:'Pagar fatura',from:['conta','carteira'],fromLbl:'Da conta',to:['cartao'],toLbl:'Cartão',rep:true,pg:'Paga',ok:'Pagamento da fatura salvo'}
 };
 var fParMode=null,fRecMode=null,fRef=null,fForce=false,fRec=false,fM='d',fT='d',fCat=null,fSub=null,editId=null,fPago=true,fPagoMan=false,fFat=null;
 function modeOf(l){
@@ -1451,6 +1459,7 @@ function modeOf(l){
   if(l.tipo==='d')return l.est?'est':co&&co.tipo==='cartao'?'c':'d';
   if(pa&&pa.tipo==='invest'&&!(co&&co.tipo==='invest'))return'i';
   if(co&&co.tipo==='invest')return'res';
+  if(pa&&pa.tipo==='cartao')return'pf';
   return't';
 }
 function contaOptsT(types,sel){
@@ -1609,7 +1618,9 @@ $('#fEstornar').addEventListener('click',function(){
 });
 $('#fPagFat').addEventListener('click',function(){var b=this;closeSheet();setTimeout(function(){pagarFatura(b.dataset.id,b.dataset.fat)},250)});
 $('#fAmount').addEventListener('input',function(){if(!$('#fParcL').hidden)updParcHint();updTeto()});
-$('#fConta').addEventListener('change',function(){if(fM==='c'||fM==='est')fFat=null;renderSheet()});
+/* transferir: origem e destino nunca iguais ao abrir ou ao trocar a origem */
+function outraPara(){if(fM!=='t')return;var p=$('#fPara'),de=$('#fConta').value;if(p.value!==de)return;var o=[].filter.call(p.options,function(x){return x.value!==de})[0];if(o)p.value=o.value}
+$('#fConta').addEventListener('change',function(){if(fM==='c'||fM==='est')fFat=null;renderSheet();outraPara()});
 /* compra no cartão: a fatura vem sugerida pela data e pode ser trocada */
 function fatCompra(c){
   var d=$('#fData').value,base=isISO(d)?cicloDe(c,d):cicloDe(c,todayISO()),sel=fFat||base,L=[];
@@ -1672,6 +1683,7 @@ function openSheet(l,m,pre){
   fCat=l?(l.cat||null):(L.cat||null);fSub=l?(l.sub||null):(L.sub||null);
   $('#fConta').innerHTML=contaOptsT(M.from,l?l.conta:(pre.conta||L.conta));
   $('#fPara').innerHTML=M.to?contaOptsT(M.to,l?l.para:(pre.para||L.para)):'';
+  if(!l)outraPara();
   $('#fParc').value='1';$('#fRep').value='0';$('#fRepN').value='12';
   fPago=l?!l.pend:($('#fData').value<=todayISO());fPagoMan=false;
   fRec=!!(preRep&&M.rep&&!l);$('#fRep').value=fRec?'n':'0';preRep=false;
