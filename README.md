@@ -62,9 +62,10 @@ Dica: faça um backup de vez em quando em **Ajustes → Compartilhar backup**.
 | `style.css` | Visual (cores, tamanhos, layout) |
 | `js/app.js` | Telas e inicialização do app |
 | `js/base.js` | Constantes, ícones e utilidades de datas e textos |
-| `js/estado.js` | Os dados do app, compartilhados por todos os módulos |
+| `js/estado.js` | Os dados do app e o estado da tela (mês em vista e aba aberta), compartilhados por todos os módulos |
 | `js/dados.js` | Dados padrão, validação, gravação no aparelho, recorrências e migração de dados antigos |
 | `js/calculos.js` | Tetos, regra 50/30/20, faturas de cartão e saldos |
+| `js/ui.js` | Peças de tela usadas por várias abas: avisos, itens de lançamento e linhas de resumo |
 | `manifest.webmanifest` | Permite instalar o app na tela inicial |
 | `sw.js` | Guarda o app no aparelho para funcionar sem internet |
 | `icon-192.png`, `icon-512.png` | Ícones |

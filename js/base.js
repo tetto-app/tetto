@@ -130,3 +130,5 @@ export function showNum(n){return(n==null||isNaN(n))?'':(Math.round(n*100)/100).
 /* ao sair do campo, completa as duas casas (12,5 → 12,50); contas da calculadora ficam como estão */
 export function isISO(s){return typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)}
 export function isYM(s){return typeof s==='string'&&/^\d{4}-\d\d$/.test(s)}
+
+export function isoAdd(d,n){var x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate())}
