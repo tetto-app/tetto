@@ -1,8 +1,8 @@
 /* Tetto: lógica do app (sem bibliotecas). Os dados ficam só no aparelho (localStorage). */
 import {COLORS,CURRENCIES,MESES,MES3,GN,TIPO_CONTA,ICO_CONTA,ICONS,SVGI,BANCOS,bancoI,svgI,CHEV,$,esc,chipsAtivo,pad,iso,todayISO,parseISO,dShort,WDL,ymNow,ymAdd,ymLabel,ymShort,daysIn,uid,parseNum,showNum,isISO,isYM} from './base.js';
+import {KEY,S,setS} from './estado.js';
 (function(){
 'use strict';
-var KEY='tetto.v1';
 /* tema escuro ou claro: preferência deste aparelho (fica fora dos dados e do backup) */
 var TEMA_KEY='tetto.tema';
 function temaAtual(){try{return localStorage.getItem(TEMA_KEY)==='claro'?'claro':'escuro'}catch(e){return'escuro'}}
@@ -112,7 +112,7 @@ function clean(d){
   return{v:1,config:cfg,contas:contas,cats:cats,lanc:lanc,recs:recs,last:last};
 }
 function load(){try{var s=clean(JSON.parse(localStorage.getItem(KEY)));if(s)return s}catch(e){}return defaults()}
-var S=load();
+setS(load());
 (function(){var mud=false;S.contas.forEach(function(c){if(c.tipo==='cartao'&&c.saldoIni<0&&!c.devFat){c.devFat=cicloDe(c,todayISO());mud=true}});
   /* compra no cartão não tem pago/pendente: quem é paga é a fatura */
   var ehCard=function(id){var c=contaById(id);return!!(c&&c.tipo==='cartao')};
@@ -1279,7 +1279,7 @@ vm.addEventListener('click',function(e){
   if(a==='csv'){download('tetto-lancamentos-'+todayISO()+'.csv',toCSV(),'text/csv;charset=utf-8');toast('Planilha salva em Downloads');return}
   if(a==='imp'){$('#fileIn').click();return}
   if(a==='rst'){ask('Apagar todos os dados?','Todos os lançamentos, contas, cartões e categorias deste aparelho serão apagados. Isso não pode ser desfeito. Se quiser guardar, exporte um backup antes.','Apagar tudo',function(){
-    S=defaults();reindex();save();cur=ymNow();render();toast('Dados apagados')});return}
+    setS(defaults());reindex();save();cur=ymNow();render();toast('Dados apagados')});return}
   if(a==='addconta'||a==='addinv'){S.contas.push({id:uid(),nome:a==='addinv'?'Novo investimento':'Nova conta',tipo:a==='addinv'?'invest':'conta',saldoIni:0});save();renderMore();focusLast(vm,'[data-f=knome]');return}
   else if(a==='rmconta'){rmConta(Number(b.closest('[data-k]').dataset.k),renderMore);return}
   else return;
@@ -1309,7 +1309,7 @@ $('#fileIn').addEventListener('change',function(e){
     var d=null;try{d=clean(JSON.parse(rd.result))}catch(_){}
     if(!d){info('Arquivo inválido','Use um backup exportado pelo Tetto.');return}
     ask('Importar backup?','Os dados atuais deste aparelho serão substituídos pelos do arquivo.','Importar',function(){
-      S=d;reindex();migrarFixos();ensureRecs();save();render();toast('Backup importado')});
+      setS(d);reindex();migrarFixos();ensureRecs();save();render();toast('Backup importado')});
   };rd.readAsText(f);
 });
 
