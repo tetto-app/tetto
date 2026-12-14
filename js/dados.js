@@ -3,7 +3,7 @@
 'use strict';
 import {COLORS,CURRENCIES,GN,TIPO_CONTA,ymNow,uid,isISO,isYM,pad,todayISO,ymAdd,daysIn} from './base.js';
 import {KEY,S} from './estado.js';
-import {subIdx,reindex,contaById,baseFor,capFor,setBase,cicloDe} from './calculos.js';
+import {subIdx,reindex,contaById,baseFor,capFor,setBase,cicloDe,limparCacheFaturas} from './calculos.js';
 
 /* ---------- dados padrão (sugestões editáveis) ---------- */
 export function mkSub(nome,modo,diario){return{id:uid(),nome:nome,modo:modo,hist:[{from:ymNow(),v:0}],mes:{},diario:!!diario}}
@@ -102,6 +102,10 @@ export function clean(d){
 export function load(){try{var s=clean(JSON.parse(localStorage.getItem(KEY)));if(s)return s}catch(e){}return defaults()}
 /* guarda os dados no aparelho; devolve false se o navegador recusar (quem chama mostra o aviso) */
 export function gravar(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}}
+/* salva: zera o cache das faturas e grava; se o navegador recusar, chama o aviso registrado pelo app */
+var aoFalharGravar=null;
+export function quandoFalharGravar(fn){aoFalharGravar=fn}
+export function save(){limparCacheFaturas();if(!gravar()&&aoFalharGravar)aoFalharGravar()}
 
 /* ---------- migração de dados antigos (cartões) ---------- */
 /* dados antigos de cartão: dívida inicial ganha a fatura em que entrou; compra no cartão não tem pago/pendente (quem é paga é a fatura). Devolve true se mudou algo */
