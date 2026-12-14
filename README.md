@@ -4,7 +4,7 @@
 
 Organizador financeiro pessoal com **teto de gastos por categoria**, organizado pela regra 50/30/20. O app compara o **previsto** do mês com o que já foi **pago** e mostra se o mês cabe na regra.
 
-Feito para o celular, com tema **escuro ou claro**, e funciona **sem internet** depois de instalado. Inspirado no jeito simples do Mobills.
+Feito para o celular, com tema **escuro ou claro**, e funciona **sem internet** depois de instalado.
 
 ## Palavras do app
 
