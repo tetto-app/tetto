@@ -1,6 +1,6 @@
 // Guarda o app no aparelho para abrir sem internet.
 // Ao publicar uma versão nova, troque o número em CACHE.
-var CACHE = 'tetto-v90';
+var CACHE = 'tetto-v91';
 var PREFIXO = 'tetto-'; // só mexe nos caches do próprio Tetto (outros apps no mesmo endereço ficam intactos)
 var FILES = ['./', './index.html', './style.css', './js/app.js', './js/base.js', './js/estado.js', './js/dados.js', './js/calculos.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 

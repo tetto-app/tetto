@@ -1,7 +1,7 @@
 /* Tetto: lógica do app (sem bibliotecas). Os dados ficam só no aparelho (localStorage). */
 import {COLORS,CURRENCIES,MESES,MES3,GN,TIPO_CONTA,ICO_CONTA,ICONS,SVGI,BANCOS,bancoI,svgI,CHEV,$,esc,chipsAtivo,pad,iso,todayISO,parseISO,dShort,WDL,ymNow,ymAdd,ymLabel,ymShort,daysIn,uid,parseNum,showNum,isISO,isYM} from './base.js';
 import {S,setS} from './estado.js';
-import {mkSub,mkCat,defaults,str,clean,load,gravar} from './dados.js';
+import {mkSub,mkCat,defaults,str,clean,load,gravar,migrarCartoes,recPos,ensureRecs,migrarFixos} from './dados.js';
 import {fatSit,nf,OCULTO_KEY,oculto,money,curSym,subIdx,reindex,catById,contaById,contaIcon,baseFor,capFor,setBase,catCap,isInv,isReal,isPagoL,despPaga,mesOrc,agg,limiteRegra,spentScope,capScope,cicloL,cicloDe,vencYM,devFatura,faturaTotal,faturaPartes,fechaDoVenc,pagosFatura,pagoDe,faltaFat,fatPadrao,situacaoFatura,sitPalavra,faturaNome,pct,saldoConta,saldoContasFim,datasFatura,limparCacheFaturas} from './calculos.js';
 (function(){
 'use strict';
@@ -20,32 +20,7 @@ function dSep(s){var x=parseISO(s),ym=s.slice(0,7),hj=todayISO();
 document.addEventListener('focusout',function(e){var t=e.target;if(!t||t.tagName!=='INPUT'||t.inputMode!=='decimal'||!/^\s*-?[\d.,]+\s*$/.test(t.value))return;var v=parseNum(t.value);if(!isNaN(v))t.value=showNum(v)});
 
 setS(load());
-(function(){var mud=false;S.contas.forEach(function(c){if(c.tipo==='cartao'&&c.saldoIni<0&&!c.devFat){c.devFat=cicloDe(c,todayISO());mud=true}});
-  /* compra no cartão não tem pago/pendente: quem é paga é a fatura */
-  var ehCard=function(id){var c=contaById(id);return!!(c&&c.tipo==='cartao')};
-  S.lanc.forEach(function(l){if(l.tipo==='d'&&l.pend&&ehCard(l.conta)){delete l.pend;mud=true}});
-  S.recs.forEach(function(r){if(r.tipo==='d'&&r.pend&&ehCard(r.conta)){delete r.pend;mud=true}});
-  if(mud)save()})();
-/* gera os lançamentos das recorrências até 12 meses à frente (sem recriar meses excluídos) */
-var REC_AHEAD=12;
-function ymDiff(a,b){return(+b.slice(0,4)-+a.slice(0,4))*12+(+b.slice(5,7)-+a.slice(5,7))}
-function recPos(l){if(!l.rec)return null;var r=S.recs.filter(function(x){return x.id===l.rec})[0];if(!r||!r.fim||!r.qtd)return null;
-  return{k:ymDiff(r.inicio,l.data.slice(0,7))+1,n:r.qtd}}
-function ensureRecs(){
-  var lim=ymAdd(ymNow(),REC_AHEAD),add=0;
-  S.recs.forEach(function(r){
-    var have={};S.lanc.forEach(function(l){if(l.rec===r.id)have[l.data.slice(0,7)]=1});
-    for(var ym=r.inicio;ym<=lim&&(!r.fim||ym<=r.fim);ym=ymAdd(ym,1)){
-      if(have[ym]||r.skip[ym])continue;
-      var ax=r.auto&&subIdx&&subIdx[r.sub],o={id:uid()+(add++),ts:Date.now()+add,tipo:r.tipo,valor:ax?capFor(ax.s,ym):r.valor,data:ym+'-'+pad(Math.min(r.dia,daysIn(ym))),conta:r.conta,desc:r.desc,rec:r.id};
-      if(r.tipo==='t')o.para=r.para;else{o.cat=r.cat;o.sub=r.sub}
-      /* meses gerados ficam pendentes (exceto no cartão) */
-      if(r.pend)o.pend=true;
-      S.lanc.push(o);
-    }
-  });
-  return add;
-}
+if(migrarCartoes())save();
 reindex();var mgF=migrarFixos();if(ensureRecs()||mgF)save();
 function save(){limparCacheFaturas();if(!gravar())info('Não foi possível salvar','O navegador recusou guardar os dados neste aparelho. Faça um backup agora em Ajustes.')}
 
@@ -933,43 +908,6 @@ vb.addEventListener('click',function(e){
   if(a==='e1'){var ec=catById(b.dataset.id);if(ec)catForm(ec,{orc:true});return}
   if(a==='addcat'){catForm(null,{tipo:'d',orc:true,g:b.dataset.g||'n'});return}
 });
-
-/* ---------- migração de dados antigos (subcategorias e Fixos) ---------- */
-function fixoRec(s){return S.recs.filter(function(r){return r.sub===s.id&&!r.fim})[0]}
-/* recorrências antigas ligadas a subcategoria viram Fixas; Fixo sem lançamento vira só teto */
-function migrarFixos(){
-  var ch=0,hj=ymNow();
-  if(S.config.m7)return 0;
-  S.recs.forEach(function(r){if(r.fim||!r.sub||r.tipo==='t'||r.auto)return;var x=subIdx[r.sub];if(!x)return;
-    r.auto=true;x.s.modo='fixo';if(Math.abs(capFor(x.s,hj)-r.valor)>0.005)setBase(x.s,r.inicio<hj?r.inicio:hj,r.valor);ch++});
-  if(!S.config.m3){S.cats.forEach(function(c){c.subs.forEach(function(s){if(s.modo==='variavel'&&!fixoRec(s)){s.modo='teto';ch++}})});S.config.m3=true;ch++}
-  S.cats.forEach(function(c){c.subs.forEach(function(s){if(s.modo==='fixo'&&capFor(s,hj)>0&&!fixoRec(s)){s.modo='teto';ch++}})});
-  /* Variável vira recorrente (se lançava) ou só teto */
-  if(!S.config.m4){S.cats.forEach(function(c){c.subs.forEach(function(s){if(s.modo==='variavel')s.modo=fixoRec(s)?'fixo':'teto';s.diario=false})});S.config.m4=true;ch++}
-  /* recorrente sem valor e sem lançamentos (padrões de fábrica) começa desmarcado */
-  if(!S.config.m6){S.cats.forEach(function(c){c.subs.forEach(function(s){s.modo=fixoRec(s)?'fixo':'teto'})});S.config.m6=true;ch++}
-  if(!S.config.m5){S.cats.forEach(function(c){c.subs.forEach(function(s){if(s.modo==='fixo'&&!fixoRec(s)&&!(capFor(s,hj)>0))s.modo='teto'})});S.config.m5=true;ch++}
-  unirSubs();S.config.m7=true;reindex();ch++;
-  return ch;
-}
-/* etapa 2 (2026-11-30): fim das subcategorias. O teto vira a soma dos tetos; lançamento sem descrição ganha o nome da subcategoria; subcategoria Recorrente vira recorrente da categoria */
-function unirSubs(){
-  var hj=ymNow();
-  S.cats.forEach(function(c){
-    var keep=c.subs[0],ms={},rem={},nc=c.nome.trim().toLowerCase();
-    c.subs.forEach(function(x){x.hist.forEach(function(h){ms[h.from]=1});rem[x.id]=x});
-    var hist=Object.keys(ms).sort().map(function(m){return{from:m,v:Math.round(c.subs.reduce(function(t,x){return t+baseFor(x,m)},0)*100)/100}});
-    S.lanc.forEach(function(l){var x=rem[l.sub];if(!x)return;
-      var sn=x.nome.trim();if(!l.desc&&sn.toLowerCase()!==nc&&sn!=='Geral')l.desc=sn.slice(0,60);
-      l.sub=keep.id;l.cat=c.id});
-    S.recs.forEach(function(r){var x=rem[r.sub];if(!x)return;
-      if(r.auto){if(!r.fim&&capFor(x,hj)>0)r.valor=capFor(x,hj);delete r.auto}
-      if(!r.desc)r.desc=x.nome.slice(0,60);r.sub=keep.id;r.cat=c.id});
-    Object.keys(S.last).forEach(function(k){var y=S.last[k];if(y&&rem[y.sub])y.sub=keep.id});
-    keep.nome=c.nome;keep.modo='teto';keep.hist=hist.length?hist:[{from:hj,v:0}];keep.mes={};keep.diario=false;delete keep.dia;delete keep.cta;
-    c.subs=[keep];
-  });
-}
 
 /* ---------- janelas de conta e investimento; aba Ajustes (regra, tema, moeda e backup) ---------- */
 var REND_DICA='Se o valor no app do banco for diferente, digite aqui: ao tocar em Concluir, a diferença entra como rendimento.';

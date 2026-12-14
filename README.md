@@ -54,20 +54,24 @@ Dica: faça um backup de vez em quando em **Ajustes → Compartilhar backup**.
 
 ## Como funciona
 
-É um PWA (Progressive Web App) feito com HTML, CSS e JavaScript puros, sem bibliotecas nem dependências externas.
+É um PWA (Progressive Web App) feito com HTML, CSS e JavaScript puros, sem bibliotecas, sem dependências externas e sem etapa de build: o navegador carrega os arquivos exatamente como estão. O JavaScript é dividido em módulos (ES modules) na pasta `js/`.
 
 | Arquivo | Função |
 |---|---|
 | `index.html` | Estrutura das telas |
 | `style.css` | Visual (cores, tamanhos, layout) |
-| `app.js` | Toda a lógica do app |
+| `js/app.js` | Telas e inicialização do app |
+| `js/base.js` | Constantes, ícones e utilidades de datas e textos |
+| `js/estado.js` | Os dados do app, compartilhados por todos os módulos |
+| `js/dados.js` | Dados padrão, validação, gravação no aparelho, recorrências e migração de dados antigos |
+| `js/calculos.js` | Tetos, regra 50/30/20, faturas de cartão e saldos |
 | `manifest.webmanifest` | Permite instalar o app na tela inicial |
 | `sw.js` | Guarda o app no aparelho para funcionar sem internet |
 | `icon-192.png`, `icon-512.png` | Ícones |
 
-Por segurança, a página só executa o código do arquivo `app.js`: script embutido no HTML é bloqueado pelo navegador, e o app não pode se conectar a nenhum servidor.
+Por segurança, a página só executa os arquivos JavaScript do próprio app: script embutido no HTML é bloqueado pelo navegador, e o app não pode se conectar a nenhum servidor.
 
-Para publicar uma versão nova, altere os arquivos e troque o número do cache em `sw.js` (por exemplo, `tetto-v75` → `tetto-v76`). O app se atualiza sozinho, sem perder os dados, quando é aberto ou quando volta para a tela com internet.
+Para publicar uma versão nova, altere os arquivos e troque o número do cache em `sw.js` (por exemplo, `tetto-v90` → `tetto-v91`). O app se atualiza sozinho, sem perder os dados, quando é aberto ou quando volta para a tela com internet.
 
 ## Licença
 
