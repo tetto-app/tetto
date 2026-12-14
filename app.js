@@ -756,7 +756,11 @@ function updSubmit(f){
 
 /* ---------- Lançamentos (extrato) ---------- */
 /* calendário de contas, como uma agenda: tocar num dia mostra o que vence nele, com Pagar e Mudar dia */
-var xDia=null,xCat='all',xMove=null,xView='lista',xFOpen=false,xRec=false;
+var xDia=null,xCat='all',xMove=null,xView='lista',xFOpen=false,xRec=false,xBusca='';
+/* busca da Lista: em todos os meses, sem diferenciar maiúsculas e acentos; olha descrição, categoria, conta/cartão e valor */
+function buscaNorm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function casaBusca(l,q){var sb=subIdx[l.sub],ca=catById(l.cat),co=contaById(l.conta),pa=contaById(l.para),v=Math.abs(l.valor||0);
+  return buscaNorm([l.desc,ca&&ca.nome,sb&&sb.c.nome,sb&&sb.s&&sb.s.nome,co&&co.nome,pa&&pa.nome,nf().format(v),v.toFixed(2).replace('.',',')].join(' ')).indexOf(q)>=0}
 function ehConta(l){
   if(l.tipo!=='d'||l.est)return false;var co=contaById(l.conta);if(co&&co.tipo==='cartao')return false;
   return!!(l.rec||l.vc||l.pend||l.pg||l.data>todayISO());
@@ -820,7 +824,7 @@ function moverDia(nd){
   l.data=nd;if(l.tipo==='d')l.vc=true;if(!l.pend&&nd>todayISO())l.pg=true;
   save();xDia=nd;renderList();toast(nomeL(l)+' agora vence em '+dShort(nd));
 }
-function renderList(){$('#hTitle').textContent=tituloAba();
+function renderList(soRes){$('#hTitle').textContent=tituloAba();
   if(xDia&&xDia.slice(0,7)!==cur)xDia=null;
   var F=[['all','Tudo'],['d','Despesas'],['r','Receitas'],['t','Transferências']];
   if(xView==='cal'&&xf==='t')xf='all';
@@ -847,12 +851,15 @@ function renderList(){$('#hTitle').textContent=tituloAba();
   var ATV=AT.length?'<div class="chips scroll xact">'+AT.map(function(x){return'<button type="button" class="chip on" data-xrm="'+x[0]+'" aria-label="Tirar filtro '+esc(x[1])+'">'+esc(x[1])+' <span aria-hidden="true">✕</span></button>'}).join('')+(AT.length>1?'<button type="button" class="chip xlimpa" data-act="xclear">Limpar</button>':'')+'</div>':'';
   if(CV){$('#view-list').innerHTML=SEG+PAINEL+ATV+calHTML();chipsAtivo($('#view-list'));return}
   xDia=null;xMove=null;
-  var h=SEG+PAINEL+ATV;
+  /* barra de busca fixa no topo da Lista; ao digitar, só o resultado (#xRes) é redesenhado, para o teclado não fechar */
+  var q=buscaNorm(xBusca.trim()),
+    TOPO=SEG+PAINEL+ATV+'<label class="xbusca'+(xBusca?' tem':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="xBusca" type="search" placeholder="Buscar lançamento" aria-label="Buscar lançamento em todos os meses" autocomplete="off" enterkeyhint="search" value="'+esc(xBusca)+'"><button type="button" data-act="xbclear" aria-label="Limpar busca">✕</button></label>',
+    h='';
   /* tocar num dia do calendário mostra no extrato tudo o que aconteceu naquele dia (inclusive gastos avulsos) */
   /* pagamento de fatura não aparece na lista (as compras já aparecem); só no filtro Transferências */
   var pagFat=function(l){if(l.tipo!=='t'||xf==='t')return false;var p=contaById(l.para);return!!(p&&p.tipo==='cartao')};
   /* Lançamentos é o extrato do mês: cada um pela sua data; compra no cartão no mês em que a fatura é paga (como no Início e no Orçamento) */
-  var L=S.lanc.filter(function(l){var de=dataExt(l);return!pagFat(l)&&(xDia?de===xDia:de.slice(0,7)===cur)&&(xf==='all'||l.tipo===xf||(xf==='t'&&l.tipo==='a'))&&(!xRec||l.rec)&&(xConta==='all'||l.conta===xConta||l.para===xConta)&&(xCat==='all'||l.cat===xCat)}).sort(sortExt);
+  var L=S.lanc.filter(function(l){var de=dataExt(l);return!pagFat(l)&&(q?casaBusca(l,q):xDia?de===xDia:de.slice(0,7)===cur)&&(xf==='all'||l.tipo===xf||(xf==='t'&&l.tipo==='a'))&&(!xRec||l.rec)&&(xConta==='all'||l.conta===xConta||l.para===xConta)&&(xCat==='all'||l.cat===xCat)}).sort(sortExt);
   /* resumo: receitas e despesas sempre lado a lado (com os filtros de conta, categoria e recorrentes); tocar filtra a lista pelo tipo */
   var rec=0,desp=0,recP=0,despP=0;
   S.lanc.forEach(function(l){if(dataExt(l).slice(0,7)!==cur||(xRec&&!l.rec)||!(xConta==='all'||l.conta===xConta||l.para===xConta)||!(xCat==='all'||l.cat===xCat))return;var R=isReal(l);
@@ -862,17 +869,21 @@ function renderList(){$('#hTitle').textContent=tituloAba();
   var colR=tog('r',tcard('r','Receitas','pos',rec,recP,'recebido','a receber',true)),colD=tog('d',tcard('d','Despesas','neg',desp,despP,'pago','a pagar',true));
   /* receitas − despesas do mês (com o que ainda vai entrar ou sair) */
   var bal=rec+recP-desp-despP;
-  h+='<div class="card lres"><div class="bal-row">'+colR+colD+'</div>'+
+  /* com busca: no lugar do resumo do mês, quantos foram encontrados */
+  if(q)h+='<div class="xbres">'+(L.length===1?'1 lançamento encontrado':L.length+' lançamentos encontrados')+' em todos os meses</div>';
+  else h+='<div class="card lres"><div class="bal-row">'+colR+colD+'</div>'+
     '</div><div class="rodape"><div class="row sp"><span>Balanço previsto do mês</span><b class="'+(bal<0?'neg':'pos')+'">'+money(bal)+'</b></div></div>'; /* balanço no rodapé, como no Início */
-  if(!L.length)h+='<div class="card"><div class="empty">'+(filtrado?'Nenhum lançamento com esse filtro neste mês.':'Nenhum lançamento neste mês. Toque no + para lançar.')+'</div></div>';
+  if(!L.length)h+='<div class="card"><div class="empty">'+(q?'Nenhum lançamento encontrado com “'+esc(xBusca.trim())+'”.':filtrado?'Nenhum lançamento com esse filtro neste mês.':'Nenhum lançamento neste mês. Toque no + para lançar.')+'</div></div>';
   var groups={},order=[];
   L.forEach(function(l){var de=dataExt(l);if(!groups[de]){groups[de]=[];order.push(de)}groups[de].push(l)});
   /* um box só para o mês; a data é um separador discreto, com o saldo do dia (receitas − despesas) à direita (com o mês quando é de outro mês, como compras que caem nesta fatura) */
   if(order.length)h+='<div class="card xlist">'+order.map(function(d){var net=groups[d].reduce(function(x,l){return x+(l.tipo==='r'?l.valor:l.tipo==='d'?-l.valor:0)},0);
     return'<div class="dsep"><span>'+dSep(d)+'</span>'+(Math.abs(net)>0.005?'<span class="dtot">'+(net<0?'− ':'+ ')+money(Math.abs(net))+'</span>':'')+'</div>'+groups[d].map(function(l){return lItem(l,true)}).join('')}).join('')+'</div>';
-  $('#view-list').innerHTML=h;chipsAtivo($('#view-list'));
+  var xr=soRes===true&&$('#xRes');if(xr){xr.innerHTML=h;return}
+  $('#view-list').innerHTML=TOPO+'<div id="xRes">'+h+'</div>';chipsAtivo($('#view-list'));
 }
 $('#view-list').addEventListener('click',function(e){
+  if(e.target.closest('[data-act=xbclear]')){e.preventDefault();xBusca='';renderList();var bi=$('#xBusca');if(bi)bi.focus();return}
   var xv=e.target.closest('[data-xv]');if(xv){xView=xv.dataset.xv;xDia=null;xMove=null;renderList();window.scrollTo(0,0);return}
   var b=e.target.closest('[data-xf]');if(b){xf=b.dataset.xf;renderList();return}
   var ca=e.target.closest('[data-act=xmove],[data-act=xmvcancel],[data-act=xpagar],[data-act=vfat]');
@@ -891,6 +902,8 @@ $('#view-list').addEventListener('click',function(e){
   var va=e.target.closest('[data-act=vedit],[data-act=vverfat]');
   if(va){if(va.dataset.act==='vedit'){var vl=S.lanc.filter(function(x){return x.id===va.dataset.id})[0];if(vl)openSheet(vl)}else{cur=va.dataset.ym;kSel=va.dataset.id;setTab('cards')}return}
 });
+$('#view-list').addEventListener('input',function(e){if(e.target.id!=='xBusca')return;xBusca=e.target.value;e.target.parentNode.classList.toggle('tem',!!xBusca);renderList(true)});
+$('#view-list').addEventListener('keydown',function(e){if(e.target.id==='xBusca'&&e.key==='Enter')e.target.blur()});
 $('#view-list').addEventListener('change',function(e){if(e.target.id==='xTipo'){xf=e.target.value;renderList()}else if(e.target.id==='xConta'){xConta=e.target.value;renderList()}else if(e.target.id==='xCat'){xCat=e.target.value;renderList()}});
 
 /* ---------- edição de contas e cartões ---------- */

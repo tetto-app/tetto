@@ -935,3 +935,14 @@ span.ico:has(.bnk),button.ico:has(.bnk),.selic:has(.bnk){background:none!importa
 .rmt svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .mmn{display:inline-block;width:1.85em}
 #view-budget .rrow .rm{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* busca da Lista (Lançamentos) */
+.xbusca{display:flex;align-items:center;gap:8px;margin-top:8px;background:var(--card);border-radius:14px;padding:0 6px 0 14px;height:46px}
+.xbusca svg{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round}
+.xbusca input{flex:1;min-width:0;min-height:0;height:44px;background:none;border:0;border-radius:0;padding:0;font-size:16px;color:var(--text)}
+.xbusca input:focus{outline:none}
+.xbusca input::placeholder{color:var(--muted)}
+.xbusca input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.xbusca button{display:none;border:0;background:none;color:var(--muted);width:36px;height:36px;font-size:16px}
+.xbusca.tem button{display:block}
+.xbres{padding:10px 4px 2px;color:var(--muted);font-size:13px}

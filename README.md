@@ -18,7 +18,7 @@ Feito para o celular, com tema **escuro ou claro**, e funciona **sem internet** 
 | Aba | Para que serve |
 |---|---|
 | **Início** | O resumo do mês: saldo, receitas e despesas, pendentes, onde está o dinheiro, faturas dos cartões, a regra 50/30/20 e os gastos por categoria. Tocar em qualquer bloco abre o detalhe. |
-| **Lançamentos** | O extrato do mês, em **Lista** ou **Calendário**, com filtros por tipo, conta, categoria e recorrentes. |
+| **Lançamentos** | O extrato do mês, em **Lista** ou **Calendário**, com filtros por tipo, conta, categoria e recorrentes. Na Lista, a busca acha lançamentos de todos os meses pela descrição, categoria, conta ou valor. |
 | **Cartões** | A fatura de cada cartão: valor, fechamento e vencimento, limite disponível e as compras. |
 | **Orçamento** | **Tetos** de cada categoria por faixa da regra (no topo, o total de tetos e metas contra 100% da receita), **Histórico** dos meses passados e **Projeção** dos próximos. |
 | **Ajustes** | Regra, tema, moeda, backup e exportação. |
