@@ -68,6 +68,7 @@ Dica: faça um backup de vez em quando em **Ajustes → Compartilhar backup**.
 | `js/ui.js` | Peças de tela usadas por várias abas: avisos, itens de lançamento e linhas de resumo |
 | `js/nav.js` | Ações que as abas pedem ao app (redesenhar, trocar de aba, abrir diálogos), para nenhuma aba depender do `app.js` |
 | `js/inicio.js` | Aba Início: resumo do mês e a janela de Pendentes |
+| `js/lancamentos.js` | Aba Lançamentos: extrato em Lista (com busca) ou Calendário |
 | `js/cartoes.js` | Aba Cartões (faturas, pagamentos e compras) e a edição de contas, investimentos e cartões |
 | `js/orcamento.js` | Aba Orçamento: tetos, Histórico e Projeção |
 | `js/ajustes.js` | Aba Ajustes: regra, tema, moeda, backup e exportação |
