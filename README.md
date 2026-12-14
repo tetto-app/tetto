@@ -67,6 +67,7 @@ Dica: faça um backup de vez em quando em **Ajustes → Compartilhar backup**.
 | `js/calculos.js` | Tetos, regra 50/30/20, faturas de cartão e saldos |
 | `js/ui.js` | Peças de tela usadas por várias abas: avisos, itens de lançamento e linhas de resumo |
 | `js/nav.js` | Ações que as abas pedem ao app (redesenhar, trocar de aba, abrir diálogos), para nenhuma aba depender do `app.js` |
+| `js/inicio.js` | Aba Início: resumo do mês e a janela de Pendentes |
 | `js/ajustes.js` | Aba Ajustes: regra, tema, moeda, backup e exportação |
 | `manifest.webmanifest` | Permite instalar o app na tela inicial |
 | `sw.js` | Guarda o app no aparelho para funcionar sem internet |
