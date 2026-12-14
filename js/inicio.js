@@ -6,6 +6,7 @@ import {save} from './dados.js';
 import {agg,catById,catCap,contaById,contaIcon,datasFatura,despPaga,faturaNome,faturaTotal,fechaDoVenc,isReal,mesOrc,money,nf,pagoDe,pct,saldoConta,saldoContasFim,sitPalavra,situacaoFatura,vencYM} from './calculos.js';
 import {lItem,simpleRow,tcard,toast} from './ui.js';
 import {nav} from './nav.js';
+import {abrirOrcamento} from './orcamento.js';
 
 /* velocímetro (meio arco): azul, amarelo a partir de 90%, vermelho acima de 100% */
 export function gauge(p,pos,sm,txt){var c=pos?'ok':p>100?'bad':p>=90?'warn':'ok',f=p==null?0:Math.max(0,Math.min(p,100)),d='M12 64 A48 48 0 0 1 108 64';
@@ -66,7 +67,7 @@ export function cDet(id){
   });
 }
 export function gDet(g){
-  nav.dialog(GN[g],{html:gRows(g,agg(cur))},[{t:'Ver no Orçamento',cls:'primary',v:'orc'},{t:'Fechar',cls:'ghost'}],function(v){if(v==='orc')nav.abrirOrcamento(g)});
+  nav.dialog(GN[g],{html:gRows(g,agg(cur))},[{t:'Ver no Orçamento',cls:'primary',v:'orc'},{t:'Fechar',cls:'ghost'}],function(v){if(v==='orc')abrirOrcamento(g)});
 }
 export function renderHome(){
   var a=agg(cur),h='',hj=todayISO();
