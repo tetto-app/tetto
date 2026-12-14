@@ -1,6 +1,9 @@
 {
+  "id": "./",
   "name": "Tetto",
   "short_name": "Tetto",
+  "description": "Finanças pessoais com a regra 50/30/20 e tetos por categoria.",
+  "categories": ["finance"],
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
