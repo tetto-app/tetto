@@ -60,7 +60,7 @@ Dica: faça um backup de vez em quando em **Ajustes → Compartilhar backup**.
 |---|---|
 | `index.html` | Estrutura das telas |
 | `style.css` | Visual (cores, tamanhos, layout) |
-| `js/app.js` | Telas e inicialização do app |
+| `js/app.js` | Inicialização e a casca comum às abas: cabeçalho, abas, diálogos, janelas e botão Voltar |
 | `js/base.js` | Constantes, ícones e utilidades de datas e textos |
 | `js/estado.js` | Os dados do app e o estado da tela (mês em vista e aba aberta), compartilhados por todos os módulos |
 | `js/dados.js` | Dados padrão, validação, gravação no aparelho, recorrências e migração de dados antigos |
@@ -71,6 +71,7 @@ Dica: faça um backup de vez em quando em **Ajustes → Compartilhar backup**.
 | `js/lancamentos.js` | Aba Lançamentos: extrato em Lista (com busca) ou Calendário |
 | `js/cartoes.js` | Aba Cartões (faturas, pagamentos e compras) e a edição de contas, investimentos e cartões |
 | `js/orcamento.js` | Aba Orçamento: tetos, Histórico e Projeção |
+| `js/formulario.js` | Formulário do **+**: lançar e editar, categorias e a calculadora do valor |
 | `js/ajustes.js` | Aba Ajustes: regra, tema, moeda, backup e exportação |
 | `manifest.webmanifest` | Permite instalar o app na tela inicial |
 | `sw.js` | Guarda o app no aparelho para funcionar sem internet |

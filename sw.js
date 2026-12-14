@@ -1,8 +1,8 @@
 // Guarda o app no aparelho para abrir sem internet.
 // Ao publicar uma versão nova, troque o número em CACHE.
-var CACHE = 'tetto-v97';
+var CACHE = 'tetto-v98';
 var PREFIXO = 'tetto-'; // só mexe nos caches do próprio Tetto (outros apps no mesmo endereço ficam intactos)
-var FILES = ['./', './index.html', './style.css', './js/app.js', './js/base.js', './js/estado.js', './js/dados.js', './js/calculos.js', './js/ui.js', './js/nav.js', './js/ajustes.js', './js/inicio.js', './js/cartoes.js', './js/orcamento.js', './js/lancamentos.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+var FILES = ['./', './index.html', './style.css', './js/app.js', './js/base.js', './js/estado.js', './js/dados.js', './js/calculos.js', './js/ui.js', './js/nav.js', './js/ajustes.js', './js/inicio.js', './js/cartoes.js', './js/orcamento.js', './js/lancamentos.js', './js/formulario.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
   // cache: 'reload' busca direto no servidor, ignorando a cópia temporária do navegador,
