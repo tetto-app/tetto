@@ -851,9 +851,9 @@ function renderList(soRes){$('#hTitle').textContent=tituloAba();
   var ATV=AT.length?'<div class="chips scroll xact">'+AT.map(function(x){return'<button type="button" class="chip on" data-xrm="'+x[0]+'" aria-label="Tirar filtro '+esc(x[1])+'">'+esc(x[1])+' <span aria-hidden="true">✕</span></button>'}).join('')+(AT.length>1?'<button type="button" class="chip xlimpa" data-act="xclear">Limpar</button>':'')+'</div>':'';
   if(CV){$('#view-list').innerHTML=SEG+PAINEL+ATV+calHTML();chipsAtivo($('#view-list'));return}
   xDia=null;xMove=null;
-  /* barra de busca fixa no topo da Lista; ao digitar, só o resultado (#xRes) é redesenhado, para o teclado não fechar */
+  /* barra de busca abaixo do resumo do mês (como no Nubank); o resumo fica na tela durante a busca, para a barra não pular; ao digitar, só o resultado (#xRes) é redesenhado, para o teclado não fechar */
   var q=buscaNorm(xBusca.trim()),
-    TOPO=SEG+PAINEL+ATV+'<label class="xbusca'+(xBusca?' tem':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="xBusca" type="search" placeholder="Buscar lançamento" aria-label="Buscar lançamento em todos os meses" autocomplete="off" enterkeyhint="search" value="'+esc(xBusca)+'"><button type="button" data-act="xbclear" aria-label="Limpar busca">✕</button></label>',
+    TOPO=SEG+PAINEL+ATV,BUSCA='<label class="xbusca'+(xBusca?' tem':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="xBusca" type="search" placeholder="Buscar lançamento" aria-label="Buscar lançamento em todos os meses" autocomplete="off" enterkeyhint="search" value="'+esc(xBusca)+'"><button type="button" data-act="xbclear" aria-label="Limpar busca">✕</button></label>',
     h='';
   /* tocar num dia do calendário mostra no extrato tudo o que aconteceu naquele dia (inclusive gastos avulsos) */
   /* pagamento de fatura não aparece na lista (as compras já aparecem); só no filtro Transferências */
@@ -869,9 +869,9 @@ function renderList(soRes){$('#hTitle').textContent=tituloAba();
   var colR=tog('r',tcard('r','Receitas','pos',rec,recP,'recebido','a receber',true)),colD=tog('d',tcard('d','Despesas','neg',desp,despP,'pago','a pagar',true));
   /* receitas − despesas do mês (com o que ainda vai entrar ou sair) */
   var bal=rec+recP-desp-despP;
-  /* com busca: no lugar do resumo do mês, quantos foram encontrados */
+  /* com busca: logo abaixo da barra, quantos foram encontrados */
   if(q)h+='<div class="xbres">'+(L.length===1?'1 lançamento encontrado':L.length+' lançamentos encontrados')+' em todos os meses</div>';
-  else h+='<div class="card lres"><div class="bal-row">'+colR+colD+'</div>'+
+  var RES='<div class="card lres"><div class="bal-row">'+colR+colD+'</div>'+
     '</div><div class="rodape"><div class="row sp"><span>Balanço previsto do mês</span><b class="'+(bal<0?'neg':'pos')+'">'+money(bal)+'</b></div></div>'; /* balanço no rodapé, como no Início */
   if(!L.length)h+='<div class="card"><div class="empty">'+(q?'Nenhum lançamento encontrado com “'+esc(xBusca.trim())+'”.':filtrado?'Nenhum lançamento com esse filtro neste mês.':'Nenhum lançamento neste mês. Toque no + para lançar.')+'</div></div>';
   var groups={},order=[];
@@ -880,7 +880,7 @@ function renderList(soRes){$('#hTitle').textContent=tituloAba();
   if(order.length)h+='<div class="card xlist">'+order.map(function(d){var net=groups[d].reduce(function(x,l){return x+(l.tipo==='r'?l.valor:l.tipo==='d'?-l.valor:0)},0);
     return'<div class="dsep"><span>'+dSep(d)+'</span>'+(Math.abs(net)>0.005?'<span class="dtot">'+(net<0?'− ':'+ ')+money(Math.abs(net))+'</span>':'')+'</div>'+groups[d].map(function(l){return lItem(l,true)}).join('')}).join('')+'</div>';
   var xr=soRes===true&&$('#xRes');if(xr){xr.innerHTML=h;return}
-  $('#view-list').innerHTML=TOPO+'<div id="xRes">'+h+'</div>';chipsAtivo($('#view-list'));
+  $('#view-list').innerHTML=TOPO+RES+BUSCA+'<div id="xRes">'+h+'</div>';chipsAtivo($('#view-list'));
 }
 $('#view-list').addEventListener('click',function(e){
   if(e.target.closest('[data-act=xbclear]')){e.preventDefault();xBusca='';renderList();var bi=$('#xBusca');if(bi)bi.focus();return}
