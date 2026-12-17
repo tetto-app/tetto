@@ -946,3 +946,13 @@ span.ico:has(.bnk),button.ico:has(.bnk),.selic:has(.bnk){background:none!importa
 .xbusca button{display:none;border:0;background:none;color:var(--muted);width:36px;height:36px;font-size:16px}
 .xbusca.tem button{display:block}
 .xbres{padding:10px 4px 2px;color:var(--muted);font-size:13px}
+
+/* Projeção: o ano mês a mês (tabela) */
+.ano .arow{display:grid;grid-template-columns:52px repeat(4,1fr);gap:4px;align-items:center;width:100%;padding:9px 6px;border:0;background:none;color:var(--text);font:inherit;font-size:13px;text-align:right;font-variant-numeric:tabular-nums;border-radius:10px}
+.ano .arow>span:first-child{text-align:left}
+.ano .ahd{color:var(--muted);font-size:11px;padding-top:2px;padding-bottom:4px}
+.ano .abt.on{background:var(--card2)}
+.ano .am{color:var(--muted);font-size:12px}
+.ano .arow .bad{color:var(--bad)}
+.ano .ad{margin:4px 0 6px}
+.ano .ad .rxl.s{margin-top:0;font-size:12px}

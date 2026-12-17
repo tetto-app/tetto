@@ -2,8 +2,9 @@
 'use strict';
 import {$,GN,MES3,chipsAtivo,daysIn,esc,svgI,todayISO,ymAdd,ymLabel,ymNow,ymShort} from './base.js';
 import {S,cur} from './estado.js';
-import {agg,capScope,catById,catCap,contaById,contaIcon,curSym,money,oculto,pct,spentScope,subIdx} from './calculos.js';
-import {cap1,simpleRow,st} from './ui.js';
+import {agg,capScope,catById,catCap,contaById,contaIcon,curSym,money,oculto,pct,saldoContasFim,spentScope,subIdx} from './calculos.js';
+import {download} from './ajustes.js';
+import {cap1,simpleRow,st,toast} from './ui.js';
 import {nav} from './nav.js';
 
 export function pctTxt(p){return p==null?'—':p===Infinity?'sem teto':Math.round(p)+'%'}
@@ -58,7 +59,8 @@ export function dashHTML(){
   opts+='</optgroup>';
   if(cartoes.length)opts+='<optgroup label="Cartões de crédito">'+(cartoes.length>1?'<option value="k:all" data-ic="💳">Todos os cartões</option>':'')+cartoes.map(function(c){return'<option value="k:'+c.id+'" data-ic="'+esc(contaIcon(c))+'">'+esc(c.nome)+'</option>'}).join('')+'</optgroup>';
   /* Histórico conta do mês na tela para trás; Projeção, do mês na tela para a frente (o que já está lançado) */
-  var P=dMode==='proj',MS=[],hiI=P?0:dN-1;for(var q=0;q<dN;q++)MS.push(P?ymAdd(cur,q):ymAdd(cur,q-dN+1));
+  var P=dMode==='proj',MS=[],hiI=P?0:dN-1;
+  if(P&&dSc==='total')h+=anoHTML();for(var q=0;q<dN;q++)MS.push(P?ymAdd(cur,q):ymAdd(cur,q-dN+1));
   dOpts=opts;
   var name=scName(dSc),a=spentScope(dSc,cur,day),b=spentScope(dSc,prev,pday),m=trendMsg(name,a,b,prev,isCur,day);
   if(!P)h+='<div class="card"><div class="ttl">Tendência · '+esc(ymLabel(cur))+'</div><div class="trend '+m.cls+'">'+(m.icon?'<span class="tic">'+svgI(m.icon)+'</span>':'')+'<span>'+esc(m.txt)+'</span></div>'+
@@ -127,7 +129,7 @@ export function projCats(MS){
 export var dSc='total',dN=6,dSel=null,rSel=null,gSel=null,dMode='hist',bView='tetos';
 export var bGrp='all';
 /* ao trocar de mês, nada fica selecionado nos gráficos */
-export function limparSelecoes(){dSel=null;rSel=null;gSel=null}
+export function limparSelecoes(){dSel=null;rSel=null;gSel=null;aSel=null}
 export var BGN={all:'Tudo',n:'Necessidades',d:'Desejos',p:'Poupança'};
 /* Orçamento = planejar: cada faixa com o limite, a soma dos tetos e as categorias; o acompanhamento fica no Início */
 export function orcHTML(){
@@ -158,6 +160,60 @@ export function orcHTML(){
     h+='<button type="button" class="onew" data-act="addcat" data-t="d" data-g="'+g+'">+ Nova categoria</button></div>';
   });
   return h;
+}
+/* ---------- Projeção: o ano mês a mês (12 meses a partir do mês na tela) ----------
+   Do mês atual em diante, cada categoria entra com o maior valor entre o já lançado e o teto dela,
+   como numa planilha de orçamento (o dia a dia ainda não lançado não fica zerado).
+   Poupança: o maior entre o já lançado (aplicações e categorias da faixa) e a soma das metas.
+   Saídas = despesas + o que vai guardar; Saldo no fim = contas (sem cartões e investimentos),
+   o previsto do app menos o que os tetos acrescentam até aquele mês. */
+var aSel=null;
+export function anoMes(ym){
+  /* meses que já passaram: só o que aconteceu; do mês atual em diante, o maior entre lançado e teto */
+  var a=agg(ym),f={n:0,d:0,p:0},L={n:0,d:0,p:0},fut=ym>=ymNow();
+  S.cats.forEach(function(c){if(c.tipo!=='d')return;var g=c.grupo||'d',lan=(a.cat[c.id]||0)+(a.catP[c.id]||0),t=fut?catCap(c,ym):0;
+    if(g==='p'){L.p+=lan;f.p+=t}else{L[g]+=lan;f[g]+=Math.max(lan,t)}});
+  L.p+=a.apo+a.apoP;f.p=Math.max(L.p,f.p);
+  var rec=a.rec+a.recP,sai=f.n+f.d+f.p,lanc=L.n+L.d+L.p;
+  return{ym:ym,rec:rec,f:f,L:L,sai:sai,extra:sai-lanc,sobra:rec-sai};
+}
+export function anoLinhas(){
+  /* o que os tetos acrescentam conta a partir do mês atual, mesmo que a tela comece mais à frente */
+  var out=[],acc=0,hj=ymNow();
+  for(var y=hj;y<cur;y=ymAdd(y,1))acc+=anoMes(y).extra;
+  for(var k=0;k<12;k++){var m=anoMes(ymAdd(cur,k));acc+=m.extra;m.saldo=saldoContasFim(m.ym,true)-acc;out.push(m)}
+  return out;
+}
+/* valor sem "R$" e sem centavos, para caber na tabela */
+function vTab(v){if(oculto())return'•••';var r=Math.round(v);return(r<0?'−':'')+Math.abs(r).toLocaleString('pt-BR')}
+export function anoHTML(){
+  var L=anoLinhas(),R=S.config.rule;
+  var h='<div class="card ano"><div class="ttl">O ano mês a mês</div><div class="s" style="margin:-2px 0 8px">Valores em R$ · toque num mês para ver o detalhe</div>'+
+    '<div class="arow ahd"><span>Mês</span><span>Receitas</span><span>Saídas</span><span>Sobra</span><span>Saldo no fim</span></div>';
+  L.forEach(function(m){var ab=aSel===m.ym;
+    h+='<button type="button" class="arow abt'+(ab?' on':'')+'" data-act="anom" data-ym="'+m.ym+'" aria-expanded="'+ab+'" aria-label="'+(ab?'Fechar':'Ver')+' detalhe de '+esc(ymLabel(m.ym))+'">'+
+      '<span class="am">'+ymShort(m.ym)+'</span><span>'+vTab(m.rec)+'</span><span>'+vTab(m.sai)+'</span>'+
+      '<span class="'+(m.sobra<-0.5?'bad':'')+'">'+vTab(m.sobra)+'</span><span class="'+(m.saldo<-0.5?'bad':'')+'">'+vTab(m.saldo)+'</span></button>';
+    if(ab){
+      var lin=function(nome,k){var x=m.f[k],t=x-m.L[k];return'<div class="rxl"><span>'+nome+'</span><span>'+money(x)+'</span></div>'+
+        '<div class="rxl s"><span>já lançado '+money(m.L[k])+'</span><span>'+(t>0.005?(k==='p'?'pela meta + ':'pelos tetos + ')+money(t):'')+'</span></div>'};
+      h+='<div class="hl rxd ad"><div class="rxl"><span>Receitas</span><span>'+money(m.rec)+'</span></div>'+
+        lin(GN.n+' (limite '+R.n+'%)','n')+lin(GN.d+' (limite '+R.d+'%)','d')+lin(GN.p+' (meta '+R.p+'%)','p')+
+        '<div class="rxl"><span>Saídas</span><span>'+money(m.sai)+'</span></div>'+
+        '<div class="rxl"><span>'+(m.sobra<-0.005?'Falta':'Sobra')+'</span><b class="'+(m.sobra<-0.005?'bad':'ok')+'">'+money(Math.abs(m.sobra))+'</b></div>'+
+        '<div class="rxl"><span>Saldo em contas no fim do mês</span><b class="'+(m.saldo<-0.005?'bad':'')+'">'+money(m.saldo)+'</b></div></div>';
+    }
+  });
+  h+='<div class="note" style="margin:10px 2px 0">Saídas = despesas + o que vai guardar. Do mês atual em diante, cada categoria entra com o maior valor entre o já lançado e o teto dela (Poupança: a meta), para o dia a dia ainda não lançado não ficar zerado. Saldo no fim: contas e dinheiro, sem cartões e investimentos.</div>'+
+    '<button type="button" class="btn ghost" data-act="anocsv" style="margin-top:12px">Exportar o ano (.csv)</button></div>';
+  return h;
+}
+/* planilha do ano: separador ";" e vírgula decimal (Excel em português), com acentos (BOM UTF-8) */
+function anoCSV(){
+  var n=function(v){return(Math.round(v*100)/100).toFixed(2).replace('.',',')};
+  var rows=[['Mês','Receitas','Necessidades','Desejos','Poupança','Saídas','Sobra','Saldo no fim (contas)']];
+  anoLinhas().forEach(function(m){rows.push([ymLabel(m.ym),n(m.rec),n(m.f.n),n(m.f.d),n(m.f.p),n(m.sai),n(m.sobra),n(m.saldo)])});
+  return'\ufeff'+rows.map(function(r){return r.join(';')}).join('\r\n');
 }
 export function renderBudget(){$('#hTitle').textContent=nav.tituloAba();
   if(bView==='regra')bView='tetos';
@@ -193,6 +249,8 @@ vb.addEventListener('click',function(e){
   var g=e.target.closest('[data-act=dbar]');if(g){dSel=Number(g.dataset.i);renderBudget();return}
   var rb=e.target.closest('[data-act=rbar]');if(rb){var ri0=Number(rb.dataset.i);rSel=rSel===ri0?null:ri0;renderBudget();return}
   var rg=e.target.closest('[data-act=rgm]');if(rg){gSel=gSel===rg.dataset.ym?null:rg.dataset.ym;renderBudget();return}
+  var am=e.target.closest('[data-act=anom]');if(am){aSel=aSel===am.dataset.ym?null:am.dataset.ym;renderBudget();return}
+  if(e.target.closest('[data-act=anocsv]')){download('tetto-ano-'+cur+'.csv',anoCSV(),'text/csv;charset=utf-8');toast('Planilha do ano salva em Downloads');return}
   var b=e.target.closest('[data-act]');if(!b)return;
   var a=b.dataset.act;
   /* tocar numa categoria abre o formulário dela; + Nova categoria abre o mesmo formulário, já na faixa */
