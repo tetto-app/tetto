@@ -161,32 +161,35 @@ export function orcHTML(){
       (rec>0?'<i class="obar"><i style="width:'+Math.min(alvo>0?plan/alvo*100:0,100)+'%;background:'+bc+'"></i></i>':'')+
       '<div class="osum"><span>'+(P?'Metas':'Tetos')+' <b>'+money(plan)+'</b>'+(rec>0?' · '+Math.round(plan/rec*100)+'%':'')+'</span>'+st+'</div>';
     ordenarCats(cats).forEach(function(c){var tt=catCap(c,cur);
-      h+='<button type="button" class="orow" data-act="e1" data-id="'+c.id+'" aria-label="Editar '+esc(c.nome)+'"><span class="on">'+(c.icon?svgI(c.icon):'')+esc(c.nome)+'</span>'+(tt>0?'<b>'+money(tt)+'</b>':'<span class="s">'+(P?'sem meta':'sem teto')+'</span>')+'</button>'});
+      h+='<button type="button" class="orow" data-act="e1" data-id="'+c.id+'" aria-label="Editar '+esc(c.nome)+'"><span class="on">'+(c.icon?svgI(c.icon):'')+esc(c.nome)+'</span>'+(c.subs.some(function(x){return x.modo!=='fixo'&&typeof x.mes[cur]==='number'})?'<span class="omes">só '+MES3[+cur.slice(5,7)-1]+'</span>':'')+(tt>0?'<b>'+money(tt)+'</b>':'<span class="s">'+(P?'sem meta':'sem teto')+'</span>')+'</button>'});
     if(!cats.length)h+='<div class="empty">Nenhuma categoria nesta faixa.</div>';
     h+='<button type="button" class="onew" data-act="addcat" data-t="d" data-g="'+g+'">+ Nova categoria</button></div>';
   });
   return h;
 }
 /* ---------- Projeção: o ano mês a mês (12 meses a partir do mês na tela) ----------
-   Previsto = o seu plano: receitas lançadas e o teto de cada categoria naquele mês (Poupança: as metas).
-   Realizado = o que está lançado (pago e a pagar). Os dois ficam lado a lado, sem um corrigir o outro.
+   Estimado (em destaque) = quanto o mês deve custar: passado = lançado; do mês atual em diante, por categoria, o maior entre lançado e teto do mês.
+   Realizado = o que está lançado (pago e a pagar). Previsto = o teto de cada categoria no mês (Poupança: as metas).
    Saldo no fim (contas e carteira, sem cartões e investimentos): realizado = o previsto do app pelos lançamentos;
-   previsto = o mesmo, trocando, do mês atual em diante, as saídas lançadas pelas planejadas. */
+   estimado = o mesmo menos o que a estimativa acrescenta ao lançado desde o mês atual. */
 var aSel=null;
 export function anoMes(ym){
-  var a=agg(ym),f={n:0,d:0,p:0},L={n:0,d:0,p:0},C={n:[],d:[],p:[]};
-  S.cats.forEach(function(c){if(c.tipo!=='d')return;var g=c.grupo||'d';if(!(g in f))g='d';var r=(a.cat[c.id]||0)+(a.catP[c.id]||0),t=catCap(c,ym);L[g]+=r;f[g]+=t;
-    if(r>0.005||t>0.005)C[g].push({nome:c.nome,p:t,r:r})});
-  var ap=a.apo+a.apoP;L.p+=ap;if(Math.abs(ap)>0.005)C.p.push({nome:'Aplicações',p:0,r:ap});
+  /* estimado: meses passados = o lançado; do mês atual em diante, cada categoria entra com o maior entre o lançado e o previsto (teto do mês);
+     Poupança pela faixa: o maior entre o guardado (categorias + aplicações) e a soma das metas */
+  var a=agg(ym),fut=ym>=ymNow(),f={n:0,d:0,p:0},L={n:0,d:0,p:0},E={n:0,d:0,p:0},C={n:[],d:[],p:[]};
+  S.cats.forEach(function(c){if(c.tipo!=='d')return;var g=c.grupo||'d';if(!(g in f))g='d';var r=(a.cat[c.id]||0)+(a.catP[c.id]||0),t=catCap(c,ym),e=fut&&g!=='p'?Math.max(r,t):r;L[g]+=r;f[g]+=t;E[g]+=e;
+    if(r>0.005||t>0.005)C[g].push({nome:c.nome,p:t,r:r,e:g==='p'?null:e})});
+  var ap=a.apo+a.apoP;L.p+=ap;if(Math.abs(ap)>0.005)C.p.push({nome:'Aplicações',p:0,r:ap,e:null});
+  E.p=fut?Math.max(L.p,f.p):L.p;
   ['n','d','p'].forEach(function(g){C[g].sort(function(x,y){return(y.p-x.p)||(y.r-x.r)||x.nome.localeCompare(y.nome,'pt-BR')})});
-  var rec=a.rec+a.recP,sai=f.n+f.d+f.p,lanc=L.n+L.d+L.p;
-  return{ym:ym,rec:rec,f:f,L:L,C:C,sai:sai,lanc:lanc,sobra:rec-sai,sobraR:rec-lanc};
+  var rec=a.rec+a.recP,sai=f.n+f.d+f.p,lanc=L.n+L.d+L.p,est=E.n+E.d+E.p;
+  return{ym:ym,rec:rec,f:f,L:L,E:E,C:C,sai:sai,lanc:lanc,est:est,balE:rec-est,balR:rec-lanc,balP:rec-sai};
 }
 export function anoLinhas(){
-  /* a diferença plano − lançado conta a partir do mês atual, mesmo que a tela comece mais à frente */
+  /* o que a estimativa acrescenta ao lançado conta a partir do mês atual, mesmo que a tela comece mais à frente */
   var out=[],acc=0,hj=ymNow();
-  for(var y=hj;y<cur;y=ymAdd(y,1)){var x=anoMes(y);acc+=x.sai-x.lanc}
-  for(var k=0;k<12;k++){var m=anoMes(ymAdd(cur,k));if(m.ym>=hj)acc+=m.sai-m.lanc;m.saldoR=saldoContasFim(m.ym,true);m.saldo=m.saldoR-acc;out.push(m)}
+  for(var y=hj;y<cur;y=ymAdd(y,1)){var x=anoMes(y);acc+=x.est-x.lanc}
+  for(var k=0;k<12;k++){var m=anoMes(ymAdd(cur,k));if(m.ym>=hj)acc+=m.est-m.lanc;m.saldoR=saldoContasFim(m.ym,true);m.saldoE=m.saldoR-acc;out.push(m)}
   return out;
 }
 /* valor sem "R$" e sem centavos, para caber na tabela */
@@ -198,31 +201,31 @@ function aBal(p,r){return'<span class="ac"><b class="'+cSig(p)+'">'+vSig(p)+'</b
 function aCel(p,r,neg){return'<span class="ac"><b class="'+(neg&&p<-0.5?'bad':'')+'">'+vTab(p)+'</b><i class="'+(neg&&r<-0.5?'bad':'')+'">'+vTab(r)+'</i></span>'}
 export function anoHTML(){
   var L=anoLinhas();
-  var h='<div class="card ano"><div class="ttl">O ano mês a mês</div><div class="s alg" style="margin:-2px 0 8px"><span><b>1.000</b> realizado</span><span>1.000 previsto</span><span>toque num mês</span></div>'+
+  var h='<div class="card ano"><div class="ttl">O ano mês a mês</div><div class="s alg" style="margin:-2px 0 8px"><span><b>1.000</b> estimado</span><span>1.000 realizado</span><span>toque num mês</span></div>'+
     '<div class="arow ahd"><span>Mês</span><span>Receitas</span><span>Saídas</span><span>Balanço</span><span>Saldo no fim</span></div>';
   L.forEach(function(m){var ab=aSel===m.ym;
     h+='<button type="button" class="arow abt'+(ab?' on':'')+'" data-act="anom" data-ym="'+m.ym+'" aria-expanded="'+ab+'" aria-label="'+(ab?'Fechar':'Ver')+' detalhe de '+esc(ymLabel(m.ym))+'">'+
-      '<span class="am">'+ymShort(m.ym)+'</span>'+aCel(m.rec,m.rec)+aCel(m.lanc,m.sai)+aBal(m.sobraR,m.sobra)+aCel(m.saldoR,m.saldo,1)+'</button>';
+      '<span class="am">'+ymShort(m.ym)+'</span>'+aCel(m.rec,m.rec)+aCel(m.est,m.lanc)+aBal(m.balE,m.balR)+aCel(m.saldoE,m.saldoR,1)+'</button>';
     if(ab){
-      var rs=function(d){return'<span class="'+(d<-0.005?'bad':'')+'">'+vTab(d)+'</span>'};
-      var lin=function(nome,p,r,cls,resta){return'<div class="adl'+(cls?' '+cls:'')+'"><span>'+nome+'</span><span>'+vTab(r)+'</span><span class="aprev">'+vTab(p)+'</span>'+(resta?rs(p-r):'<span></span>')+'</div>'};
-      h+='<div class="ad"><div class="adl adh"><span></span><span>Realizado</span><span>Previsto</span><span>Resta</span></div>'+
-        lin('Receitas',m.rec,m.rec)+
-        lin('Saídas',m.sai,m.lanc,'asep',1)+
-        ['n','d','p'].map(function(k){return lin(GN[k],m.f[k],m.L[k],'asub',1)+m.C[k].map(function(x){return lin(esc(x.nome),x.p,x.r,'acat',1)}).join('')}).join('')+
-        '<div class="adl asep"><span>Balanço</span><span class="'+cSig(m.sobraR)+'">'+vSig(m.sobraR)+'</span><span class="aprev '+cSig(m.sobra)+'">'+vSig(m.sobra)+'</span><span></span></div>'+
-        '<div class="adl"><span>Saldo no fim</span><span class="'+(m.saldoR<-0.005?'bad':'')+'">'+vTab(m.saldoR)+'</span><span class="aprev '+(m.saldo<-0.005?'bad':'')+'">'+vTab(m.saldo)+'</span><span></span></div></div>';
+      /* colunas: Estimado (destaque) | Realizado | Previsto (teto do mês) */
+      var lin=function(nome,e,r,p,cls){return'<div class="adl'+(cls?' '+cls:'')+'"><span>'+nome+'</span><span>'+(e==null?'':vTab(e))+'</span><span class="areal">'+vTab(r)+'</span><span class="aprev">'+(p==null?'':vTab(p))+'</span></div>'};
+      h+='<div class="ad"><div class="adl adh"><span></span><span>Estimado</span><span>Realizado</span><span>Previsto</span></div>'+
+        lin('Receitas',m.rec,m.rec,null)+
+        lin('Saídas',m.est,m.lanc,m.sai,'asep')+
+        ['n','d','p'].map(function(k){return lin(GN[k],m.E[k],m.L[k],m.f[k],'asub')+m.C[k].map(function(x){return lin(esc(x.nome),x.e,x.r,x.p,'acat')}).join('')}).join('')+
+        '<div class="adl asep"><span>Balanço</span><span class="'+cSig(m.balE)+'">'+vSig(m.balE)+'</span><span class="areal '+cSig(m.balR)+'">'+vSig(m.balR)+'</span><span></span></div>'+
+        '<div class="adl"><span>Saldo no fim</span><span class="'+(m.saldoE<-0.005?'bad':'')+'">'+vTab(m.saldoE)+'</span><span class="areal '+(m.saldoR<-0.005?'bad':'')+'">'+vTab(m.saldoR)+'</span><span></span></div></div>';
     }
   });
-  h+='<div class="note" style="margin:10px 2px 0">Previsto: receitas lançadas e o teto de cada categoria no mês (Poupança: as metas). Realizado: o que está lançado, pago ou a pagar. Saldo no fim: contas e dinheiro, sem cartões e investimentos.</div>'+
+  h+='<div class="note" style="margin:10px 2px 0">Estimado: nos meses que já passaram, o que foi lançado; do mês atual em diante, cada categoria entra com o maior entre o lançado e o previsto (Poupança: a meta). Realizado: o que está lançado, pago ou a pagar. Previsto: o teto de cada categoria no mês. Saldo no fim: contas e dinheiro, sem cartões e investimentos.</div>'+
     '<button type="button" class="btn ghost" data-act="anocsv" style="margin-top:12px">Exportar o ano (.csv)</button></div>';
   return h;
 }
 /* planilha do ano: separador ";" e vírgula decimal (Excel em português), com acentos (BOM UTF-8) */
 function anoCSV(){
   var n=function(v){return(Math.round(v*100)/100).toFixed(2).replace('.',',')};
-  var rows=[['Mês','Receitas','Necessidades previsto','Necessidades realizado','Desejos previsto','Desejos realizado','Poupança previsto','Poupança realizado','Saídas previsto','Saídas realizado','Balanço previsto','Balanço realizado','Saldo no fim previsto','Saldo no fim realizado']];
-  anoLinhas().forEach(function(m){rows.push([ymLabel(m.ym),n(m.rec),n(m.f.n),n(m.L.n),n(m.f.d),n(m.L.d),n(m.f.p),n(m.L.p),n(m.sai),n(m.lanc),n(m.sobra),n(m.sobraR),n(m.saldo),n(m.saldoR)])});
+  var rows=[['Mês','Receitas','Necessidades estimado','Necessidades realizado','Necessidades previsto','Desejos estimado','Desejos realizado','Desejos previsto','Poupança estimado','Poupança realizado','Poupança previsto','Saídas estimado','Saídas realizado','Saídas previsto','Balanço estimado','Balanço realizado','Saldo no fim estimado','Saldo no fim realizado']];
+  anoLinhas().forEach(function(m){rows.push([ymLabel(m.ym),n(m.rec),n(m.E.n),n(m.L.n),n(m.f.n),n(m.E.d),n(m.L.d),n(m.f.d),n(m.E.p),n(m.L.p),n(m.f.p),n(m.est),n(m.lanc),n(m.sai),n(m.balE),n(m.balR),n(m.saldoE),n(m.saldoR)])});
   return'\ufeff'+rows.map(function(r){return r.join(';')}).join('\r\n');
 }
 export function renderBudget(){$('#hTitle').textContent=nav.tituloAba();

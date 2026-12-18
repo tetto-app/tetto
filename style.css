@@ -982,3 +982,12 @@ span.ico:has(.bnk),button.ico:has(.bnk),.selic:has(.bnk){background:none!importa
 .ano .arow .ac .ok,.ano .adl .ok{color:var(--ok)}
 .ano .adl .aprev{color:var(--muted);font-weight:400}
 .ano .adl .aprev.bad{color:var(--bad)}.ano .adl .aprev.ok{color:var(--ok)}
+.ano .adl .areal{font-weight:400}
+.ano .acat .areal{color:var(--muted)}
+
+/* teto só deste mês: escolha no formulário da categoria e marca nos Tetos */
+.cfmes{display:flex;align-items:center;gap:4px;margin-top:10px;flex-wrap:wrap}
+.cfmes .s{margin-right:4px}
+.cfmes button{border:1px solid var(--line);background:none;color:var(--muted);font:inherit;font-size:13px;padding:6px 10px;border-radius:999px;cursor:pointer}
+.cfmes button.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+.orow .omes{margin-left:auto;margin-right:8px;font-size:11px;color:var(--accent);white-space:nowrap}

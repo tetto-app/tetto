@@ -20,7 +20,7 @@ Feito para o celular, com tema **escuro ou claro**, e funciona **sem internet** 
 | **Início** | O resumo do mês: saldo, receitas e despesas, pendentes, onde está o dinheiro, faturas dos cartões, a regra 50/30/20 e os gastos por categoria. Tocar em qualquer bloco abre o detalhe. |
 | **Lançamentos** | O extrato do mês, em **Lista** ou **Calendário**, com filtros por tipo, conta, categoria e recorrentes. Na Lista, a busca acha lançamentos de todos os meses pela descrição, categoria, conta ou valor. |
 | **Cartões** | A fatura de cada cartão: valor, fechamento e vencimento, limite disponível e as compras. |
-| **Orçamento** | **Tetos** de cada categoria por faixa da regra (no topo, o total de tetos e metas contra 100% da receita), **Histórico** dos meses passados e **Projeção** dos próximos. |
+| **Orçamento** | **Tetos** de cada categoria por faixa da regra (no topo, o total de tetos e metas contra 100% da receita; o teto pode valer a partir do mês ou só naquele mês), **Histórico** dos meses passados e **Projeção** dos próximos. |
 | **Ajustes** | Regra, tema, moeda, backup e exportação. |
 
 Cada coisa se edita onde aparece: tocar numa conta, cartão ou categoria abre a edição dela. O olhinho no topo esconde os valores em todas as abas (a escolha fica salva no aparelho).
@@ -35,7 +35,7 @@ Cada coisa se edita onde aparece: tocar numa conta, cartão ou categoria abre a 
 - **Cartões de crédito:** a compra entra no mês da fatura e só conta como paga quando a fatura é paga. No extrato, aparece no dia do fechamento, como nos apps de banco.
 - **Contas e investimentos:** ao editar, informe o **saldo no banco hoje** e o app acerta a diferença. Contas e cartões podem ganhar o círculo na cor do banco com as iniciais.
 - **Pendentes e calendário:** o que falta pagar e receber, separado em atrasados, hoje e próximos, com **Pagar** e **Receber** ali mesmo.
-- **Projeção:** no topo, **o ano mês a mês** em tabela: receitas, saídas, balanço e saldo no fim de cada mês, com o previsto (os tetos e metas do mês) em cima e o realizado (o que já está lançado) embaixo; tocar no mês mostra cada faixa e quanto resta, e dá para exportar em planilha.
+- **Projeção:** no topo, **o ano mês a mês** em tabela: receitas, saídas, balanço e saldo no fim de cada mês. Em destaque, o **estimado** (do mês atual em diante, cada categoria pelo maior entre o lançado e o teto do mês); embaixo, o **realizado** (o que já está lançado). Tocar no mês mostra cada faixa e categoria com estimado, realizado e previsto, e dá para exportar em planilha.
 - **Backup:** compartilhar (WhatsApp, e-mail, Drive...), salvar no aparelho (`.json`) ou exportar planilha (`.csv`). O app avisa quando o último backup tem mais de 30 dias.
 
 ## Privacidade

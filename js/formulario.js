@@ -81,29 +81,35 @@ export function renderSheet(){
 export function catForm(c,o){
   o=o||{};var tipo=o.tipo||(c?c.tipo:fT),desp=tipo==='d',novo=!c,orc=!!o.orc;
   var nome=o.nome!=null?o.nome:(c?c.nome:''),g=o.g||(c?(c.grupo||'d'):'n'),ic=o.ic||(c?c.icon:'🏷️');
-  var tv=o.teto!=null?o.teto:(c&&desp?showNum(baseFor(c.subs[0],cur)||null):'');
+  /* teto "só neste mês" fica em sub.mes[ym] (capFor já usa); categoria ligada a um lançamento fixo não tem essa opção */
+  var s0=c&&desp?c.subs[0]:null,fx=!!(s0&&s0.modo==='fixo'),soMes=o.soMes!=null?o.soMes:!!(s0&&!fx&&typeof s0.mes[cur]==='number');
+  var tv=o.teto!=null?o.teto:(c&&desp?showNum(capFor(s0,cur)||null):'');
   var FX=orc?['n','d','p']:['n','d'];if(FX.indexOf(g)<0)g='n';
   var h='<div class="cfrow"><button type="button" class="ico" id="cfIco" data-ic="'+esc(ic)+'" aria-label="Trocar ícone">'+svgI(ic)+'</button>'+
     '<label class="cfl cfn">Nome<input id="cfNome" maxlength="30" enterkeyhint="done" value="'+esc(nome)+'" placeholder="'+(desp?'Ex.: Pet':'Ex.: Freelas')+'"></label>'+
     (desp?'<label class="cfl cft"><span id="cfTetoL">'+(g==='p'?'Meta':'Teto')+'/mês</span><input id="cfTeto" inputmode="decimal" enterkeyhint="done" value="'+esc(tv)+'" placeholder="0,00"></label>':'')+'</div>'+
     '<div class="emogrid cfgrid" id="cfGrid" hidden>'+ICONS.map(function(x){return'<button type="button" class="'+(x===ic?'on':'')+'" data-ci="'+x+'" aria-label="'+x+'">'+svgI(x)+'</button>'}).join('')+'</div>'+
     (desp?'<label class="cfl cfgl">Faixa da regra<select id="cfGs">'+FX.map(function(k){return'<option value="'+k+'"'+(k===g?' selected':'')+'>'+GN[k]+'</option>'}).join('')+'</select></label>':'')+
-    (desp?'<div class="s cfresta" id="cfResta" data-id="'+(c?c.id:'')+'"></div><div class="s cfvale">'+(g==='p'?'Meta':'Teto')+' vale a partir de '+esc(ymLabel(cur).toLowerCase())+(orc?'':'; é opcional e pode ser mudado no Orçamento')+'.</div>':'');
+    (desp?'<div class="s cfresta" id="cfResta" data-id="'+(c?c.id:'')+'"></div>'+(fx?'<div class="s cfvale">'+(g==='p'?'Meta':'Teto')+' vale a partir de '+esc(ymLabel(cur).toLowerCase())+(orc?'':'; é opcional e pode ser mudado no Orçamento')+'.</div>':
+      '<div class="cfmes" id="cfMes" role="group" aria-label="Quando vale"><span class="s">Vale</span><button type="button" data-cm="todo" class="'+(soMes?'':'on')+'" aria-pressed="'+!soMes+'">A partir de '+ymShort(cur)+'</button><button type="button" data-cm="so" class="'+(soMes?'on':'')+'" aria-pressed="'+soMes+'">Só em '+ymShort(cur)+'</button></div>'+(orc?'':'<div class="s cfvale">É opcional e pode ser mudado no Orçamento.</div>')):'');
   var B=[{t:'Salvar',cls:'primary',v:'ok'}];if((orc||!desp)&&!novo)B.push({t:'Excluir categoria',cls:'ghost dz',v:'rm'});
   nav.dialog(novo?(desp?'Nova categoria de despesa':'Nova categoria de receita'):'Editar categoria',{html:h},B,function(v){
     if(v==='rm'){if(orc)rmCat(c);else rmCatLista(c,o.volta);return}
     if(v!=='ok')return;
     var nm=($('#cfNome').value||'').trim(),gb=$('#cfGs'),gg=gb?gb.value:null,ni=$('#cfIco').dataset.ic,ti=$('#cfTeto'),tvs=ti?ti.value:null;
-    var de={tipo:tipo,orc:orc,nome:nm,g:gg,ic:ni,teto:tvs,volta:o.volta,voltaNovo:o.voltaNovo};
+    var cmb=$('#cfMes .on'),so=!!(cmb&&cmb.dataset.cm==='so');
+    var de={tipo:tipo,orc:orc,nome:nm,g:gg,ic:ni,teto:tvs,soMes:so,volta:o.volta,voltaNovo:o.voltaNovo};
     if(!nm){toast('Digite o nome da categoria');catForm(c,de);return}
     var dup=S.cats.some(function(x){return x!==c&&x.tipo===tipo&&x.nome.toLowerCase()===nm.toLowerCase()});
     if(dup){toast('Já existe uma categoria com esse nome');catForm(c,de);return}
     if(novo){c=mkCat(tipo,nm,ni,COLORS[S.cats.length%COLORS.length],desp?gg:null,[mkSub('Geral','teto')]);c.subs[0].hist=[{from:cur,v:0}];S.cats.push(c)}
     else{c.nome=nm;c.icon=ni;if(desp)c.grupo=gg}
-    if(ti){var tn=parseNum(tvs);setBase(c.subs[0],cur,isNaN(tn)||tn<0?0:tn)}
+    if(ti){var tn=parseNum(tvs),sb=c.subs[0];tn=isNaN(tn)||tn<0?0:tn;
+      /* só neste mês: guarda o valor do mês e não mexe nos outros; a partir de: muda daqui em diante e tira a exceção deste mês */
+      if(so&&sb.modo!=='fixo')sb.mes[cur]=tn;else{setBase(sb,cur,tn);delete sb.mes[cur]}}
     reindex();save();
     if(orc)nav.render();else{if(novo){fCat=c.id;fSub=null}renderSheet()}
-    toast(novo?'Categoria criada':'Categoria atualizada');
+    toast(novo?'Categoria criada':so&&ti?'Valor só de '+ymShort(cur)+' salvo':'Categoria atualizada');
     /* editada pela lista: volta para a lista, ainda no modo Editar */
     if(!novo&&o.volta)o.volta();
   },function(){/* fechou sem salvar: volta para a lista de onde veio */if(o.volta)o.volta();else if(o.voltaNovo)o.voltaNovo()});
@@ -121,6 +127,7 @@ export function updResta(){
   el.innerHTML=GN[g]+': '+(P?(r>0.005?'falta <b class="warn">'+money(r)+'</b> para a meta':'<b class="ok">meta coberta</b>'):(r>=-0.005?'resta <b class="ok">'+money(r)+'</b> para distribuir':'passa <b class="bad">'+money(-r)+'</b> do limite'));
 }
 $('#dlgM').addEventListener('input',function(e){if(e.target.id==='cfTeto')updResta()});
+$('#dlgM').addEventListener('click',function(e){var b=e.target.closest('[data-cm]');if(!b)return;b.parentNode.querySelectorAll('[data-cm]').forEach(function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})});
 /* excluir categoria (apaga também os lançamentos dela, com confirmação) */
 export function rmCat(c,depois,volta){
   if(S.cats.filter(function(x){return x.tipo===c.tipo}).length<=1){nav.info('Não dá para excluir','É preciso ter pelo menos uma categoria de '+(c.tipo==='d'?'despesa':'receita')+'.',volta);return}
