@@ -293,7 +293,7 @@ textarea[data-f]:focus{outline:2px solid var(--accent);outline-offset:0}
 .olin .v b{font-size:14px}
 .olin .v .s{font-size:12px}
 .olin .n .pr{font-size:12px;color:var(--muted,#9aa3b2);font-weight:400;flex:0 0 auto}
-.olin .n .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.olin .n .nm{min-width:0}
 /* categoria em duas colunas: nome e teto à esquerda; gasto e % da receita à direita */
 .olin .c2{display:flex;flex-direction:column;min-width:0;gap:2px}
 .olin .c2.r{align-items:flex-end;flex:0 0 auto;text-align:right}
@@ -956,3 +956,27 @@ span.ico:has(.bnk),button.ico:has(.bnk),.selic:has(.bnk){background:none!importa
 .ano .arow .bad{color:var(--bad)}
 .ano .ad{margin:4px 0 6px}
 .ano .ad .rxl.s{margin-top:0;font-size:12px}
+
+/* Tetos: ordenar categorias por valor ou A–Z (discreto, à direita) */
+.oord{display:flex;justify-content:flex-end;align-items:center;gap:2px;margin:8px 10px -6px;font-size:12px;color:var(--muted)}
+.oord span{margin-right:4px}
+.oord button{background:none;border:0;font:inherit;color:var(--muted);padding:4px 6px;border-radius:6px;cursor:pointer}
+.oord button.on{color:var(--accent);font-weight:600}
+
+/* Projeção: o ano, previsto (em cima) e realizado (embaixo) em cada célula; detalhe com as faixas dentro das Saídas */
+.ano .alg{display:flex;gap:14px;font-size:11px}
+.ano .alg b{color:var(--text);font-weight:600}
+.ano .arow .ac b{display:block;font-weight:600}
+.ano .arow .ac i{display:block;font-style:normal;font-size:11px;color:var(--muted)}
+.ano .arow .ac .bad{color:var(--bad)}
+.ano .ad{margin:4px 2px 8px;padding:10px;background:var(--card2);border-radius:10px;font-size:13px}
+.ano .adl{display:grid;grid-template-columns:minmax(0,1fr) 58px 66px 52px;align-items:baseline;gap:4px;padding:5px 0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.ano .adl>span:first-child{text-align:left}
+.ano .adh{color:var(--muted);font-size:11px;font-weight:400;padding-top:0}
+.ano .asub{font-weight:600;font-size:13px;padding:7px 0 3px}
+.ano .asub>span:first-child{padding-left:10px}
+.ano .acat{font-weight:400;font-size:12px;color:var(--muted);padding:2px 0}
+.ano .acat>span:first-child{padding-left:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ano .asep{border-top:1px solid var(--line);margin-top:4px;padding-top:7px}
+.ano .adl .bad{color:var(--bad)}
+.ano .arow .ac .ok,.ano .adl .ok{color:var(--ok)}

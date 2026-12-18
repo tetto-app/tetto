@@ -35,7 +35,7 @@ Cada coisa se edita onde aparece: tocar numa conta, cartão ou categoria abre a 
 - **Cartões de crédito:** a compra entra no mês da fatura e só conta como paga quando a fatura é paga. No extrato, aparece no dia do fechamento, como nos apps de banco.
 - **Contas e investimentos:** ao editar, informe o **saldo no banco hoje** e o app acerta a diferença. Contas e cartões podem ganhar o círculo na cor do banco com as iniciais.
 - **Pendentes e calendário:** o que falta pagar e receber, separado em atrasados, hoje e próximos, com **Pagar** e **Receber** ali mesmo.
-- **Projeção:** no topo, **o ano mês a mês** em tabela (receitas, saídas, sobra e saldo no fim de cada mês, com o detalhe ao tocar e exportação em planilha); do mês atual em diante, cada categoria entra com o maior valor entre o já lançado e o teto. Embaixo, gráficos do que já está lançado, para ver se receitas e despesas sobem ou descem.
+- **Projeção:** no topo, **o ano mês a mês** em tabela: receitas, saídas, balanço e saldo no fim de cada mês, com o previsto (os tetos e metas do mês) em cima e o realizado (o que já está lançado) embaixo; tocar no mês mostra cada faixa e quanto resta, e dá para exportar em planilha.
 - **Backup:** compartilhar (WhatsApp, e-mail, Drive...), salvar no aparelho (`.json`) ou exportar planilha (`.csv`). O app avisa quando o último backup tem mais de 30 dias.
 
 ## Privacidade
