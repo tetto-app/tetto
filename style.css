@@ -980,3 +980,5 @@ span.ico:has(.bnk),button.ico:has(.bnk),.selic:has(.bnk){background:none!importa
 .ano .asep{border-top:1px solid var(--line);margin-top:4px;padding-top:7px}
 .ano .adl .bad{color:var(--bad)}
 .ano .arow .ac .ok,.ano .adl .ok{color:var(--ok)}
+.ano .adl .aprev{color:var(--muted);font-weight:400}
+.ano .adl .aprev.bad{color:var(--bad)}.ano .adl .aprev.ok{color:var(--ok)}

@@ -198,20 +198,20 @@ function aBal(p,r){return'<span class="ac"><b class="'+cSig(p)+'">'+vSig(p)+'</b
 function aCel(p,r,neg){return'<span class="ac"><b class="'+(neg&&p<-0.5?'bad':'')+'">'+vTab(p)+'</b><i class="'+(neg&&r<-0.5?'bad':'')+'">'+vTab(r)+'</i></span>'}
 export function anoHTML(){
   var L=anoLinhas();
-  var h='<div class="card ano"><div class="ttl">O ano mês a mês</div><div class="s alg" style="margin:-2px 0 8px"><span><b>1.000</b> previsto</span><span>1.000 realizado</span><span>toque num mês</span></div>'+
+  var h='<div class="card ano"><div class="ttl">O ano mês a mês</div><div class="s alg" style="margin:-2px 0 8px"><span><b>1.000</b> realizado</span><span>1.000 previsto</span><span>toque num mês</span></div>'+
     '<div class="arow ahd"><span>Mês</span><span>Receitas</span><span>Saídas</span><span>Balanço</span><span>Saldo no fim</span></div>';
   L.forEach(function(m){var ab=aSel===m.ym;
     h+='<button type="button" class="arow abt'+(ab?' on':'')+'" data-act="anom" data-ym="'+m.ym+'" aria-expanded="'+ab+'" aria-label="'+(ab?'Fechar':'Ver')+' detalhe de '+esc(ymLabel(m.ym))+'">'+
-      '<span class="am">'+ymShort(m.ym)+'</span>'+aCel(m.rec,m.rec)+aCel(m.sai,m.lanc)+aBal(m.sobra,m.sobraR)+aCel(m.saldo,m.saldoR,1)+'</button>';
+      '<span class="am">'+ymShort(m.ym)+'</span>'+aCel(m.rec,m.rec)+aCel(m.lanc,m.sai)+aBal(m.sobraR,m.sobra)+aCel(m.saldoR,m.saldo,1)+'</button>';
     if(ab){
       var rs=function(d){return'<span class="'+(d<-0.005?'bad':'')+'">'+vTab(d)+'</span>'};
-      var lin=function(nome,p,r,cls,resta){return'<div class="adl'+(cls?' '+cls:'')+'"><span>'+nome+'</span><span>'+vTab(p)+'</span><span>'+vTab(r)+'</span>'+(resta?rs(p-r):'<span></span>')+'</div>'};
-      h+='<div class="ad"><div class="adl adh"><span></span><span>Previsto</span><span>Realizado</span><span>Resta</span></div>'+
+      var lin=function(nome,p,r,cls,resta){return'<div class="adl'+(cls?' '+cls:'')+'"><span>'+nome+'</span><span>'+vTab(r)+'</span><span class="aprev">'+vTab(p)+'</span>'+(resta?rs(p-r):'<span></span>')+'</div>'};
+      h+='<div class="ad"><div class="adl adh"><span></span><span>Realizado</span><span>Previsto</span><span>Resta</span></div>'+
         lin('Receitas',m.rec,m.rec)+
         lin('Saídas',m.sai,m.lanc,'asep',1)+
         ['n','d','p'].map(function(k){return lin(GN[k],m.f[k],m.L[k],'asub',1)+m.C[k].map(function(x){return lin(esc(x.nome),x.p,x.r,'acat',1)}).join('')}).join('')+
-        '<div class="adl asep"><span>Balanço</span><span class="'+cSig(m.sobra)+'">'+vSig(m.sobra)+'</span><span class="'+cSig(m.sobraR)+'">'+vSig(m.sobraR)+'</span><span></span></div>'+
-        '<div class="adl"><span>Saldo no fim</span><span class="'+(m.saldo<-0.005?'bad':'')+'">'+vTab(m.saldo)+'</span><span class="'+(m.saldoR<-0.005?'bad':'')+'">'+vTab(m.saldoR)+'</span><span></span></div></div>';
+        '<div class="adl asep"><span>Balanço</span><span class="'+cSig(m.sobraR)+'">'+vSig(m.sobraR)+'</span><span class="aprev '+cSig(m.sobra)+'">'+vSig(m.sobra)+'</span><span></span></div>'+
+        '<div class="adl"><span>Saldo no fim</span><span class="'+(m.saldoR<-0.005?'bad':'')+'">'+vTab(m.saldoR)+'</span><span class="aprev '+(m.saldo<-0.005?'bad':'')+'">'+vTab(m.saldo)+'</span><span></span></div></div>';
     }
   });
   h+='<div class="note" style="margin:10px 2px 0">Previsto: receitas lançadas e o teto de cada categoria no mês (Poupança: as metas). Realizado: o que está lançado, pago ou a pagar. Saldo no fim: contas e dinheiro, sem cartões e investimentos.</div>'+
